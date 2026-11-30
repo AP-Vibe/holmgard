@@ -26,17 +26,17 @@ Mechanics, economy, prices, season clock (day 1 = Apr 10 unchanged), crew canon,
 5. Miklagard gate: 941 memory — wariness flavor; OPTIONAL news beat: the 949 Crete expedition disaster (fresh news at the Golden Horn) — his call.
 6. East road: Bulgar intro gains the Ibn Fadlan living-memory line; watchers event text → the gulf IS watched (Joseph-current); 913 = the elders' tale; OPTIONAL Schechter-letter road news ("the Kagan's men burned Kiev's fields in your fathers' time" — CONTESTED, always rumor-framed) — his call.
 7. Irony beats: 913-ahead foreshadowing removed/retired; Itil card keeps its silence about 965 (the game never says it).
-8. Kiev/Konugard: Olga's regency flavor optional; poliudia framing unchanged (now current practice).
+8. Kiev: Olga's regency flavor INCLUDED (his call — flavor mention, no event hook); poliudia framing unchanged (now current practice). DISPLAY NOTE: the hub shows KIEV everywhere user-facing (his same-day reversal of the Konugard call — by 950 the Slavic tradition has taken hold under Olga; code identifiers stay kiev).
 9. All research locks and provenance labels: re-audit pass over footer lines that say "911/912".
 10. Help card: place-names line (round 56) unchanged; add the year.
 
 ## Sub-calls — DECIDED by Andrzej, Nov 30, 2026
 - Crete-disaster news beat at Miklagard: **YES, as news flavor** (the 949 expedition failure; no trade-impact mechanics).
 - Schechter road-news on the east road: **YES, as a rumor item** (always rumor-framed, contested provenance kept).
-- Olga/regency at Konugard: **YES, flavor mention** (no event/cargo hook).
+- Olga/regency at Kiev: **YES, flavor mention** (no event/cargo hook).
 - On-screen year stamp: **YES, show 950** (beyond the title screen; plain "950", no season suffix).
 
 ## Interactions with queued work
 - ROUTES-EXPANSION BRIEF: drafts against 950 (the Dvina fork framed as the crew's own scheme — unchanged by the date; the delta's watched-gulf framing strengthens the Bulgar-vs-Itil decision).
 - TRADING BRIEF: unaffected (arms A–D all period-neutral within the band).
-- PENDING TEXT BATCH (Konugard rename, Cherson 22 wiring, Run-13/14 flavor lines, 720px published art): folds into the SAME build session as the date migration, one round.
+- PENDING TEXT BATCH (Kiev-revert rename pass, Cherson 22 wiring, Run-13/14 flavor lines, 720px published art): folds into the SAME build session as the date migration, one round.
