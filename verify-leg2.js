@@ -238,7 +238,7 @@ ok(r2.marks === 9 * 5 + 3 * 2 && r2.text.indexOf('6 dirhams of freight silver') 
 ok(g.HMG.dateStr(82) === 'Jun 30' && g.HMG.dateStr(113) === 'Jul 31' && g.HMG.dateStr(138) === 'Aug 25' && g.HMG.dateStr(150) === 'Sep 6', 'the calendar runs the whole season Apr to Sep');
 ok(g.HMG.FLEET === 90 && g.HMG.SEACLOSE === 138, 'gate constants: the Kiev fleet Jul 8, the sea closes Aug 25');
 ok(m[1].indexOf('goSouth()') >= 0 && m[1].indexOf('The road does not end here') >= 0, 'arriving Holmgard offers the southbound road');
-ok(m[1].indexOf('The southern road') >= 0 && m[1].indexOf('pays at K\u00e6nugar\u00f0r') >= 0, 'help card explains the third leg');
+ok(m[1].indexOf('The southern road') >= 0 && m[1].indexOf('pays at Kiev') >= 0, 'help card explains the third leg');
 
 function run3Road(setup) {
   g.newGame(777);
@@ -277,7 +277,7 @@ for (var k3b = 0; k3b < 2; k3b++) {
   g.HMG.applyChoice(g.S, 0);
 }
 ok(g.S.phase === 'end' && g.S.result && g.S.result.dest === 'Miklagard' && g.S.result.marks === 2 * 5 + 1 * 12, 'the road ends at Miklagard scoring furs 5 and captives 12 (22 mark)');
-ok(g.S.result.text.indexOf('3 freight bales settled at K\u00e6nugar\u00f0r') >= 0, 'the finale text recounts the freight settlement');
+ok(g.S.result.text.indexOf('3 freight bales settled at Kiev') >= 0, 'the finale text recounts the freight settlement');
 
 // late fleet: arrive Kiev after day 90 -> you came south behind the June fleet
 run3Road(function (st) { st.lateFleetTest = true; });
@@ -717,10 +717,10 @@ ok(g.S.crew.filter(c => !c.dead && c.hp < 2).length === hurtL2, 'legs 1-2 rest d
 
 // round 56 part 2 / his five parked calls: the saga names land, Cherson card 22 wires in, the 1229-treaty flavor lines go live
 ok(m[1].indexOf('Smaleskja \u2014 the smola-tar waystation') >= 0, 'the waystation hub card goes Norse: Smaleskja (his pick, saga form)');
-ok(m[1].indexOf('K\u00e6nugar\u00f0r \u2014 the June gathering') >= 0, 'the river gathering goes Norse: K\u00e6nugar\u00f0r (his call, Old Norse)');
-ok(m[1].indexOf("['Gnezdovo', 'Smaleskja']") >= 0 && m[1].indexOf("['Kiev', 'K\u00e6nugar\u00f0r']") >= 0, 'the skippers\u2019 board keeps its code tags and shows the saga labels');
-ok(m[1].indexOf('K\u00e6nugar\u00f0r gates the road') >= 0 && m[1].indexOf('gathers at K\u00e6nugar\u00f0r') >= 0, 'the road news reads K\u00e6nugar\u00f0r');
-ok(m[1].indexOf('the watershed portage to Smaleskja') >= 0 && m[1].indexOf('settled at K\u00e6nugar\u00f0r \u2014 ') >= 0, 'the hint and the finale recount both go Norse');
+ok(m[1].indexOf('Kiev \u2014 the June gathering') >= 0, 'round 59: the river gathering displays as Kiev (his revert call; Smaleskja keeps the saga form)');
+ok(m[1].indexOf("['Gnezdovo', 'Smaleskja']") >= 0 && m[1].indexOf("['Kiev', 'Kiev']") >= 0, 'round 59: the skippers\u2019 board keeps its code tags, Kiev shows as Kiev');
+ok(m[1].indexOf('Kiev gates the road') >= 0 && m[1].indexOf('gathers at Kiev') >= 0, 'round 59: the road news reads Kiev');
+ok(m[1].indexOf('the watershed portage to Smaleskja') >= 0 && m[1].indexOf('settled at Kiev \u2014 ') >= 0, 'round 59: the hint and the finale recount read Kiev (Smaleskja keeps the saga form)');
 ok(m[1].indexOf('Place-names \\u2014 the saga forms') >= 0, 'the help card carries the naming provenance label');
 ok(m[1].indexOf("s.hub === 'gnezdovo'") >= 0 && m[1].indexOf("s.hub === 'kiev'") >= 0 && m[1].indexOf("['Gnezdovo', 'Kiev', 'Cherson'][st - 2]") >= 0, 'code identifiers and board data tags stay Gnezdovo/Kiev (his rule)');
 // flavor lines from the Smolensk-1229 evidence (Run 13/14, his adoption call: prices stay dirhams, squirrel color allowed)
@@ -745,7 +745,7 @@ ok(m[1].indexOf("s.road === 'east' && s.day > EDELTA + 20") >= 0, 'the east blan
 ['msta', 'hauler', 'merya', 'watchers', 'volgastorm', 'kama', 'judge', 'deltaE'].forEach(function (id) {
   ok(m[1].indexOf(id + ': { title:') >= 0, 'the east event ' + id + ' has its card text');
 });
-ok(m[1].indexOf('keels gathering at the gulf') >= 0, 'the 913 shadow lives as bank rumor (his D6 call)');
+ok(m[1].indexOf('keels gathering at the gulf') >= 0, 'round 59: the gulf watch is bank news still (current policy at 950, no longer omen)');
 ok(m[1].indexOf('the river law casts the dice for whose keel hauls first.') >= 0 && m[1].indexOf('The fleet waits its turn by lot') >= 0, 'the portage-by-lot river law holds on the east corridor too');
 // the rumor-only law: the watchers event carries no hull or wound damage
 const wBlock = m[1].slice(m[1].indexOf("case 'watchers':"), m[1].indexOf("case 'volgastorm':"));
@@ -921,6 +921,43 @@ g.HMG.hub3Act(g.S, 'castoffE');
 g.choose(0);
 ok(g.S.phase === 'end' && g.S.result.dest === 'Baghdad', 'round-58 battery: the Baghdad ending still lands after the art wiring');
 
+
+
+// ===================== ROUND 59: THE 950 PIVOT + THE KIEV REVERT (per date-migration-950.md, his calls) =====================
+// the Kiev revert: Kænugarðr is gone everywhere, raw and escaped; Smaleskja keeps the saga form
+ok(m[1].indexOf('K\u00e6nugar\u00f0r') < 0, 'round 59: no K\u00e6nugar\u00f0r remains anywhere in the game text');
+ok(m[1].indexOf('K' + String.fromCharCode(92) + 'u00e6nugar' + String.fromCharCode(92) + 'u00f0r') < 0, 'round 59: no escaped K\u00e6nugar\u00f0r remains either');
+ok(m[1].indexOf('Smaleskja') >= 0 && m[1].indexOf('The southern road keeps the Old Norse name the saga writers used for the Dnieper waystation: Smaleskja') >= 0, 'round 59: the place-names line keeps Smaleskja only (his call)');
+ok(m[1].indexOf('The river gathering goes by Kiev') >= 0 && m[1].indexOf('the Slavic form that holds the town in 950') >= 0, 'round 59: the place-names line explains the Kiev form');
+// the year stamp: title, intro sub, dayline, help card, footer
+ok(m[1].split('The Road to Miklagard \u00b7 950</div>').length - 1 === 2, 'round 59: the year 950 rides the title and intro sub lines');
+ok(m[1].indexOf("HMG.dateStr(S.day) + ' 950 \u00b7 ' + legName") >= 0, 'round 59: the dayline carries the persistent plain 950 stamp');
+ok(m[1].indexOf('April to September 950: day 1 is the 10th of April out of Birka') >= 0, 'round 59: the help card carries the year line');
+ok(md.indexOf('c. 950 \u2014 archaeologically the Rurikovo Gorodishche site') >= 0 && md.indexOf('c. 911/912') < 0, 'round 59: the footer Holmgard note moves to c. 950, no 911/912 remains');
+ok(md.indexOf('evidence band of the survey compiled for the emperor Constantine') >= 0, 'round 59: the footer carries the evidence-band note');
+ok(m[1].indexOf('Birka, the 1st of September, 949') >= 0, 'round 59: the intro contract is signed the autumn before the 950 run');
+// the south road under 950: Olga at Kiev, the 944/945 law at Cherson, the 941 scar on the escort, Crete-949 at the Horn
+ok(m[1].indexOf('the princess Olga') >= 0 && m[1].indexOf('word holding town and water-road alike') >= 0, 'round 59: the Kiev intro carries the Olga flavor (mention only, no hook)');
+ok(m[1].indexOf('no wintering at St Mamas nor at the Dnieper mouth') >= 0 && m[1].indexOf('the fifty-bezant silk cap') >= 0 && m[1].indexOf('kept in the emperor Constantine') >= 0, 'round 59: Cherson carries the 944/945 treaty law under Constantine VII');
+ok(m[1].indexOf('Nine summers ago the emperor') >= 0 && m[1].indexOf('burned a Rus fleet on this water; the escort is how the empire says it remembers') >= 0, 'round 59: the escort carries the 941 living scar');
+ok(m[1].indexOf('the great fleet sent to Crete came home broken, and the quays still count the cost') >= 0, 'round 59: the Miklagard finale carries the Crete-949 news beat (his YES)');
+ok(g.jumpTest && (() => { g.jumpTest('4'); g.HMG.hub3Act(g.S, 'castoff3'); return true; })(), 'round 59: the south road still casts off after the text pass');
+// the east road under 950: Ibn Fadlan as living memory, the gulf watched as current policy, the Schechter rumor, the melancholy ending
+ok(m[1].indexOf('the embassy from Baghdad that came up this river a generation back \u2014 the Arab who wrote down how the Rus trade, and pray, and bury their dead') >= 0, 'round 59: Bulgar carries the Ibn Fadlan living-memory line');
+ok(m[1].indexOf('guard made law: every keel that means to cross is watched, counted, and told its tenth before it ever sees the salt') >= 0, 'round 59: the watchers state the gulf watch as current law (Joseph-current)');
+ok(m[1].indexOf('tale of the raiding fleet the delta shallows broke in the grandfathers') >= 0 && m[1].indexOf('The riders do not smile when they say that') >= 0, 'round 59: 913 is the elders\u2019 tale on the Khazar shore');
+ok(m[1].indexOf('the leave is granted while the tenth is paid, as it has been all their lives') >= 0 && m[1].indexOf('riders smile at that') < 0, 'round 59: the Itil whisper drops the smile, the tenth is current law');
+ok(m[1].indexOf('one story comes both ways down the water') >= 0 && m[1].indexOf('burned Kiev') >= 0 && m[1].indexOf('no one here swears to either') >= 0, 'round 59: the Schechter road-news rides the Merya racks, rumor-framed both ways (his YES)');
+ok(m[1].indexOf('within two summers') < 0 && m[1].indexOf('It will be a raider\u2019s, soon enough') < 0, 'round 59: the 913-ahead foreshadowing is retired');
+ok(m[1].indexOf('no one on this water says how long it holds. It is a good road, for as long as it is') >= 0, 'round 59: the Baghdad ending closes on the melancholy note, silent about 965');
+ok(m[1].indexOf('now a generation') >= 0 && m[1].indexOf('living memory at the market; the old raid road is the elders') >= 0, 'round 59: the east help line moves Ibn Fadlan to living memory');
+// behavioral: the endings still land after the text pass
+g.jumpTest('e4');
+g.HMG.hub3Act(g.S, 'castoffE');
+g.choose(0);
+ok(g.S.phase === 'end' && g.S.result && g.S.result.dest === 'Baghdad', 'round 59: the Baghdad ending still lands after the irony inversion');
+ok(g.S.result.text.indexOf('It is a good road, for as long as it is') >= 0, 'round 59: the live Baghdad result carries the new close');
+ok(g.S.result.text.indexOf('Crete') < 0, 'round 59: the Crete news is a south-road beat, never on the east card');
 
 console.log('\n' + (fail ? 'FAILURES: ' + fail : 'ALL GREEN'));
 process.exit(fail ? 1 : 0);
