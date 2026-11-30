@@ -1,5 +1,5 @@
-# Holmgard — Trading Design Brief (v1 DRAFT, for his sign-off)
-Status: DRAFT — awaiting his verdicts on open calls T1–T6. Scope agreed: A+B+C+D all in; lands AFTER the Baghdad branch, as its own round. Nothing here touches code until signed.
+# Holmgard — Trading Design Brief (v1.1 DRAFT, for his sign-off)
+Status: DRAFT — awaiting his verdicts on open calls T1–T6. RE-SEQUENCED Nov 30 per his design call: NEW ROUTE BRANCHES LEAD (Dvina/Polotsk corridor, Oka/Murom fork) — this brief's arms A/B season whatever branches exist and ship with or after them; arm C's cargo palette gains the Dvina/Oka goods; the settle-accounts ending ladder is BANKED (not ruled out, not leading). NO homebound Birka ending (his call): all terminals stay east/south. Branch design waits on the Run 16 emporia research before its own signed brief.
 
 ## Locked constraints (standing design rules this brief must obey)
 - **Survival stays the core; trading is a survival means, not a profit engine** (Nov 19 reframe). No mechanic may make silver the win condition; the score already weights silver, so every new money source needs a survival cost or a decision attached.
