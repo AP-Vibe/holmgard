@@ -126,7 +126,7 @@ function header() {
   var legName = (S.leg === 3)
     ? (S.road === 'east'
       ? ({ 1: 'Third leg \u2014 the east road: the Msta corridor to Timerevo', 2: 'Third leg \u2014 the east road: the Volga trunk to Bulgar', 3: 'Third leg \u2014 the east road: the Khazar shore to Itil', 4: 'Third leg \u2014 the east road: Itil, city of the khagan' })[S.sub || 1]
-      : ({ 1: 'Third leg \u2014 the Lovat and the portage, south to Smaleskja', 2: 'Third leg \u2014 down the Dnieper to K\u00e6nugar\u00f0r', 3: 'Third leg \u2014 the rapids road to Cherson', 4: 'Third leg \u2014 the Greek sea to Miklagard' })[S.sub || 1])
+      : ({ 1: 'Third leg \u2014 the Lovat and the portage, south to Smaleskja', 2: 'Third leg \u2014 down the Dnieper to Kiev', 3: 'Third leg \u2014 the rapids road to Cherson', 4: 'Third leg \u2014 the Greek sea to Miklagard' })[S.sub || 1])
     : ((S.leg === 2) ? 'Second leg \u2014 the road to Holmgard' : 'First leg \u2014 Birka to Aldeigjuborg');
   var cargo = (S.leg >= 2)
     ? '<span>Purse <b>' + S.silver + '</b> dirhams</span>' +
@@ -134,7 +134,7 @@ function header() {
     : '<span>Provision <b>' + S.silver + '</b> dirhams</span>';   // round 51: the purse shows on every leg
 
   return '<div class="top">' +
-    '<div class="dayline">Day ' + S.day + ' \u2014 ' + HMG.dateStr(S.day) + ' \u00b7 ' + legName + '</div>' +
+    '<div class="dayline">Day ' + S.day + ' \u2014 ' + HMG.dateStr(S.day) + ' 950 \u00b7 ' + legName + '</div>' +
     '<div class="stats">' +
     '<span>Rations <b>' + S.food + '</b></span>' +
     cargo +
@@ -149,8 +149,8 @@ function viewTitle() {
   var saved = SR.get(KEY);
   var seed = SR.get(KEYS);
   var b = '<div class="logo serif">HOLMGARD <b>AND BEYOND</b></div>' +
-    '<div class="sub">0.4 \u2014 The Road to Miklagard</div>' +
-    '<div class="card"><p class="hint center">Prototype: the lake crossing, the landing at Aldeigjuborg, the river road to Holmgard, and now the southern water-road: Smaleskja, K\u00e6nugar\u00f0r, the rapids and the Greek sea to Miklagard \u2014 and the east road beyond: the Volga venture to Bulgar, Itil and the narrated caravan to Baghdad.</p>';
+    '<div class="sub">0.4 \u2014 The Road to Miklagard \u00b7 950</div>' +
+    '<div class="card"><p class="hint center">Prototype: the lake crossing, the landing at Aldeigjuborg, the river road to Holmgard, and now the southern water-road: Smaleskja, Kiev, the rapids and the Greek sea to Miklagard \u2014 and the east road beyond: the Volga venture to Bulgar, Itil and the narrated caravan to Baghdad.</p>';
   b += '<button class="primary" onclick="newGame()">A new crossing</button>';
   b += '<button class="small" onclick="showHelp(\'title\')">How to play</button>';
   if (seed) b += '<button onclick="newGame(' + seed + ')">Retry the same fate</button>';
@@ -164,7 +164,7 @@ function viewTitle() {
     '<button class="small" onclick="jumpTest(\'leg2\')">Second leg \u2014 the Aldeigjuborg landing (day 24, 32 dirhams)</button>' +
     '<button class="small" onclick="jumpTest(1)">Third leg \u2014 Holmgard (day 45, 42 dirhams)</button>' +
     '<button class="small" onclick="jumpTest(2)">Third leg \u2014 Smaleskja (day 68, 36 dirhams)</button>' +
-    '<button class="small" onclick="jumpTest(3)">Third leg \u2014 K\u00e6nugar\u00f0r (day 88, 30 dirhams)</button>' +
+    '<button class="small" onclick="jumpTest(3)">Third leg \u2014 Kiev (day 88, 30 dirhams)</button>' +
     '<button class="small" onclick="jumpTest(4)">Third leg \u2014 Cherson (day 114, 24 dirhams)</button>' +
     '<button class="small" onclick="jumpTest(\'e1\')">East road \u2014 the Holmgard fork (day 45, 42 dirhams)</button>' +
     '<button class="small" onclick="jumpTest(\'e2\')">East road \u2014 Timerevo (day 68, 36 dirhams)</button>' +
@@ -185,9 +185,9 @@ function resumeGame() {
 function viewIntro() {
   var crew = S.crew.map(function (c) { return c.name + ', ' + c.role; }).join(' \u00b7 ');
   return '<div class="logo serif">HOLMGARD <b>AND BEYOND</b></div>' +
-    '<div class="sub">0.4 \u2014 The Road to Miklagard</div>' +
+    '<div class="sub">0.4 \u2014 The Road to Miklagard \u00b7 950</div>' +
     '<div class="card contract">' +
-    '<h2 class="serif" style="margin-top:0">Birka, the 1st of September</h2>' +
+    '<h2 class="serif" style="margin-top:0">Birka, the 1st of September, 949</h2>' +
     '<p>The merchant Halvdan weighs three bales of Gotland cloth into the hold of your knarr \u2014 half a year of someone\u2019s weaving. He speaks a number, and it is a good one.</p>' +
     '<div class="terms">' +
     '<div><span>Cargo </span>three bales of Gotland cloth \u2014 keep them dry</div>' +
@@ -276,7 +276,7 @@ function viewHub() {
       '<div class="row"><span>Rations aboard</span><span>' + S.food + ' \u2014 about ' + daysOf + ' days of food</span></div>' +
       '</div>';
       if (daysOf < 15) return rows + '<p class="hint"><b>' + daysOf + ' days of food for a 15\u201420 day river.</b> The river runs thin over her sandbars after a dry summer, and the Gostinopol rapids above the landing guard the way \u2014 cargo walked round them can cost a captive. Buy fish before you cast off.</p>';
-      return rows + '<p class="mut" style="font-size:13px;margin:0 0 10px">Mind the river all the same: sandbars in the dry season, the Gostinopol rapids above the landing, and the K\u00e6nugar\u00f0r road closing to stragglers not far behind.</p>';
+      return rows + '<p class="mut" style="font-size:13px;margin:0 0 10px">Mind the river all the same: sandbars in the dry season, the Gostinopol rapids above the landing, and the Kiev road closing to stragglers not far behind.</p>';
     })() +
     '<button onclick="hub(\'hire\')" ' + (!hireable.length || S.silver < 5 ? 'disabled' : '') + '>Hire a hand <span class="mut">' + (!hireable.length ? '\u2014 no hands left on the beach' : (S.silver < 5 ? '\u2014 purse too light (5 dirhams)' : '\u2014 5 dirhams \u00b7 ' + hireable[0] + ' waits on the beach')) + '</span></button>' +
     '<button onclick="hub(\'furs\')" ' + (S.silver < 2 || freeH < 1 ? 'disabled' : '') + '>Buy a fur bale <span class="mut">' + (S.silver < 2 ? '\u2014 purse too light (2 dirhams)' : (freeH < 1 ? '\u2014 hold full' : '\u2014 2 dirhams \u00b7 1 unit \u00b7 sells ~5')) + '</span></button>' +
@@ -354,7 +354,7 @@ function viewEnd() {
       : '') +
     ((r.how === 'arrived' && S.leg === 2 && r.dest === 'Holmgard')
       ? '<button class="primary" onclick="goSouth()">The road does not end here \u2014 south to Miklagard</button>' +
-        '<p class="mut" style="font-size:13px;margin:0 0 10px">The third leg is the long one: the Lovat and the watershed portage to Smaleskja, down the Dnieper to K\u00e6nugar\u00f0r\u2019s June gathering, the rapids road to Cherson, then the Greek sea \u2014 near 90 days of travel. The fleet clears K\u00e6nugar\u00f0r early in July and the sea closes at Cherson in late August. Whatever you carry now, you carry to Miklagard.</p>'
+        '<p class="mut" style="font-size:13px;margin:0 0 10px">The third leg is the long one: the Lovat and the watershed portage to Smaleskja, down the Dnieper to Kiev\u2019s June gathering, the rapids road to Cherson, then the Greek sea \u2014 near 90 days of travel. The fleet clears Kiev early in July and the sea closes at Cherson in late August. Whatever you carry now, you carry to Miklagard.</p>'
       : '') +
     boardHtml(10) +
     '<button class="primary" onclick="newGame()">A new crossing</button>' +
@@ -374,16 +374,16 @@ function viewHub3() {
   var taken = S.crew.map(function (c) { return c.name; });
   var hireable = HMG.HIRES.filter(function (n) { return taken.indexOf(n) < 0; });
   var sick3 = S.crew.some(function (c) { return !c.dead && c.hp < 2; });   // round 56: the wisewoman's label answers the crew's state
-  var names3 = { holmgard: 'Holmgard', gnezdovo: 'Smaleskja \u2014 the smola-tar waystation', kiev: 'K\u00e6nugar\u00f0r \u2014 the June gathering', cherson: 'Cherson \u2014 the emperor\u2019s gate' };
+  var names3 = { holmgard: 'Holmgard', gnezdovo: 'Smaleskja \u2014 the smola-tar waystation', kiev: 'Kiev \u2014 the June gathering', cherson: 'Cherson \u2014 the emperor\u2019s gate' };
   var intro3 = {
     holmgard: 'The settlement silver is in your purse, and south of the town the water-road runs to the Greek sea. Load the southern venture \u2014 the road is long, and the hold is what it is.',
-    gnezdovo: 'The greatest settlement east of the Belt \u2014 timber walls over the river, a tar smell on the water, boatwrights\u2019 lanes and the Krivich traders\u2019 rows. The bank news: the June fleet gathers at K\u00e6nugar\u00f0r, the Pecheneg summer holds for now, and a hoard rumor is making the rounds downstream. At the factor\u2019s scales the weigher takes his fee in squirrel skins \u2014 two to the silver mark, as the river\u2019s law has long run. Caulk, provision, trade or take freight \u2014 the Dnieper runs from here.',
-    kiev: 'The bluffs are black with beached keels and the gathering is loud on the sand. While the fleet waits, the river market is open: grain and smoked fish from the hinterland, pitch for the seams, and the fleet merchants paying quick silver for furs or captives \u2014 better than the waystation price, and no questions asked. Whatever you carry past here must run the rapids road.',
-    cherson: 'Greek brick over the white bluffs, the empire\u2019s patience in the harbour. Fix what\u2019s broken \u2014 and the Greek market is open: wine, oil and silk bought here pay a factor\u2019s six dirhams a bale at Miklagard. Take the open water while the summons holds.'
+    gnezdovo: 'The greatest settlement east of the Belt \u2014 timber walls over the river, a tar smell on the water, boatwrights\u2019 lanes and the Krivich traders\u2019 rows. The bank news: the June fleet gathers at Kiev, the Pecheneg summer holds for now, and a hoard rumor is making the rounds downstream. At the factor\u2019s scales the weigher takes his fee in squirrel skins \u2014 two to the silver mark, as the river\u2019s law has long run. Caulk, provision, trade or take freight \u2014 the Dnieper runs from here.',
+    kiev: 'The bluffs are black with beached keels and the gathering is loud on the sand, the princess Olga\u2019s word holding town and water-road alike. While the fleet waits, the river market is open: grain and smoked fish from the hinterland, pitch for the seams, and the fleet merchants paying quick silver for furs or captives \u2014 better than the waystation price, and no questions asked. Whatever you carry past here must run the rapids road.',
+    cherson: 'Greek brick over the white bluffs, the empire\u2019s patience in the harbour \u2014 the treaties\u2019 ink five years old: no wintering at St Mamas nor at the Dnieper mouth, provisions granted for the ships, the fifty-bezant silk cap, and Cherson\u2019s clauses kept in the emperor Constantine\u2019s name. Fix what\u2019s broken \u2014 and the Greek market is open: wine, oil and silk bought here pay a factor\u2019s six dirhams a bale at Miklagard. Take the open water while the summons holds.'
   };
-  var cast3 = ['Run the Lovat and the portage to Smaleskja', 'Cast off down the Dnieper for K\u00e6nugar\u00f0r', 'Run the rapids road to Cherson', 'Take the Greek sea for Miklagard'][(S.sub || 1) - 1];
+  var cast3 = ['Run the Lovat and the portage to Smaleskja', 'Cast off down the Dnieper for Kiev', 'Run the rapids road to Cherson', 'Take the Greek sea for Miklagard'][(S.sub || 1) - 1];
   var gateTxt = '';
-  if (hub === 'holmgard' || hub === 'gnezdovo') gateTxt = 'K\u00e6nugar\u00f0r gates the road: the June fleet clears about ' + HMG.dateStr(HMG.FLEET) + ' \u2014 miss it and you run the rapids alone. The sea closes at Cherson about ' + HMG.dateStr(HMG.SEACLOSE) + '.';
+  if (hub === 'holmgard' || hub === 'gnezdovo') gateTxt = 'Kiev gates the road: the June fleet clears about ' + HMG.dateStr(HMG.FLEET) + ' \u2014 miss it and you run the rapids alone. The sea closes at Cherson about ' + HMG.dateStr(HMG.SEACLOSE) + '.';
   if (hub === 'kiev') gateTxt = (S.flags.lateFleet ? '<b>The June fleet has sailed.</b> You will run the rapids alone \u2014 watch the hull and your parleys.' : 'The fleet waits a little yet. Do not linger; the summonses at Cherson stop about ' + HMG.dateStr(HMG.SEACLOSE) + '.');
   if (hub === 'cherson') gateTxt = 'The summons holds while the summer light lasts \u2014 about ' + Math.max(0, HMG.SEACLOSE - S.day) + ' days of season left. Past that, the sea closes.';
   var ETA3 = { holmgard: 20, gnezdovo: 15, kiev: 20, cherson: 18 };   // round 53, his ask: measured sims (not pushed hard, one closing sentence)
@@ -397,7 +397,7 @@ function viewHub3() {
     '<div class="row"><span>Purse</span><span>' + S.silver + ' dirhams</span></div>' +
     '<div class="row loadrow"><span>Cargo hold</span><span>' + usedH + ' of ' + HMG.HOLD + ' units \u2014 ' + freeH + ' free</span></div>' +
     '<div class="row"><span>Mouths to feed</span><span>' + m3 + ' eat ' + m3 + ' rations a day \u2014 ' + S.food + ' aboard, about ' + daysOf + ' days</span></div>' +
-    (function () { var L3 = { gnezdovo: 'Gnezdovo', kiev: 'Kiev', cherson: 'Cherson' }[S.hub]; if (!L3) return ''; var N3 = { Gnezdovo: 'Smaleskja', Kiev: 'K\u00e6nugar\u00f0r', Cherson: 'Cherson' }[L3]; return ((S.flags.arrivalScore && S.flags.arrivalScore.g === L3) ? '<div class="row"><span>Venture so far \u2014 scored at ' + N3 + '</span><span>' + S.flags.arrivalScore.m + ' dirhams aboard \u00b7 score ' + S.flags.arrivalScore.s + ' on the skippers\' board</span></div>' : '') + ((window.sbRankData && window.sbRankData.g === L3) ? '<div class="row"><span>Among the skippers at ' + N3 + '</span><span>' + window.sbRankData.rank + ' of ' + window.sbRankData.total + ' logged ventures</span></div>' : ''); })() +
+    (function () { var L3 = { gnezdovo: 'Gnezdovo', kiev: 'Kiev', cherson: 'Cherson' }[S.hub]; if (!L3) return ''; var N3 = { Gnezdovo: 'Smaleskja', Kiev: 'Kiev', Cherson: 'Cherson' }[L3]; return ((S.flags.arrivalScore && S.flags.arrivalScore.g === L3) ? '<div class="row"><span>Venture so far \u2014 scored at ' + N3 + '</span><span>' + S.flags.arrivalScore.m + ' dirhams aboard \u00b7 score ' + S.flags.arrivalScore.s + ' on the skippers\' board</span></div>' : '') + ((window.sbRankData && window.sbRankData.g === L3) ? '<div class="row"><span>Among the skippers at ' + N3 + '</span><span>' + window.sbRankData.rank + ' of ' + window.sbRankData.total + ' logged ventures</span></div>' : ''); })() +
     ((hub === 'kiev' && S.flags.freightPaid) ? '<div class="row"><span>Freight settled here</span><span>' + S.flags.freightPaid + ' bale' + (S.flags.freightPaid === 1 ? '' : 's') + ' \u2014 ' + (S.flags.freightPaid * 2) + ' dirhams to the purse</span></div>' : '') +
     '<div class="row"><span>Loaded</span><span>' + S.furs + ' furs \u00b7 ' + (S.freight || 0) + ' freight \u00b7 ' + S.captives + ' captive' + (S.captives === 1 ? '' : 's') + ((S.greek) ? ' \u00b7 ' + S.greek + ' Greek bale' + (S.greek === 1 ? '' : 's') : '') + '</span></div>' +
     '</div>' +
@@ -407,7 +407,7 @@ function viewHub3() {
     '<button onclick="hub3(\'caulk\')" ' + (S.silver < 4 ? 'disabled' : '') + '>Caulk and seal the hull <span class="mut">' + (S.silver < 4 ? '\u2014 purse too light (4 dirhams)' : '\u2014 4 dirhams \u00b7 hull +25') + '</span></button>' +
     '<button onclick="hub3(\'hire\')" ' + (!hireable.length || S.silver < 5 ? 'disabled' : '') + '>Hire a hand <span class="mut">' + (!hireable.length ? '\u2014 no hands left on the bank' : (S.silver < 5 ? '\u2014 purse too light (5 dirhams)' : '\u2014 5 dirhams \u00b7 ' + hireable[0] + ' waits')) + '</span></button>' +
     ((hub === 'holmgard' || hub === 'gnezdovo')
-      ? '<button onclick="hub3(\'freight\')" ' + (freeH < 1 ? 'disabled' : '') + '>Take a merchant\u2019s freight bale <span class="mut">' + (freeH < 1 ? '\u2014 hold full' : '\u2014 free \u00b7 1 unit \u00b7 pays 2 dirhams at K\u00e6nugar\u00f0r') + '</span></button>'
+      ? '<button onclick="hub3(\'freight\')" ' + (freeH < 1 ? 'disabled' : '') + '>Take a merchant\u2019s freight bale <span class="mut">' + (freeH < 1 ? '\u2014 hold full' : '\u2014 free \u00b7 1 unit \u00b7 pays 2 dirhams at Kiev') + '</span></button>'
       : '') +
     ((hub === 'cherson')
       ? '<button onclick="hub3(\'buygreek\')" ' + (S.silver < 3 || freeH < 1 ? 'disabled' : '') + '>Buy a bale of Greek goods <span class="mut">' + (S.silver < 3 ? '\u2014 purse too light (3 dirhams)' : (freeH < 1 ? '\u2014 hold full' : '\u2014 3 dirhams \u00b7 1 unit \u00b7 pays 6 dirhams at Miklagard')) + '</span></button>'
@@ -450,8 +450,8 @@ function viewHubE() {   // round 57: the east road's hub cards \u2014 the fork, 
   var introE = {
     holmgard: 'Two roads run out of the north country, and this is where they part. The south road runs to the Greek sea and Miklagard. The east road runs to the Volga: the Msta corridor and its haul-overs, the timber waypoint at Timerevo, the great market at Bulgar, the khagan\u2019s city at Itil \u2014 and past the delta, by caravan, Baghdad, the City of Peace, a road no keel sails whole. One season, either way. The east is the farther reach, and they say the furs pay for the distance.',
     timerevo: 'A timber town above the Msta\u2019s last easy water \u2014 clinker hulls on the ways, smoke off the tar-kilns, Svear and Merya and Slav in the same market rows. This is the corridor\u2019s gate. Freight loads here for Bulgar and pays at the far end; smoked fish and honey are cheap; and the bank news is all Volga \u2014 broad water downstream, the khagan\u2019s riders on the east shore, and the market where the season\u2019s silver is made.',
-    bulgar: 'The market of the Volga stands above its riverside \u2014 the tribute town, merchants of four nations trading under the peace, buyers who come to the house over days and haggle by weight, asking their prices in dirhams and some in dinars, the money-changers keeping both scales. Here is the payday: furs by weight at four a bale, captives by head-count at six less the ruler\u2019s tenth \u2014 the one-in-ten law of this market \u2014 and both sales eat days off the season. Bread and fish for the pots, and the clock: leave by ' + HMG.dateStr(HMG.EBULGAR) + ', or the season dies at the market. Captives sell nowhere past this town.',
-    itil: 'A city of felt, and one palace of brick \u2014 the khagan\u2019s Itil, two halves stitched by a bridge of boats, markets and baths, rice and fish, seven judges for the confessions that ride this water, one of them for the Rus and the pagans. In summer the court is absent \u2014 the khagan\u2019s tent is on the steppe \u2014 and you deal with the officials and the merchants\u2019 half, its scales still honest. The delta crossing takes the khagan\u2019s tenth at the gulf: one coin in ten, a bale in ten, counted whole. The bank whisper says keels gather at the gulf, asking leave for the southern water \u2014 riders smile at that. Hold to about ' + HMG.dateStr(HMG.EDELTA) + ': past it, the fleet does not sail this year.'
+    bulgar: 'The market of the Volga stands above its riverside \u2014 the tribute town, merchants of four nations trading under the peace, buyers who come to the house over days and haggle by weight, asking their prices in dirhams and some in dinars, the money-changers keeping both scales. Here is the payday: furs by weight at four a bale, captives by head-count at six less the ruler\u2019s tenth \u2014 the one-in-ten law of this market \u2014 and both sales eat days off the season. The elders still tell of the embassy from Baghdad that came up this river a generation back \u2014 the Arab who wrote down how the Rus trade, and pray, and bury their dead \u2014 and the market keeps his book\u2019s ways. Bread and fish for the pots, and the clock: leave by ' + HMG.dateStr(HMG.EBULGAR) + ', or the season dies at the market. Captives sell nowhere past this town.',
+    itil: 'A city of felt, and one palace of brick \u2014 the khagan\u2019s Itil, two halves stitched by a bridge of boats, markets and baths, rice and fish, seven judges for the confessions that ride this water, one of them for the Rus and the pagans. In summer the court is absent \u2014 the khagan\u2019s tent is on the steppe \u2014 and you deal with the officials and the merchants\u2019 half, its scales still honest. The delta crossing takes the khagan\u2019s tenth at the gulf: one coin in ten, a bale in ten, counted whole. The bank whisper says keels gather at the gulf, asking leave for the southern water \u2014 and the riders answer that the leave is granted while the tenth is paid, as it has been all their lives. Hold to about ' + HMG.dateStr(HMG.EDELTA) + ': past it, the fleet does not sail this year.'
   };
   var castE = ['Run the Msta corridor for Timerevo', 'Run the Volga trunk for Bulgar', 'Run the Khazar shore for Itil', 'Pay the tenth and take the delta'][Math.min(3, (S.sub || 1) - 1)];
   var gateTxt = '';
@@ -482,7 +482,7 @@ function viewHubE() {   // round 57: the east road's hub cards \u2014 the fork, 
         '<button onclick="hub3(\'buycap\')" ' + (S.silver < 4 || freeH < 2 ? 'disabled' : '') + '>Take a captive <span class="mut">' + (S.silver < 4 ? '\u2014 purse too light (4 dirhams)' : (freeH < 2 ? '\u2014 hold full' : '\u2014 4 dirhams \u00b7 2 units \u00b7 sells at Bulgar, nowhere past')) + '</span></button>' +
         ((S.furs - (S.flags.hmgFur || 0)) ? '<button onclick="hub3(\'sellfur\')">Sell the furs to a factor <span class="mut">\u2014 ' + (S.furs - (S.flags.hmgFur || 0)) + ' bale' + ((S.furs - (S.flags.hmgFur || 0)) === 1 ? '' : 's') + ' not bought here \u00b7 3 dirhams each \u00b7 quick silver</span></button>' : '') +
         ((S.captives - (S.flags.hmgCap || 0)) ? '<button onclick="hub3(\'sellcap\')">Sell the captives to a factor <span class="mut">\u2014 ' + (S.captives - (S.flags.hmgCap || 0)) + ' head not bought here \u00b7 6 dirhams each \u00b7 quick silver</span></button>' : '') +
-        ((S.freight && !S.flags.eFreight) ? '<p class="mut" style="font-size:13px;margin:0 0 10px">The merchants\u2019 bale in the hold is bound for K\u00e6nugar\u00f0r \u2014 on the east road it rides unsold, and the contract never pays.</p>' : '') +
+        ((S.freight && !S.flags.eFreight) ? '<p class="mut" style="font-size:13px;margin:0 0 10px">The merchants\u2019 bale in the hold is bound for Kiev \u2014 on the east road it rides unsold, and the contract never pays.</p>' : '') +
         '<button class="small" onclick="hub3(\'backwest\')">Hear the south road again</button>'
       : '') +
     ((hub === 'timerevo')
