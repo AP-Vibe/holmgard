@@ -193,7 +193,7 @@ ok(md.indexOf('ART2.riftwreck = "data:image/webp;base64,') >= 0 && md.indexOf('f
 ok(m[1].indexOf('script.google.com') < 0, 'no Apps Script URL anywhere (the dead GAS deployment is gone)');
 ok(['cloudHtml','cloudPush','cloudPull','cloudUrl','CLOUDDEFAULT'].every(function (x) { return m[1].indexOf(x) < 0; }), 'no GAS cloud-board code remains in the game');
 ok(m[1].indexOf("var BOARDAPI = 'https://") >= 0, 'BOARDAPI filled: round 49 landed the shared-board endpoint (was an empty stub in round 48)');
-ok(m[1].indexOf('data:image/webp;base64,') > 0 && m[1].split('data:image/webp;base64,').length - 1 === 42, 'the 42 webp scenes survived the GAS surgery (round 57: +4 east hub cards)');
+ok(m[1].indexOf('data:image/webp;base64,') > 0 && m[1].split('data:image/webp;base64,').length - 1 === 48, 'the 48 webp scenes survived the round-58 east art pass (+6 event/strip scenes)');
 
 
 // round 30: the spring clock (his call: run starts early April from Birka; zero winters; convoy framing)
@@ -584,9 +584,9 @@ ok(m[1].indexOf('rapids1: \'seals\'') >= 0 && m[1].indexOf('parley: \'chud\'') >
 
 // round 47 / art diet: all art re-encoded to 480px webp q62, 821KB -> 589KB, no jpeg blobs left
 ok(m[1].indexOf('data:image/jpeg') < 0, 'no jpeg data URIs remain (the gnezdovo and cherson stragglers converted)');
-ok(m[1].split('data:image/webp;base64,').length - 1 === 42, 'all 40 embedded scenes are webp (round 57: the east hub cards Timerevo, Bulgar, Itil, Baghdad)');
+ok(m[1].split('data:image/webp;base64,').length - 1 === 48, 'all 48 embedded scenes are webp (round 58: + msta, hauler, kama, watchers, deltaE, caravan)');
 const sz = require('fs').statSync('canvases/holmgard-01-the-crossing/CANVAS.md').size;
-ok(sz < 900000 && sz > 400000, 'canvas ' + sz + ' bytes: the round-57 window (the east road lands, four diet-weight hub cards on top of the round-56 set)');
+ok(sz < 970000 && sz > 400000, 'canvas ' + sz + ' bytes: the round-58 window (six diet-weight east scenes on top of the round-57 set, still under the 1MB cap)');
 
 // round 48 / PWA: manifest link + service-worker registration, game installs and plays offline after first load
 ok(m[0] && md.indexOf('<link rel="manifest" href="./manifest.webmanifest" />') >= 0, 'manifest linked in the head');
@@ -903,6 +903,24 @@ g.choose(0);
 ok(g.S.phase === 'end' && g.S.result.how === 'sunk' && g.S.result.dest === 'Bulgar', 'an east corridor loss tags the stage\\u2019s landing (Bulgar), like the south fails tag theirs');
 
 // behavior: the south road is untouched — the south suites above all still pass on the same canvas
+
+// ---- round 58: the east art pass - four scenes generated per the brief (corridor, trunk, Caspian, caravan), his eyes the final gate ----
+const art3evBlock = m[1].match(/var ART3EV = \{[\s\S]*?\n\};/)[0];
+['msta', 'hauler', 'kama', 'watchers', 'deltaE', 'caravan'].forEach(function (k) {
+  ok(art3evBlock.indexOf(k + ': "data:image/webp;base64,') >= 0, 'ART3EV carries the new east scene for ' + k);
+});
+ok(m[1].indexOf('ART3EV.caravan') > m[1].indexOf('ART3.baghdad'), 'the caravan strip rides under the Baghdad city card on the end screen');
+ok(m[1].indexOf('dormant safety nets (merya/judge/volgastorm still ride them by design)') >= 0, 'the ARTKEY east fallbacks are demoted to dormant nets, merya/judge/volgastorm keep them by design');
+// behavior: the east events now draw their own art on leg 3 (the ART3EV preference line covers the east events)
+ok(g.sceneSVG('msta', 3).indexOf(g.ART3EV.msta.slice(0, 60)) >= 0, 'sceneSVG(msta, 3) draws the corridor scene, not the fog fallback');
+ok(g.sceneSVG('deltaE', 3).indexOf(g.ART3EV.deltaE.slice(0, 60)) >= 0, 'sceneSVG(deltaE, 3) draws the Caspian delta scene');
+ok(typeof g.ART3EV.volgastorm === 'undefined' && g.sceneSVG('volgastorm', 3).indexOf('data:image/webp') >= 0, 'volgastorm still rides the storm fallback by design (no trunk art for a storm)');
+// the Baghdad end screen carries both images
+g.jumpTest('e4');
+g.HMG.hub3Act(g.S, 'castoffE');
+g.choose(0);
+ok(g.S.phase === 'end' && g.S.result.dest === 'Baghdad', 'round-58 battery: the Baghdad ending still lands after the art wiring');
+
 
 console.log('\n' + (fail ? 'FAILURES: ' + fail : 'ALL GREEN'));
 process.exit(fail ? 1 : 0);
