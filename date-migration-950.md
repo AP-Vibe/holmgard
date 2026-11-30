@@ -30,11 +30,11 @@ Mechanics, economy, prices, season clock (day 1 = Apr 10 unchanged), crew canon,
 9. All research locks and provenance labels: re-audit pass over footer lines that say "911/912".
 10. Help card: place-names line (round 56) unchanged; add the year.
 
-## Sub-calls parked for him (decide at or before the build)
-- Crete-disaster news beat at Miklagard (yes/no)
-- Schechter road-news item on the east road (yes/no)
-- Olga/regency flavor at Konugard (yes/no)
-- Any on-screen year stamp beyond the title screen (yes/no)
+## Sub-calls — DECIDED by Andrzej, Nov 30, 2026
+- Crete-disaster news beat at Miklagard: **YES, as news flavor** (the 949 expedition failure; no trade-impact mechanics).
+- Schechter road-news on the east road: **YES, as a rumor item** (always rumor-framed, contested provenance kept).
+- Olga/regency at Konugard: **YES, flavor mention** (no event/cargo hook).
+- On-screen year stamp: **YES, show 950** (beyond the title screen; plain "950", no season suffix).
 
 ## Interactions with queued work
 - ROUTES-EXPANSION BRIEF: drafts against 950 (the Dvina fork framed as the crew's own scheme — unchanged by the date; the delta's watched-gulf framing strengthens the Bulgar-vs-Itil decision).
