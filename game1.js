@@ -8,6 +8,8 @@ var HMG = (function () {
   var SEACLOSE = 138;  // Aug 25: the summons stops coming at Cherson \u2014 the Black Sea closes to late hulls
   var EBULGAR = 135;    // round 57, the east road: leave Bulgar by Aug 22 or the season dies at the market \u2014 the Volga market's own clock (day count design-tuned)
   var EDELTA = 152;     // round 57: the Itil delta crossing holds until about Sep 8 \u2014 past it the fleet does not sail this year (design-tuned; Ibn Fadlan's own party ran the river road in winter, the merchant norm is the open season)
+  var TSEASON = 32;    // round 61, the south road: the Birka factor's consignment settles whole at Truso only if made by about May 11 \u2014 the spring run's own clock (design-tuned)
+  var TPRAHA = 100;    // round 61: leave Krak\u00f3w by about Jul 18 or the venture ends at Krak\u00f3w terms \u2014 the Prague road's own clock (design-tuned)
 
   function rand(s) {
     var a = (s.rngS = (s.rngS + 0x6d2b79f5) | 0);
@@ -37,7 +39,7 @@ var HMG = (function () {
         { name: 'Dyri', role: 'keel-hand', hp: 2, dead: false, graveF: 2 }
       ],
       sick: { stage: 0, next: 0, resolved: true },
-      leg: 1, furs: 0, captives: 0, freight: 0,
+      leg: 1, furs: 0, captives: 0, freight: 0, amber: 0,
       flags: { storm: false, squall: false, village: false, rested: false, feasted: false, w1: false, lowwater: false, portage: false },
       lastEv: [], pending: null, result: null,
       rngS: (seed >>> 0) || 12345
@@ -108,12 +110,30 @@ var HMG = (function () {
     { id: 'watchers' }, { id: 'volgastorm' }
   ];
   var ITIL3 = [ { id: 'fair' }, { id: 'rain' }, { id: 'fog' }, { id: 'seam' } ];   // the last river stage: the Khazar shore to Itil
+  // ===================== ROUND 61: THE SOUTH ROAD \u2014 the Truso branch's decks (the corridor brief, phase 1) =====================
+  var TRUSO1 = [ { id: 'fair' }, { id: 'rain' }, { id: 'fog' }, { id: 'seam' }, { id: 'storm' }, { id: 'seals' } ];   // the open Baltic south run: Birka to Jomsborg
+  var JOMS2 = [ { id: 'fair' }, { id: 'rain' }, { id: 'fog' }, { id: 'seam' }, { id: 'chud', need: function (s) { return s.silver >= 1; } } ];   // the coast and lagoon run: Jomsborg to Truso
+  var WISLA1 = [ { id: 'fair' }, { id: 'rain' }, { id: 'fog' }, { id: 'seam' }, { id: 'nets' }, { id: 'hearth' } ];   // the Vistula upstream: Truso to Krak\u00f3w
+  var PRAHA1 = [ { id: 'fair' }, { id: 'rain' }, { id: 'fog' }, { id: 'seam' } ];   // the Prague road: Krak\u00f3w overland to Praha
   var HIRES = ['Audun', 'Thorstein', 'Ragnvald', 'Sverting'];  // hub hire pool, paid from the settlement purse
   var HOLD = 12;  // hold units: 1 per fur bale, 2 per captive
 
   function drawMorning(s) {
     // leg three runs the southern water-road: round-1 placeholder decks per subleg (the real rosters land with build rounds 2-4)
     if (s.leg === 3) {
+      if (s.road === 'truso') {   // round 61: the south road's own spine \u2014 one vignette a stage, then the amber-road pools
+        if (s.sub === 2 && !s.flags.tLagoon && s.progress >= 45) { s.flags.tLagoon = true; return { id: 'lagoon' }; }   // the barrier beach before Truso's landing
+        if (s.sub === 3 && !s.flags.tRumor && s.progress >= 12) { s.flags.tRumor = true; return { id: 'rumor' }; }   // the betrayed-voyage tale \u2014 his C10, once a run
+        if (s.sub === 3 && !s.flags.tCieple && s.progress >= 35) { s.flags.tCieple = true; return { id: 'cieple' }; }   // the lower-Vistula boat-grave pass \u2014 his C7 call, the locale without the fort
+        if (s.sub === 4 && !s.flags.tMorava && s.progress >= 40) { s.flags.tMorava = true; return { id: 'morava' }; }   // the toll at the Moravian gate
+        var poolT = (s.sub === 1) ? TRUSO1 : (s.sub === 2) ? JOMS2 : (s.sub === 3) ? WISLA1 : PRAHA1;
+        var eligT = poolT.filter(function (e) { return (!e.need || e.need(s)) && s.lastEv.indexOf(e.id) < 0; });
+        if (!eligT.length) eligT = poolT;
+        var pickT = eligT[Math.floor(rand(s) * eligT.length)];
+        s.lastEv.push(pickT.id);
+        s.lastEv = s.lastEv.slice(-2);
+        return { id: pickT.id };
+      }
       if (s.road === 'east') {   // round 57: the east road's own spine \u2014 thin-water gates by subleg, then the east pools
         if (s.sub === 1) {
           if (!s.flags.e1Msta && s.progress >= 30) { s.flags.e1Msta = true; return { id: 'msta' }; }
@@ -236,10 +256,11 @@ var HMG = (function () {
     var allDead = s.crew.every(function (c) { return c.dead; });
     if (allDead) { s.phase = 'end'; s.result = ending(s, 'crewlost'); return; }
     if (s.leg <= 2 && s.day > WINTER) { s.phase = 'end'; s.result = ending(s, 'frozen'); return; }
+    if (s.leg === 3 && s.road === 'truso' && s.day > 150) { s.phase = 'end'; s.result = endingT(s, 'Krakov'); return; }   // round 61: the south road's own blanket \u2014 the season dies on the Prague road, and the venture ends at Krak\u00f3w terms
     if (s.leg === 3 && s.road === 'east' && s.day > EDELTA + 20) { s.phase = 'end'; s.result = endingE(s, 'Itil'); return; }   // round 57: the east road's own blanket \u2014 three weeks past the delta window, the crossing is gone for the year
     if (s.leg === 3 && s.day > 150) { s.phase = 'end'; s.result = ending(s, 'seaclose'); return; }
     if (s.progress >= 100) {
-      if (s.leg === 3) { if (s.road === 'east') arriveEast(s); else arrive3(s); return; }   // round 57: the east road lands at its own hubs
+      if (s.leg === 3) { if (s.road === 'east') arriveEast(s); else if (s.road === 'truso') arriveT(s); else arrive3(s); return; }   // round 57/61: each road lands at its own hubs
       s.phase = 'end';
       s.result = (s.leg === 2) ? ending2(s) : ending(s, 'arrived');
       return;
@@ -423,6 +444,23 @@ var HMG = (function () {
         else if (i === 1) { s.silver = Math.max(0, s.silver - 2); adj(s, { food: 15, morale: 1, progress: 7 }); }   // smoked fish and fresh water
         else adj(s, { progress: 11 });   // fill the butts and stand off with the ebb
         break;
+      // ===================== ROUND 61: THE SOUTH ROAD \u2014 the Truso branch's outcomes =====================
+      case 'lagoon':   // the barrier beach and the lagoon to Truso's landing
+        if (i === 0) adj(s, { progress: 5 });
+        else { if (rand(s) < 0.6) adj(s, { progress: 12 }); else { adj(s, { hull: -12, progress: 9 }); wound(s, 1); } }   // the stakes do not forgive
+        break;
+      case 'rumor':   // the betrayed-voyage tale \u2014 heard out and left as a tale (his C10: no stone cited, no one named as fact)
+        if (i === 0) adj(s, { morale: 1 });
+        else adj(s, { progress: 4, morale: -1 });
+        break;
+      case 'cieple':   // the lower-Vistula beat: northern-tied locals as characters, the locale passed without its fort (his C7 call)
+        if (i === 0) adj(s, { progress: 4, morale: 1 });
+        else adj(s, { progress: 9 });
+        break;
+      case 'morava':   // the toll at the gate of the Moravian road
+        if (i === 0) { if (s.silver >= 2) { s.silver -= 2; adj(s, { progress: 12 }); } else adj(s, { progress: 5, morale: -1 }); }
+        else adj(s, { progress: 6, morale: -1 });
+        break;
       case 'mesembria':   // the Mesembria landfall: tar, water, the last cheap bread
         if (i === 0) { s.silver = Math.max(0, s.silver - 2); adj(s, { food: 15, hull: 10, progress: 3 }); }
         else adj(s, { progress: 11 });
@@ -518,7 +556,7 @@ var HMG = (function () {
 
   // v0.2 hub: the landing at Aldeigjuborg between the legs. Crew replacement is paid from the earned
   // settlement purse (with the buyer's silver, not petty cash), alongside buying the upriver cargo.
-  function holdUsed(s) { return s.furs + s.captives * 2 + (s.freight || 0) + (s.greek || 0); }
+  function holdUsed(s) { return s.furs + s.captives * 2 + (s.freight || 0) + (s.greek || 0) + (s.amber || 0); }
 
   function enterHub(s) {
     s.silver += (s.result && s.result.marks) || 0;   // the settlement lands in the purse
@@ -620,14 +658,15 @@ var HMG = (function () {
       upkeep(s);
       if (s.road === 'east') {
         if (s.hub === 'itil' && s.day > EDELTA) { s.phase = 'end'; s.result = endingE(s, 'Itil'); }   // round 57: resting past the delta window at Itil \u2014 the crossing is gone
-      } else if (s.day > 150) { s.phase = 'end'; s.result = ending(s, 'seaclose'); }
+      } else if (s.road === 'truso' && s.day > 150) { s.phase = 'end'; s.result = endingT(s, 'Krakov'); }
+      else if (s.day > 150) { s.phase = 'end'; s.result = ending(s, 'seaclose'); }
     }
     else if (a === 'feast' && s.silver >= 2 && !s.flags.feasted) {
       s.silver -= 2;
       s.morale = Math.min(10, s.morale + 2);
       s.flags.feasted = true;
     }
-    else if (a === 'castoff3') {
+    else if (a === 'castoff3' && s.road !== 'truso') {
       s.progress = 0;
       s.flags.rested = false;
       s.flags.feasted = false;
@@ -672,6 +711,29 @@ var HMG = (function () {
       }
       s.phase = 'day';
     }
+    // ---------- round 61: the south road's hub actions (the Truso branch, phase 1) ----------
+    else if (a === 'tconsign' && s.hub === 'birka' && s.road === 'truso' && holdUsed(s) + 1 <= HOLD) { s.freight = (s.freight || 0) + 1; s.flags.tConsign = (s.flags.tConsign || 0) + 1; }   // the Birka factor's consignment: free aboard, settles at Truso (Gate B)
+    else if (a === 'jmead' && s.hub === 'jomsborg' && s.road === 'truso' && s.silver >= 2 && !s.flags.jMead) { s.silver -= 2; s.morale = Math.min(10, s.morale + 2); s.flags.jMead = true; }   // the war-camp's hall keeps its mead \u2014 once a run, saga flavor labeled
+    else if (a === 'tamber' && s.hub === 'truso' && s.road === 'truso' && s.silver >= 3 && holdUsed(s) + 1 <= HOLD) { s.silver -= 3; s.amber = (s.amber || 0) + 1; }   // raw amber off the beach market \u2014 design-tuned buy; pays 4 at Krak\u00f3w, 7 at Praha
+    else if (a === 'tbread' && s.hub === 'truso' && s.road === 'truso' && s.silver >= 2) { s.silver -= 2; s.food += 20; }   // the lagoon market's bread and smoked fish
+    else if (a === 'wbread' && s.hub === 'krakow' && s.road === 'truso' && s.silver >= 2) { s.silver -= 2; s.food += 25; s.morale = Math.min(10, s.morale + 1); }   // the hill-fort's market \u2014 grain and meat from the hinterland
+    else if (a === 'wsellfur' && s.hub === 'krakow' && s.road === 'truso' && s.furs > 0) { s.silver += s.furs * 3; s.furs = 0; }   // the Vistula factor pays the upriver price \u2014 modest, and nothing here buys dearer, so no loop
+    else if (a === 'wsellamber' && s.hub === 'krakow' && s.road === 'truso' && (s.amber || 0) > 0) { s.silver += s.amber * 4; s.amber = 0; }   // amber sells modest at the near market \u2014 his C1 rec: the far road pays better
+    else if (a === 'psellamber' && s.hub === 'praha' && s.road === 'truso' && (s.amber || 0) > 0) { s.silver += s.amber * 7; s.amber = 0; }   // the Praha payday: seven a bale, the far road's premium (design-tuned)
+    else if (a === 'psellfur' && s.hub === 'praha' && s.road === 'truso' && s.furs > 0) { s.silver += s.furs * 4; s.furs = 0; }   // the far market pays furs above the Vistula price
+    else if (a === 'psellcap' && s.hub === 'praha' && s.road === 'truso' && s.captives > 0) { s.silver += s.captives * 8; s.captives = 0; upkeep(s); upkeep(s); }   // the slave market of the far road \u2014 a labeled backprojection (no market attested at 950 Praha); the sale eats two days
+    else if (a === 'castoffT' && s.road === 'truso') {   // the south road's castoff, gated like the east's
+      s.progress = 0;
+      s.flags.rested = false;
+      s.flags.feasted = false;
+      s.flags.hubLift = false;
+      s.flags.tLagoon = false; s.flags.tRumor = false; s.flags.tCieple = false; s.flags.tMorava = false;   // the amber road's gates reset with the stage
+      s.lastEv = [];
+      if (s.hub === 'krakow' && s.day > TPRAHA) { s.phase = 'end'; s.result = endingT(s, 'Krakov'); return; }   // Gate D's hard edge: leave Krak\u00f3w late and the venture ends at Krak\u00f3w terms
+      if (s.hub === 'praha') { s.phase = 'end'; s.result = endingT(s, 'Praha'); return; }   // the playable road ends at Praha \u2014 the settle is the ending
+      s.pending = drawMorning(s);
+      s.phase = 'day';
+    }
   }
 
   function arrive3(s) {
@@ -695,7 +757,7 @@ var HMG = (function () {
     var alive = s.crew.filter(function (c) { return !c.dead; });
     var deaths = s.crew.length - alive.length;
     var base = {
-      how: how, dest: (s.leg === 3 ? (s.road === 'east' ? ((s.sub <= 2) ? 'Bulgar' : 'Itil') : leg3Dest(s.sub)) : 'Aldeigjuborg'), date: dateStr(s.day), days: s.day,   // round 57: east fails tag the stage's landing
+      how: how, dest: (s.leg === 3 ? (s.road === 'east' ? ((s.sub <= 2) ? 'Bulgar' : 'Itil') : (s.road === 'truso' ? ['Jomsborg', 'Truso', 'Krakov', 'Praha'][(s.sub || 1) - 1] : leg3Dest(s.sub))) : 'Aldeigjuborg'), date: dateStr(s.day), days: s.day,   // round 57/61: each road's fails tag the stage's landing
       crew: s.crew.map(function (c) { return { name: c.name, dead: !!c.dead }; }),
       deaths: deaths, wet: s.wet, silver: s.silver, morale: s.morale
     };
@@ -840,6 +902,62 @@ var HMG = (function () {
     return base;
   }
 
+  // ===================== ROUND 61: THE SOUTH ROAD \u2014 the engine (the corridor brief, phase 1) =====================
+  // one season out of Birka: the Baltic to Jomsborg, the lagoon to Truso, the Vistula warped up to Krak\u00f3w, then overland to Praha \u2014 the settle is the ending
+  var HUBT = ['birka', 'jomsborg', 'truso', 'krakow', 'praha'];   // the amber road's landings; HUBT[s.sub-1] = the hub you cast off FROM, and Praha is never sailed past
+
+  function beginT(s) {
+    s.road = 'truso';
+    s.leg = 3; s.sub = 1; s.hub = 'birka'; s.progress = 0;
+    s.amber = 0;   // raw amber from the Truso beach market
+    s.lastEv = []; s.pending = null;
+    s.flags.rested = false; s.flags.feasted = false;
+    s.flags.tConsign = 0; s.flags.freightPaidT = 0; s.flags.tPaid = 0;
+    s.scoreSaved = false;   // the amber venture is one scoring run, ending at Praha
+    s.morale = Math.min(10, s.morale + 1); s.flags.hubLift = 1;   // the fork lifts the crew \u2014 the far road chosen is its own omen
+    s.phase = 'hub3';
+  }
+
+  function arriveT(s) {
+    var done = s.sub;
+    if (done === 2 && s.flags.tConsign) {   // Gate B: the Birka factor's consignment settles at Truso \u2014 whole if the spring run made it, half if not (design-tuned)
+      var payT = (s.day <= TSEASON) ? 4 : 2;
+      s.silver += s.flags.tConsign * payT; s.flags.freightPaidT = s.flags.tConsign; s.flags.tPaid = s.flags.tConsign * payT;
+      s.freight = Math.max(0, (s.freight || 0) - s.flags.tConsign); s.flags.tConsign = 0;
+    }
+    s.sub = done + 1;
+    s.hub = HUBT[s.sub - 1];
+    s.morale = Math.min(10, s.morale + 1); s.flags.hubLift = 1;   // the landing lifts the crew
+    s.pending = null;
+    s.phase = 'hub3';
+  }
+
+  function endingT(s, dest) {   // the south road's ends: Praha (the settle), Krak\u00f3w terms (the late road)
+    var aliveT = s.crew.filter(function (c) { return !c.dead; });
+    var deathsT = s.crew.length - aliveT.length;
+    var base = {
+      how: 'arrived', dest: dest, date: dateStr(s.day), days: s.day,
+      crew: s.crew.map(function (c) { return { name: c.name, dead: !!c.dead }; }),
+      deaths: deathsT, wet: s.wet, silver: s.silver, morale: s.morale, marks: 0
+    };
+    if (dest === 'Praha') {
+      base.marks = (s.amber || 0) * 7 + s.furs * 4 + s.captives * 8;   // the far market's terms on what is still aboard \u2014 what sold at the hub already sits in the purse
+      if (s.flags.freightPaidT) base.textExtra = ' The Birka factor\u2019s ' + s.flags.freightPaidT + ' consignment bale' + (s.flags.freightPaidT === 1 ? ' settled' : 's settled') + ' at Truso \u2014 ' + s.flags.tPaid + ' dirham' + (s.flags.tPaid === 1 ? '' : 's') + ' to the purse.';
+      if (deathsT === 0 && s.wet === 0) { base.tier = 'fullP'; base.title = 'Praha takes it all'; }   // his C4 dial, default yes: the clean run carries the full-family title
+      else { base.tier = 'praha'; base.title = 'Praha, the far market'; }
+      base.text = 'The hills close the road behind you and the river runs wide under the bridges. The buyers come to the weighing-house over days, and the road\u2019s cargo answers them: amber by weight, furs by the bale, and the silver counted out coin by coin. The market is loud with it \u2014 and no chronicle of this town writes any of it down, which is the chroniclers\u2019 way with silver. The toll at the gate is taken without questions; the market here is the ink\u2019s silence, drawn as it might have run. You came south out of the Baltic with a factor\u2019s word and a hold of raw amber, and the far road paid.';
+    } else {   // Krak\u00f3w terms: the season dies at the hill-fort \u2014 a lesser ending, not a fail (mirrors Bulgar's law)
+      var fursK = s.furs * 3;
+      var amberK = (s.amber || 0) * 3;   // the upriver forfeit \u2014 amber sold at the near market pays the near price
+      var payK = s.captives * 6;   // the Vistula factor pays the head-count; the far market keeps its premium
+      s.silver += fursK + amberK + payK; base.silver = s.silver; s.furs = 0; s.amber = 0; s.captives = 0;
+      base.tier = 'krakov'; base.title = 'The season dies at the hill-fort';
+      base.text = 'The Prague road is a winter road now, and the lord of the hill-fort\u2019s men shake their heads at it: the passes will not carry a laden venture this year. A factor of the Vistula takes what you carry at the upriver price \u2014 the forfeit of a late road \u2014 and the venture settles at the landing below the hill. Praha keeps its silver this year.';
+    }
+    if (base.textExtra) base.text += base.textExtra;
+    return base;
+  }
+
   var TEXTS = {
     storm: { title: 'The sky goes green-black', text: 'The storm stands off the skerries like a wall. Ketil looks at the clouds, then at you.', opts: ['Race ahead of it with a small sail (fast, but the ship takes damage)', 'Stop and let it pass (safe, but a whole day lost)', 'Sail between the rocks to slip past it (huge speed, or disaster)'] },
     calm: { title: 'Dead calm', text: 'The tar sweats in the seams. The crew sits at the oars and waits on your word.', opts: ['Row all day (good speed, the crew suffers)', 'Rest and wait for wind (slow and easy)'] },
@@ -888,7 +1006,12 @@ var HMG = (function () {
     volgastorm: { title: 'Weather on the trunk water', text: 'The trunk river stands up grey under a wind with a hundred miles of fetch behind it \u2014 broad water, no sea room to speak of, the shore low either side. The hands look at the sky, then at you.', opts: ['Hold out mid-river and take it (the ship suffers, the day is kept)', 'Put in at a fisher camp on the bank (4 dirhams of ground tackle)', 'Run the tail of it downstream (fast \u2014 if the timing holds)'] },
     kama: { title: 'The Kama comes in', text: 'The trunk river doubles at the junction \u2014 the Kama\u2019s brown flood sliding in from the timber country, a market on the point, keels trading grain and fish under the khagan\u2019s peace. Downstream the water is a highroad again; here is a last chance to fill the pots cheap.', opts: ['Put in at the junction camp (2 dirhams, fresh food, spirits rise)', 'Run past the junction and hold the channel (good speed)'] },
     judge: { title: 'A dispute at the merchants\u2019 half', text: 'The last bend of the river, and the felt roofs of Itil across the water \u2014 a Khazar factor at the tie-up swears one of your bales is his, before a ring of merchants from four nations. The city keeps seven judges, one for each confession that rides this water, and one of them speaks for the Rus and the pagans, with a seat the court itself recognizes. The khagan\u2019s court is on the steppe this season; the merchants\u2019 half keeps its scales. The law can be asked, or paid, or cursed \u2014 and cursing a court is never free.', opts: ['Take it to the Rus judge, oath and witnesses (a day at the court \u2014 the law knows the Rus)', 'Settle with silver and be gone (2 dirhams, no one satisfied)', 'Curse the court and walk (the guards have spears, and short patience)'] },
-    deltaE: { title: 'The delta at first light', text: 'The river forgets her banks and braids across a plain of reed islands \u2014 the khagan\u2019s toll men at the gulf crossing, counting. Beyond the reeds the water turns salt: the Khazar sea, then the iron gates and the dry country, then the camel road to the city of the Commander of the Faithful. The convoy men say the channels read best at the morning ebb. The convoy men are not here.', opts: ['Wait for the morning ebb and thread it in the light (a day spent, the safe channel)', 'Thread the channels now with the lead-line (fast \u2014 the stakes and the reeds)'] }
+    deltaE: { title: 'The delta at first light', text: 'The river forgets her banks and braids across a plain of reed islands \u2014 the khagan\u2019s toll men at the gulf crossing, counting. Beyond the reeds the water turns salt: the Khazar sea, then the iron gates and the dry country, then the camel road to the city of the Commander of the Faithful. The convoy men say the channels read best at the morning ebb. The convoy men are not here.', opts: ['Wait for the morning ebb and thread it in the light (a day spent, the safe channel)', 'Thread the channels now with the lead-line (fast \u2014 the stakes and the reeds)'] },
+    // ===================== ROUND 61: THE SOUTH ROAD \u2014 the Truso branch's events (prices design-tuned) =====================
+    lagoon: { title: 'The barrier beach', text: 'The coast breaks on a long sandbar and the water behind it goes glassy and shallow \u2014 the lagoon road to Truso\u2019s landing, marked by stakes the fishermen set and the fishermen alone can read. The flood serves the channel now, or it does not.', opts: ['Wait for the flood and thread the stakes in company (safe, a slow morning)', 'Pole her over the bar on your own lead (fast \u2014 the stakes do not forgive)'] },
+    rumor: { title: 'A tale on the bank', text: 'At the evening fire a man from the coast keels tells it: years ago, on a river far to the south and east, a venture was betrayed \u2014 men who came as guards sold the men they guarded, and the dead lie buried where a stone now stands. The teller names no one. The tale has three versions, and every version ends with silver crossing hands before the ambush. The crew looks at you, skipper, and nobody laughs.', opts: ['Let the tale lie \u2014 hear it out and pass on (a good telling lifts the camp)', 'Ask him who paid the ambushers (he does not know; the asking sours the mood)'] },
+    cieple: { title: 'A boat-grave on the bank', text: 'A funeral on the lower river: a mound raised over a boat, and the mourners are local people \u2014 their grandfathers\u2019 grandfathers came from the north country, and they keep the old ways with a Slavic accent. Their headman hails the keel politely: this stretch of river is theirs, the water is free, and the dead ask only that a passing venture not shame the mound.', opts: ['Hold up and stand the wake an hour (the crew is moved; spirits rise)', 'Pass by with hats off and the oars kept moving (good speed)'] },
+    morava: { title: 'The gate of the Moravian road', text: 'The hills pinch the road to a track, and the track has keepers \u2014 Slavic teamsters with their wheels, a toll post and a rope, the same law the passes have kept since the salt went through on men\u2019s backs. The Prague road runs over this shoulder of the world or it does not run.', opts: ['Pay the track toll (2 dirhams, over the gate by dusk)', 'Take the ridge path around (free, a hard slow day)'] }
   };
 
   function currentEvent(s) {
@@ -907,8 +1030,9 @@ var HMG = (function () {
     newRun: newRun, applyChoice: applyChoice, marketAct: marketAct,
     hubAct: hubAct, enterHub: enterHub, holdUsed: holdUsed, ending2: ending2,
     begin3: begin3, hub3Act: hub3Act, arrive3: arrive3, ending3: ending3, leg3Dest: leg3Dest, drawMorning: drawMorning, wound: wound,
-    HUB3N: HUB3N, HUB3E: HUB3E, FLEET: FLEET, SEACLOSE: SEACLOSE, EBULGAR: EBULGAR, EDELTA: EDELTA,
+    HUB3N: HUB3N, HUB3E: HUB3E, FLEET: FLEET, SEACLOSE: SEACLOSE, EBULGAR: EBULGAR, EDELTA: EDELTA, TSEASON: TSEASON, TPRAHA: TPRAHA,
     beginEast: beginEast, endingE: endingE,   // round 57: the east road
+    beginT: beginT, arriveT: arriveT, endingT: endingT, HUBT: HUBT,   // round 61: the south road (the Truso branch)
     currentEvent: currentEvent, dateStr: dateStr, moraleLabel: moraleLabel,
     begin: function (s) { s.pending = drawMorning(s); s.phase = 'day'; },
     begin3: begin3, hub3Act: hub3Act, arrive3: arrive3, ending3: ending3,
@@ -1025,7 +1149,7 @@ function sharedHtml() {
     (window.sbMsg ? '<p class="mut" style="font-size:13px;margin:6px 0">' + window.sbMsg + '</p>' : '');
   var rows = window.sbRows;
   if (!rows) return h + '</details>';
-  var hubs = [['Baghdad', 'Baghdad \u2014 the City of Peace'], ['Itil', 'Itil \u2014 the khagan\u2019s city'], ['Bulgar', 'Bulgar \u2014 the Volga market'], ['Miklagard', 'Miklagard \u2014 the Golden Horn'], ['Cherson', 'Cherson'], ['Kiev', 'Kiev'], ['Gnezdovo', 'Smaleskja'], ['Holmgard', 'Holmgard'], ['Aldeigjuborg', 'Aldeigjuborg']];   // round 57: the east landings top the ladder \u2014 a Baghdad finish outranks Miklagard at equal marks (his D7)
+  var hubs = [['Baghdad', 'Baghdad \u2014 the City of Peace'], ['Itil', 'Itil \u2014 the khagan\u2019s city'], ['Bulgar', 'Bulgar \u2014 the Volga market'], ['Miklagard', 'Miklagard \u2014 the Golden Horn'], ['Praha', 'Praha \u2014 the far market'], ['Cherson', 'Cherson'], ['Kiev', 'Kiev'], ['Gnezdovo', 'Smaleskja'], ['Holmgard', 'Holmgard'], ['Aldeigjuborg', 'Aldeigjuborg']];   // round 57: the east landings top the ladder \u2014 a Baghdad finish outranks Miklagard at equal marks (his D7)
   hubs.forEach(function (hb) {
     var sub = rows.filter(function (e) { return e.g === hb[0]; }).slice(0, 20);
     if (!sub.length) return;
@@ -1060,6 +1184,7 @@ function viewHelp() {
     '<div><span>Captives \u2014 hold and pot</span>A captive is cargo that eats: one ration a day, counted in the day\u2019s mouths. If the pot runs dry, the crew eats first, the captives go hungry, and the crew hears them (spirits drop). At the rapids, walking them round means one may bolt for the woods.</div>' +
     '<div><span>The southern road \u2014 the third leg</span>From Holmgard the water-road runs to Miklagard: the Lovat and the portage to Smaleskja, down the Dnieper to Kiev, the rapids road to Cherson, then the Greek sea. Near 90 days \u2014 the June fleet clears Kiev early in July and the sea closes at Cherson in late August. Freight taken at Holmgard or Smaleskja pays at Kiev; everything else scores at Miklagard. At Holmgard you can also sell leftover furs or captives to a factor (quick prices, into the purse), or buy fresh cargo for the southern venture. At Kiev the gathering\'s merchants pay quick silver too \u2014 3 dirhams a bale for furs, 5 a head for captives \u2014 before the rapids road takes its toll. The rapids road below Kiev: warp through on lines, run under oar, or walk the cargo round \u2014 Nenasytets is the big one, and a captive on the chain-line may bolt. The southern water takes blood before it takes lives: warping through on lines and failed gambles hurt the men \u2014 hurt men still row, but a downed man dies only untended, so rest at a landing mends the hurt, and every hub keeps a wisewoman (2 dirhams) who heals. The Pecheneg summer is at peace, but a fumbled parley can cost a man; the cock sacrifice at the great island is worth its coin. The Greek sea: the summons seals at Cherson decide who sails, the treaty dromons escort what they can see \u2014 Mesembria has the last cheap bread, St Aitherios the last re-rig, and then the Horn. At Cherson the Greek market is open: a bale of wine, oil or silk costs 3 dirhams and 1 unit of hold \u2014 the factor pays 6 a bale at Miklagard, so spare hold and spare silver should become goods.</div>' +
     '<div><span>The east road \u2014 the Volga venture</span>From Holmgard a second road runs east: the Msta corridor to Timerevo, the Volga trunk downstream to Bulgar, then the Khazar shore to Itil \u2014 the playable road ends there, and Baghdad beyond is narrated: the delta choice, the salt water, the caravan, the City of Peace. The payday is Bulgar \u2014 furs 4 dirhams a bale, captives 6 a head less the ruler\u2019s tenth, and both sales eat days off the season; leave Bulgar by about Aug 22 or the season dies at the market, and captives sell nowhere past it. Freight loads at Timerevo and pays at Bulgar. At Itil the khagan\u2019s tenth is taken at the gulf crossing \u2014 one coin in ten, a bale in ten, counted whole \u2014 and the delta holds to about Sep 8: past it the fleet does not sail this year, and the venture scores at Itil terms. Baghdad scores the venture like every leg: furs 8 dirhams a bale, the Abbasid premium, design-tuned. All east prices are design-tuned; the texture is the geographers\u2019 Volga (runs 12 and 15 on file) and Ibn Fadlan\u2019s embassy, now a generation\u2019s living memory at the market; the old raid road is the elders\u2019 tale and stays outside the window as memory and irony only.</div>' +
+    '<div><span>The south road \u2014 the amber venture</span>Out of Birka a third road runs south: across the open Baltic to Jomsborg, the lagoon and the barrier beaches to Truso, the Vistula warped upstream to Krak\u00f3w, then overland by the Moravian gate to Praha \u2014 the playable road ends at the settle. The cargo is raw amber (3 dirhams a bale at Truso; pays 4 at Krak\u00f3w, 7 at Praha) and the Birka factor\u2019s consignment, which settles whole at Truso only if the spring run makes it by about May 11. Captives sell at Praha and nowhere on this road before it \u2014 the Praha slave market is a labeled backprojection: no market there is attested in 950, and the game says so. Leave Krak\u00f3w by about Jul 18 (day 100) or the venture ends at Krak\u00f3w terms. All south-road prices are design-tuned.</div>' +
     '<div><span>The convoy window \u2014 day 32 (May 11)</span>The thaw clears Ladoga and the early southbound convoys leave the landing. Arrive after day 32 and the buyer pays half; drag past day 44 and the Kiev road closes for good.</div>' +
     '<div><span>Place-names \u2014 the saga forms</span>The southern road keeps the Old Norse name the saga writers used for the Dnieper waystation: Smaleskja. The river gathering goes by Kiev \u2014 the Slavic form that holds the town in 950; the skippers\u2019 board files them under its own spellings.</div>' +
     '<div><span>Names \u2014 chips under the bar</span>Your crew. Each is a person who lives or dies by your choices, and each death costs 10 dirhams of the settlement and slows the boat.</div>' +
