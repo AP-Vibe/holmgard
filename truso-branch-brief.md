@@ -94,3 +94,12 @@ Run 19 (his paste, cross-checked) confirms the Run-17 Dniester grading on every 
 - **Pleśnisko/Plisnesk elite barrows** (end-10th/11th c., princely-retinue, mixed Rus elite culture): NOT a 950 San-Dniester transfer point. The San gamble remains the crew's own improvised scheme; no local "Viking" elite awaits them.
 - **Candidate call C10 (optional, his call): the betrayed-voyage rumor.** The Sjonhem runestone G 134 (~1050; Hróðfúss killed by the blákumen abroad; never names the Dniester; location is interpretation) is 11th-century and never a 950 fact. It may inspire ONE rumor-family beat on the corridor road: a market tale of a kinsman betrayed on an eastern water by strangers. The game never cites the stone, never places the episode, never names the blákumen as fact. If he declines, nothing is lost.
 - **No change to gates, tiers, markets, or C1–C9.** The corridor design stands as v2.1.
+
+### Run-20 note (Dec 4, 2026): Kraków's "Viking" burials — the hub stays as designed
+
+Run 20 (his paste, cross-checked) closes the "Viking Kraków" question the same way Run 18 closed the Piast question. The Kraków fork hub needs no change:
+
+- **Zakrzówek is a real early Christian flat cemetery, not a confirmed Viking cemetery.** Its Nature-2020 sample (grave 24/VK210) is probably LOCAL by tooth strontium, and 11th-early 13th c. anyway; grave 19's weapons and 892-1014 radiocarbon belong to a different man and never pin 948-952. The game never names Zakrzówek as a "Viking cemetery"; if it appears at all it is off-map catalogue texture.
+- **Wawel Church B's high-status woman stays unnamed and unidentified** (the museum itself says her identity is unknown; the "Scandinavian princess" is an online claim). No "princess" ever appears in-game.
+- **A securely identified Scandinavian burial or resident community in Kraków 948-952 stays UNKNOWN.** The strongest Kraków anchor remains Ibrahim's text: Rus and Slavs coming to Prague FROM Kraków = a Rus-linked merchant encounter at the 950 hub is defensible backprojection, labeled. This is the hub's licensed stranger: a Rus-connected merchant voice, never a Norse colony.
+- **No change to gates, tiers, markets, or C1-C10.** v2.1 stands.
