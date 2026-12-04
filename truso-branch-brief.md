@@ -103,3 +103,14 @@ Run 20 (his paste, cross-checked) closes the "Viking Kraków" question the same 
 - **Wawel Church B's high-status woman stays unnamed and unidentified** (the museum itself says her identity is unknown; the "Scandinavian princess" is an online claim). No "princess" ever appears in-game.
 - **A securely identified Scandinavian burial or resident community in Kraków 948-952 stays UNKNOWN.** The strongest Kraków anchor remains Ibrahim's text: Rus and Slavs coming to Prague FROM Kraków = a Rus-linked merchant encounter at the 950 hub is defensible backprojection, labeled. This is the hub's licensed stranger: a Rus-connected merchant voice, never a Norse colony.
 - **No change to gates, tiers, markets, or C1-C10.** v2.1 stands.
+
+### Run-21 note (Dec 4, 2026): the Scandinavians-in-Poland synthesis — Ciepłe upgraded as LATER evidence, the 950 map unchanged
+
+Run 21 (his paste, cross-checked) consolidates the site evidence and moves one dial. No structural change to the corridor:
+
+- **Ciepłe gains weight as evidence of actual Scandinavian MOBILITY into the lower Vistula (people, not just objects)** — but the transfer limit is now verbatim-anchored: the main stronghold's foundation is 980s-990s (Antiquity, radiocarbon). The game's use is unchanged: character texture only, labeled reconstruction, NEVER a 950 settlement or map entry.
+- **The evidence hierarchy for the corridor stands:** Truso = the strongest licensed encounter (a Scandinavian-connected trading community); inland burials = individual migrants and northern-tied people as defensible characters; NONE of it documents a Birka merchant route to Kraków, the San or the Dniester. The crew remains the stranger inland.
+- **Lednica discipline reinforced:** weapons and DNA are separate stories; the "Duke's Spear" manufacture stays open; pooled radiocarbon 993-1032 is conditional; ornament never means an owner's birthplace.
+- **The Piast DNA answer stays no** (R1b-BY3549 in later Piasts, NW-European matches, never Mieszko I, never a cultural identity).
+- **Reading list on record:** Sikora 2026 (Skandynawowie w Polsce pierwszych Piastów), Wadyl et al., Ciepłe Revisited (Antiquity), Gardeła, The Vikings in Poland.
+- **No change to gates, tiers, markets, or C1-C10.** v2.1 stands.
