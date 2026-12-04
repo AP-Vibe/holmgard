@@ -114,3 +114,7 @@ Run 21 (his paste, cross-checked) consolidates the site evidence and moves one d
 - **The Piast DNA answer stays no** (R1b-BY3549 in later Piasts, NW-European matches, never Mieszko I, never a cultural identity).
 - **Reading list on record:** Sikora 2026 (Skandynawowie w Polsce pierwszych Piastów), Wadyl et al., Ciepłe Revisited (Antiquity), Gardeła, The Vikings in Poland.
 - **No change to gates, tiers, markets, or C1-C10.** v2.1 stands.
+
+### Dec 4, 2026 (his design call, filed): THE CORRIDOR STRUCTURE IS AFFIRMED (C1)
+
+His words: "Route to Miklagard should have the stop on Dniester, a connection to Vistula route." This affirms C1 exactly as drafted: the road to Miklagard runs through the corridor (Truso → the Vistula → Kraków) and includes the DOCUMENTED Dniester-mouth rest stop (DAI ch. 9), with the coastal run into Miklagard scored at Miklagard terms ("the road that never saw the rapids"). No structural change needed; the brief already builds this. C1 = YES. C2-C9 remain open for his verdicts, plus the optional C10 (Run-19 rumor beat).
