@@ -1,0 +1,96 @@
+# The Truso Branch — The Amber Road to the South · design brief v2.1 (DRAFT, awaiting his sign-off; Run-18 addendum included)
+
+Status: DRAFT v2 per his Nov 30 scope call ("We do Truso, Krakow, przemysl and down by san river to connect to dnieper" + "a leg to Prague and its slave markets"), grounded in Run 17 (his Perplexity paste + Vibe cross-check; two verbatim spot-checks confirmed the strongest anchors) and drafted against the 950 world. Supersedes the v1 short-road draft: the Truso fork mechanics, hub evidence, market discipline and art spec carry over; the skeleton, gates, scoring and calls are new. Nothing builds until he signs.
+
+## The verdict this brief is built on (Run 17)
+
+The corridor as a whole = category (ii), DEFENSIBLE RECONSTRUCTION, not documented history — "a journey across connected but differently organized exchange regions, not a newly recovered Viking highway." No 10th-century text shows Norse use of the Vistula above the lagoon, the San, or the inland Dniester. The one-knarr-throughout and the organized-portage versions are UNSUPPORTED and appear nowhere in the game. The report's own framing rule is the branch's soul: **the San–Dniester crossing is the crew's gamble, never the narrator's fact.** The evidence is asymmetric by design: the road starts at a documented port (Truso), moves through uncertain local networks, and ends by joining a road a contemporary text actually describes (the Dniester-mouth rest stop, DAI ch. 9, compiled 948–952 — the game's own evidence band).
+
+## Premise
+
+At the Birka anchorage the intro card teaches the ventures: the canonical cloth run (legs 1–2 and both leg-3 roads untouched) or THE SOUTH ROAD — the crew's own scheme, heard at the anchorage: across the Baltic to Truso, up the Vistula to Kraków, and there the true fork: the overland market road to Prague, or the gamble over the hills to the Dniester and the Greek waters. The framing is honest in-world too: the crew does not know the middle corridor, and modern historians do not either — an UNKNOWN never becomes narrator-established history.
+
+## Skeleton
+
+| # | Stage | Role | Design-tuned days | Provenance |
+|---|---|---|---|---|
+| 0 | Birka anchorage (the intro card) | fork: the cloth run or the south road | — | B |
+| 1 | The open Baltic + the lagoon approach | one sea leg (v1 spec: food clock, the Prussian shore, the bars) | ~14–18 | Model rates; Wulfstan's lagoon as the elders' sailing directions |
+| 2 | Truso | THE PORT: the market, the amber account, road news, the turn-back settle | market days | DOCUMENTED (Run 16/17: port, plots, crafts, weights/scales, OLD silver in circulation) |
+| 3 | The Vistula upstream | the great river against the current: sandbars, winds, river landings, local carriers | ~15–20 | B (exchange reconstructed; carriers unknown; no knarr-service claim) |
+| 4 | KRAKÓW — THE FORK HUB | the Vistulan center: the market, road news, the fork taught (the geography: the San mouth lies DOWNSTREAM) | market days | B (pre-950 center documented; the 950 ruler UNKNOWN — never named) |
+| 5a | THE PRAGUE ROAD | the overland market leg: the Bohemian uplands, the Magyar shadow, the 950 war news; Prague: THE SLAVE MARKET payday, the tin-and-furs market, the settle | ~21 out (Ibrahim's three-week relation) + market | A c. 965 backprojected (Vibe-verified verbatim; the flour/slaves crux on record) |
+| 5b | THE SAN GAMBLE | backtrack to the San confluence, up the San to Przemyśl, THE WATERSHED CROSSING (the improvised transfer: guides, carriers, cost, risk), the Dniester descent | ~25–35 | B/(iii)-borderline — the crew's scheme, flagged in the footer; the crossing's facilities NEVER claimed |
+| 6 | The Dniester mouth | the rest stop: the moment the crew touches a documented road | — | A (DAI ch. 9, focal band, Vibe-verified verbatim) |
+| 7 | The coastal run | past Aspros and the Selinas, the Bulgar shore, the escort, Miklagard | ~15–20 | A (the DAI ch. 9 coastal itinerary; the game's sea-leg texture reused) |
+
+Total honest scale: the Prague venture ends ~day 65–75; the gamble reaches Miklagard ~day 95–120, inside the existing season clock. One season, one purse, one decision window per hub — the canon holds. The Bug–Pripyat line (connection B) is NEWS-TIER only, never a playable leg (Drohiczyn's town is 11th c. or later).
+
+## Gates
+
+- Gate A (soft, the crossing): the food clock (v1 canon).
+- Gate B (soft, the amber window): TSEASON = 32 at Truso (the FREEZE echo, v1).
+- Gate C (soft, the Vistula): the spring rise helps early; the summer low slows the middle river (design-tuned, labeled reconstruction).
+- Gate D (hard-ish, the Prague clock): leave Kraków by ~day 100 or the Prague venture turns into the gamble's shadow (settle at Kraków terms, a lesser ending).
+- Gate E (the gamble's clock): reach the Dniester mouth by ~day 120 and the coast by SEACLOSE = 138 (the existing mirror), else the season dies on the water — scored at the Dniester-terms fail-tier, the gamble forfeited.
+- Gate F (event-class): the Magyar-shadow parley on the Prague road and the crossing's fumbled-deal event = lethal-event candidates (the judge precedent, the 45% class); the Magyar texture = uncertainty about protection and alliances, NEVER a fixed "Magyar attack chance" (Run 17's rule).
+
+## The hubs, honestly
+
+- **Truso** (v1 spec, Run 17 refinements): the port and crafts documented; the dirhams = OLD silver still moving (no fresh-inflow claim); the emporium's end debated mid/late-10th c. — 950 stands, per-phase caution; boats = its own waterfront, never upstream-hull evidence. Captives DO NOT SELL here. Turn-back settle = tier 'truso' (the branch's smallest payday, kept from v1).
+- **Kraków**: settlement, craft, timber-earth defenses = defensible for 950; the ruler UNKNOWN (a Piast Kraków is NOT supported; the Bohemian relationship debated — the card's authority is "the lord of the hill-fort," never a named king); no Scandinavian quarter claimed. The market: furs and the factor's consignment sell modest; amber sells here (design-tuned, labeled — its southern sale is unattested); road news: the Bohemian war (Otto's 950 campaign = current events, documented), the Magyar country, the whisper of the old road over the hills toward the southern water (Run 9d's Danube rumor family, always rumor-framed).
+- **Prague**: the ducal center with early stone-faced defenses ("built of stone and lime" = the one documented masonry flavor, allowed); the international market (Ibrahim's world: Rus, Slavs, Muslims, Jews, Turks); THE SLAVE MARKET — captives sell here and nowhere else on the road (backprojection labeled; scale disputed on record, Štefan; buyers = intermediaries, never invented prices); the settle = tier 'praha'.
+- **Przemyśl** (the San hub, gamble side): a San-side center, settlement + probable fortifications, jurisdiction uncertain; the Magyar-connected cemetery in the region = Carpathian contacts as background, never a Scandinavian enclave and never a garrison claim.
+- **The crossing**: no named portage, no rollers, no fees, no resident service — the crew seeks guides, negotiates carriers, may fail or be ruined by the cost. The cargo-transfer DECISION (what goes over the divide, what stays with the knarr, who stays behind) is the branch's signature mechanical moment.
+- **The Dniester mouth**: a rest stop on a documented road (DAI ch. 9); estuary, landing, contact and danger — no functioning-ancient-Tyras claim.
+
+## Economy & scoring (all prices design-tuned; the footer says so)
+
+- The consignment: the Birka factor's goods delivered at Truso (pays on arrival, v1 class). Amber: bought raw at Truso, sells modest at Kraków/Prague, scored at the settle under the Miklagard ladder (trading rules hold).
+- Captives: event-driven acquisition; sell ONLY at Prague (design-tuned, the backprojection label in the footer).
+- Scorecards: 'truso' (turn-back), 'praha' (the market ending, rec directly below miklagard), 'miklagard' via the corridor (full tier + the recount: the road that never saw the rapids, the fleet window never needed), the fail-tiers: Kraków-terms (late Prague turn), San-terms/Dniester-terms (the gamble dead on the water), hull loss, starvation. SUPABASE NOTE: the parked g CHECK SQL gains 'Truso', 'Krakow', 'Prague' in the hub list when this ships.
+- Board/data tags: truso, krakov, praha (code IDs stay these; display names per the house convention at build).
+
+## Art (phased, 4-gen budget per run; PROMPTS.md the style bible; his eyes the final gate)
+
+Phase with the build: (1) the open Baltic, (2) the Truso hub card (v1 spec), (3) the Vistula upstream day, (4) the Kraków hub card (the Wawel height, timber-earth, the river landing), (5) the Prague road (wagons, the Bohemian uplands, the Magyar-shadow horizon), (6) the Prague hub card (the stone-and-lime ducal height above the river crossing), (7) the San crossing (cargo on carriers' backs, the Carpathian foothills), (8) the Dniester descent, (9) the Dniester mouth + the coastal run. ~9 scenes = 2–3 art runs; events ride ARTKEY fallbacks first (round-57 pattern). One amber accent rule stands; NO chimney stacks; Kraków/Prague: no Romanesque masonry circuits, no later cityscapes.
+
+## Mechanics notes (for the build round, mirroring round 57)
+
+road='southwest' (or 'truso' — build-time call) set at the intro card's second Board button; the leg-1 castoff guarded road!=='truso' branch, castoffT guarded the reverse; per-leg event decks (the TRUSO1 sea deck, the WISLA1 river deck, the PRAHA1 overland deck, the SAN1 gamble deck, the coastal deck); spine vignette pins per leg; arriveT/arriveK/arriveP/arriveS hub cards; the crossing = a decision-window hub (the cargo-transfer UI on the existing card pattern — no new UI classes); the coastal run reuses the sea-phase machinery with its own deck; test jumps per stage; a round-60+ verify block per build phase; sweep9 anchors for the EXISTING roads must stay unchanged; the help card gains "The south road — the amber venture" + the never-claim list in the provenance footer; the intro card and title line gain the third road.
+
+## Decisions — open calls C1–C9 (his sign-off; the v1 T-calls are moot)
+
+- C1 STRUCTURE: the two forks at Kraków — the Prague terminal + the San gamble to Miklagard (rec) vs Prague only vs the gamble only.
+- C2 THE KNARR'S FATE: warp the knarr up the Vistula to Kraków, transship only at the divide (rec: keeps the hull/food core for sea + river) vs the knarr stays at Truso and the whole corridor runs on chartered craft (heavier new mechanics, quieter honesty).
+- C3 THE FINALE: the corridor feeds the existing Miklagard scorecard + the corridor recount (rec) vs a distinct western-road tier.
+- C4 TIERS: 'praha' directly below miklagard; 'truso' as the turn-back payday (rec).
+- C5 GATES: TSEASON 32; Prague departure ~day 100; the Dniester mouth ~day 120; the coast by 138 (recs, all design-tuned and labeled).
+- C6 CAPTIVES: sell at Prague only, backprojection labeled (rec, per Run 17 + his slave-markets instruction).
+- C7 BUILD PHASING: phase 1 = the fork, the crossing to Truso, the Vistula, Kraków, the Prague road + Prague hub + endings; phase 2 = the San gamble, the crossing, the Dniester, the coastal junction + the Miklagard finale (rec) vs one mega-round.
+- C8 THE TRUSO TURN-BACK SETTLE: keep tier 'truso' as the branch's early ending (rec).
+- C9 ART: the 9-scene plan phased with the build (rec).
+
+## Sources-legend
+
+A (primary/attested, Vibe-verified where noted): DAI ch. 9 (the Dniester-mouth rest stop and the coastal itinerary, compiled 948–952, Jenkins opened — VERIFIED VERBATIM); Ibrahim ibn Ya'qub c. 965 via al-Bakri (Prague built of stone and lime; Rus and Saqaliba from Kraków; the three-week relation; slaves/tin/furs with the flour/slaves crux disclosed — VERIFIED in a second translation); Wulfstan (the lagoon, c. 890); Raffelstetten 903–906 (Danubian trade by Bohemians/Slavs, the contested Rugi; dues never prices); PVL 981 (later report, proves nothing for 950). DOCUMENTED (archaeology per Runs 16/17): Truso's port/crafts/old silver; Kraków's pre-950 center; Prague's early ducal phases; the lower-Bug dirham chain; the Echimăuți/Alcedar finds (enclave interpretation contested; the Alcedar hoard late-10th c.). B (reconstruction): the whole corridor as a crew's scheme, all day counts, all prices, the Vistula/San/Dniester travel conditions, the crossing's shape. UNKNOWN (designed around, never claimed): Norse presence on all three rivers above the documented points; the crossing's facilities; Kraków's 950 ruler; the Prague market's 950 scale. The Run-17 never-claim list (12 items) rides the footer verbatim. Run 9d's Danube lock stays as news-rumor; the corridor's playability rests on his C1 sign-off, recorded as the crew's-scheme framing per the Dvina precedent.
+
+## Run-18 addendum — Scandinavians in Poland, the people evidence (Dec 1, 2026; his paste, Vibe cross-checked; digest Run 18 on file)
+
+Run 18 answers "who was actually there" and it sharpens the brief without changing the skeleton:
+
+- **CHARACTERS, NOT COLONIES.** The strongest people-case (Ciepłe: four graves of men most likely raised in western Scandinavia, probably Denmark — strontium + genetics + burial converging) is LOWER-VISTULA and LATE (stronghold foundation 980s–990s, the graves early 11th c.): it proves the MOBILITY TYPE while never touching our 950 map. The inland cases (Lutomiersk, Bodzia, Pień, Kałdus) are all Piast-era, elite-context, mixed communities. RULE: individual north-raised men in local rulers' service = defensible CHARACTERS anywhere on this road (labeled reconstruction); Scandinavian quarters inland = never.
+- **THE CREW IS THE STRANGER INLAND.** This is the road's honest emotional arc, now evidence-backed: at Truso the crew stands in a Scandinavian-connected trading settlement (the strongest coastal case); every league up the Vistula past the lagoon they are the foreigners in someone else's country, ending among the Rus-and-Saqaliba of Ibrahim's Prague and the Slav country of the San. The game text leans on this inversion; no narrator line ever claims kin inland.
+- **CIEPŁE** never appears on the 950 map and is never named in-game as a settlement; its evidence type may inform character texture only.
+- **THE PIAST QUESTION IS CLOSED AS A NO**: the 2026 DNA study (R1b-BY3549 in LATER Piasts, NW-European ancient matches) neither pinpoints Scandinavia nor reaches Mieszko I; the game never claims any "Viking" dynasty origin, and Kraków's 950 ruler stays unnamed and UNKNOWN by design.
+- **Ornament discipline reinforced**: the Western Slavic elite animal-art tradition (Gardeła) means northern-looking ornament NEVER means a northern-born owner — already never-claim 4, now double-anchored (Lednica's "Duke's Spear" manufacture left open; weapons never identify carriers).
+- **No change to any gate, tier, market or call C1–C9.** The addendum is texture discipline; the open calls for his sign-off stand as drafted.
+
+### Run-19 note (Dec 4, 2026): the Dniester in detail — reinforcement, one optional beat
+
+Run 19 (his paste, cross-checked) confirms the Run-17 Dniester grading on every point. Three new details, one candidate call:
+
+- **Alcedar coin terminus** (Buyid dirham 960-961 + Tzimiskes silver 969-976; deposition ~970-980): hardens the middle-river "never 950" rule. Middle-Dniester forts stay reconstruction-tier; a visiting merchant or artisan is the strongest character the evidence licenses there.
+- **Pleśnisko/Plisnesk elite barrows** (end-10th/11th c., princely-retinue, mixed Rus elite culture): NOT a 950 San-Dniester transfer point. The San gamble remains the crew's own improvised scheme; no local "Viking" elite awaits them.
+- **Candidate call C10 (optional, his call): the betrayed-voyage rumor.** The Sjonhem runestone G 134 (~1050; Hróðfúss killed by the blákumen abroad; never names the Dniester; location is interpretation) is 11th-century and never a 950 fact. It may inspire ONE rumor-family beat on the corridor road: a market tale of a kinsman betrayed on an eastern water by strangers. The game never cites the stone, never places the episode, never names the blákumen as fact. If he declines, nothing is lost.
+- **No change to gates, tiers, markets, or C1–C9.** The corridor design stands as v2.1.
