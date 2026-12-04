@@ -119,3 +119,20 @@ Run 21 (his paste, cross-checked) consolidates the site evidence and moves one d
 
 His words ("Route to Miklagard should have the stop on Dniester, a connection to Vistula route") meant the SHIPPED third leg: the current Cherson-to-Miklagard Greek sea run should gain the DNIESTER MOUTH REST STOP (a round-60 candidate, DAI ch. 9 documented). C1 REMAINS OPEN, with C2-C9 and the optional C10. See the Dec 4 correction bullet in KNOWLEDGE.md.
 The superseded text read: this section previously recorded the corridor structure (C1) as affirmed; that entry is void.
+
+### Dec 4, 2026 (his verdicts): C1–C10 CALLED — the build unlocks; C4 pending his read of the ladder explanation; C8 parked; C6/C7 revised by him
+
+His calls, verbatim where quoted:
+
+- **C1 REC** — both forks at Kraków: the Prague terminal + the San gamble.
+- **C2 REC** — "we keep the boat": the knarr warps up the Vistula to Kraków, transship only at the divide.
+- **C3 REC** — the corridor feeds the existing Miklagard scorecard + the corridor recount.
+- **C4 PENDING** — he asked for the detailed tier-ladder explanation (delivered in chat and filed in the KNOWLEDGE.md bullet). Rec stands: 'praha' directly below miklagard, 'truso' as the turn-back payday. Note the coupling: the 'truso' half lands with C8 (the turn-back settle owns the content; the tier owns the label).
+- **C5 REC** — gates: fork season day 32, Prague departure ~day 100, the Dniester mouth ~day 120, the coast by 138.
+- **C6 REVISED BY HIM** — captives sell at Prague AND on the way ("Wallahia") AND at Miklagard. Opens investigation 3: slave markets on the lower-Danube/Vlach stretch and the Dniester-to-coast road c. 948-952, under the standing slave-markets instruction (backprojection labeled, never a claim).
+- **C7 REWRITES THE ROUTE, his words:** "jomsborg - Truso - ciepłe - krakow and split: a) Praha b) san some Slavic fort (need to investigate), walk to Dniester (some fort/hub), the hub that has most Viking findings, coastal junction, Miklagard." Design notes: JOMSBORG = the Wolin emporium (documented c. 950); the Jomsborg name is the later saga legend — the Smaleskja labeled-saga-name precedent applies, his call on the label. CIEPŁE = the area may be passed but the stronghold is 980s-990s and NEVER on the 950 map (Runs 18/21); pass-the-locale or rename, flagged for his eyes. INVESTIGATIONS OPENED: (1) the San Slavic fort hub (Przemyśl the leading candidate, his own earlier mention; Wiślica/Sandomierz alternatives); (2) the Dniester fort/hub + (2b) which site in the Dniester region carries the most Scandinavian material (Echimăuți/Alcedar the leading candidates) and whether any hub is defensible c. 948-952; (3) the Wallachia market point (feeds C6).
+- **C8 PARKED BY HIM** — "turn back mechanics tbd as they will affect all routes": a cross-route settle design, not a corridor-only dial. The truso tier's content rides with it.
+- **C9 REC** — the 9-scene art plan phased with the build.
+- **C10 YES** — the betrayed-voyage rumor beat rides the corridor's event decks; the game never cites the Sjonhem stone, never places the episode, never names the blákumen as fact.
+
+**Build status:** phase 1 (Jomsborg -> Truso -> the Vistula -> Kraków -> the Praha hub + endings) starts once C4 lands; phase 2 waits on the three investigations (+ C8 for the turn-back settle). The Supabase g CHECK widening gains 'Truso' and 'Praha' alongside the parked east-road SQL.
