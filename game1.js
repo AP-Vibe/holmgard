@@ -135,6 +135,7 @@ var HMG = (function () {
       }
       if (s.sub === 4) {   // build round 4: the sea run's spine \u2014 the summons, the escort, Mesembria, St Aitherios
         if (!s.flags.l3Summ && s.progress < 12) { s.flags.l3Summ = true; return { id: 'summons' }; }
+        if (!s.flags.l3Dni && s.progress >= 20) { s.flags.l3Dni = true; return { id: 'dniester' }; }   // round 60: the Dniester mouth \u2014 the DAI ch. 9 rest stop, once per run
         if (!s.flags.l3Esc && s.progress >= 35) { s.flags.l3Esc = true; return { id: 'escort' }; }
         if (!s.flags.l3Mes && s.progress >= 60) { s.flags.l3Mes = true; return { id: 'mesembria' }; }
         if (!s.flags.l3Aith && s.progress >= 82) { s.flags.l3Aith = true; return { id: 'statherios' }; }
@@ -417,6 +418,11 @@ var HMG = (function () {
         else if (i === 1) { s.silver = Math.max(0, s.silver - 4); adj(s, { progress: 5 }); }   // put in at a fisher haven
         else { if (rand(s) < 0.5) adj(s, { progress: 15, morale: 1 }); else { adj(s, { hull: -25, wet: 1, morale: -2 }); wound(s, 1); } }   // round 56: the lee shore pays out in men when the timing fails
         break;
+      case 'dniester':   // round 60: the Dniester mouth \u2014 the treaty-summer rest stop (mirrors the Mesembria family)
+        if (i === 0) adj(s, { hull: 12, morale: 2, progress: 4 });   // rest the crew and mend the seams
+        else if (i === 1) { s.silver = Math.max(0, s.silver - 2); adj(s, { food: 15, morale: 1, progress: 7 }); }   // smoked fish and fresh water
+        else adj(s, { progress: 11 });   // fill the butts and stand off with the ebb
+        break;
       case 'mesembria':   // the Mesembria landfall: tar, water, the last cheap bread
         if (i === 0) { s.silver = Math.max(0, s.silver - 2); adj(s, { food: 15, hull: 10, progress: 3 }); }
         else adj(s, { progress: 11 });
@@ -631,6 +637,7 @@ var HMG = (function () {
       s.flags.l3Rap = false; s.flags.l3Nen = false; s.flags.l3Khor = false;   // build round 3: the rapids-road gates
       s.flags.l3Delta = false; s.flags.l3Parley = false;
       s.flags.l3Summ = false; s.flags.l3Esc = false; s.flags.l3Mes = false; s.flags.l3Aith = false;   // build round 4: the sea gates
+      s.flags.l3Dni = false;   // round 60: the Dniester rest stop resets with the sea gates
       s.lastEv = [];
       s.pending = drawMorning(s);
       s.phase = 'day';
@@ -871,6 +878,8 @@ var HMG = (function () {
     cstorm: { title: 'A Black Sea storm', text: 'The horizon bruises and the wind comes off the steppe-water like a shoulder. Coasting here you are never far from a lee shore, and never far from deep water either. The hands look at the sky, then at you. And every coast here keeps the old law: a keel in trouble may hire the shore men to haul and mend, at the agreed wage and not a coin above.', opts: ['Hold out to sea and take it (the ship suffers, the day is kept)', 'Put in at a fisher haven and ride it out (4 dirhams of ground tackle)', 'Run the coast before it (fast \u2014 if the timing holds)'] },
     mesembria: { title: 'The Mesembria landfall', text: 'A Greek harbour town under its headland, tile roofs and church bells, fishermen hawking the day\u2019s catch. The last soft water and cheap bread before the capital; the last honest tar, too.', opts: ['Lay over half a day \u2014 water, bread, tar and pitch (2 dirhams, hull and larder mend)', 'Stand off and on, straight for the Horn (good speed)'] },
     statherios: { title: 'St Aitherios on the cape', text: 'A staging shrine on the last cape, keels moored two and three deep, riggers splicing for anyone with coin \u2014 or without. Past here it is one day\u2019s open water, then the Walls: the Horn and the city beyond counting.', opts: ['Re-rig the spare and patch every seam (the hull answers)', 'Hold course with what you have \u2014 the crew can taste the Horn (good speed, spirits rise)'] },
+    // round 60: the Dniester mouth \u2014 the oldest habit on the Greek road (DAI ch. 9, verbatim-anchored in Run 17/19)
+    dniester: { title: 'The Dniester mouth', text: 'The first river on the Greek road, and the oldest habit on it: they come thence to the Dniester, and having got safely there they rest again. A wide quiet mouth, reed islands, fisher smoke on the sand, other keels hauled up bow to stern like every treaty summer. The ink knows this shore too \u2014 no wintering here, only the rest, and the open water beyond.', opts: ['Rest the crew and mend the seams (a day spent \u2014 hull and spirits mend)', 'Trade with the fisher folk: smoked fish, fresh water (2 dirhams \u2014 larder and morale mend)', 'Fill the butts and stand off with the ebb (good speed)'] },
     // ===================== ROUND 57: THE EAST ROAD \u2014 the Volga venture's events (texture from the Run-12/15 digests; numbers mirror the southern road, prices design-tuned) =====================
     msta: { title: 'The Msta runs thin', text: 'South of the lake the river braids over her early-summer bones \u2014 gravel bars standing yellow midstream, the current stacking against the shallows. The Merya keep the banks here: fish weirs, dugouts, smoke off the camps. Their men know every stone in the channel \u2014 and their price is honest, or not.', opts: ['Wait out the morning for the channel to ease (safe, a slow watch)', 'Warp her over the bars with lines and shoulders (fast, the hull may open and backs may give)', 'Hire the Merya bank men to haul her through (3 dirhams, over by dusk)'] },
     hauler: { title: 'The haul-over below the last rift', text: 'The channel fails altogether below the last rift \u2014 a stage of dry ground where the rivers forget each other, and the boats go over it here or do not go at all. Rollers cut on site and the whole crew\u2019s backs is the free road; the other road is the resident teamsters\u2019 wheels, asking honest money. The fleet waits its turn by lot \u2014 the river law casts the dice for whose keel hauls first.', opts: ['Build rollers on site and sweat her over (free, hard days)', 'Hire the teamsters with their wheels (6 dirhams, over by dusk)', 'Grease skids and gamble the keel on the first riffle (fast, the hull may open)'] },
