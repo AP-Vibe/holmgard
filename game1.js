@@ -127,6 +127,7 @@ var HMG = (function () {
   var HOLD = 12;  // hold units: 1 per fur bale, 2 per captive
 
   function drawMorning(s) {
+    if (s.leg === 1 && !s.flags.birkaFork) { s.flags.birkaFork = true; return { id: 'thefork' }; }   // round 63: the roads part off Birka \u2014 the route choice rides the first morning, before any pool card
     // leg three runs the southern water-road: round-1 placeholder decks per subleg (the real rosters land with build rounds 2-4)
     if (s.leg === 3) {
       if (s.road === 'san') {   // round 62: the San road's own spine \u2014 one vignette a stage, then the corridor pools
@@ -300,6 +301,15 @@ var HMG = (function () {
   function applyChoice(s, i) {
     var id = s.pending.id;
     switch (id) {
+      case 'thefork':   // round 63: the departure briefing off Birka \u2014 no day burns, no upkeep; the crew waits at the oars
+        if (i !== 0) {   // south: the amber venture \u2014 the contract's three cloth bales become the Birka factor's Truso consignment (Gate B), and the buyer's road is forgone
+          s.road = 'truso'; s.leg = 3; s.sub = 1; s.hub = 'birka';
+          s.freight = (s.freight || 0) + 3; s.flags.tConsign = 3; s.flags.freightPaidT = 0; s.flags.tPaid = 0; s.amber = 0;
+          s.scoreSaved = false;
+          s.morale = Math.min(10, s.morale + 1); s.flags.hubLift = 1;   // the far road chosen is its own omen
+        }
+        s.lastEv = []; s.pending = drawMorning(s); s.phase = 'day';
+        return;   // the fork never falls through to endOfDay \u2014 the first real day begins with the next morning
       case 'storm':
         if (i === 0) adj(s, { hull: -12, progress: 7, morale: -1 });
         else if (i === 1) adj(s, { hull: -2, progress: 3, morale: -1 });
@@ -647,6 +657,7 @@ var HMG = (function () {
       s.morale = Math.min(10, s.morale + 2);
       s.flags.feasted = true;   // one feast at the landing \u2014 mead and meat while the purse holds
     }
+    else if (a === 'eastroad') { beginEast(s); }   // round 63: the split at the lake landing \u2014 the Volga road east out of Ladoga
     else if (a === 'castoff2') {
       s.leg = 2;
       s.progress = 0;
@@ -661,7 +672,7 @@ var HMG = (function () {
   // ===================== LEG THREE: the road to Miklagard (round 38, build round 1) =====================
   // five hubs per the signed brief; s.sub = the subleg about to be sailed (Holmgard->Gnezdovo->Kiev->Cherson->Miklagard)
   var HUB3N = ['holmgard', 'gnezdovo', 'kiev', 'cherson'];   // HUB3N[s.sub-1] = the hub you cast off FROM
-  var HUB3E = ['holmgard', 'timerevo', 'bulgar', 'itil'];   // round 57: the east road's hubs \u2014 the hub you cast off FROM (Baghdad is the narrated epilogue, never a hub)
+  var HUB3E = ['aldeigjuborg', 'timerevo', 'bulgar', 'itil'];   // round 57/63: the east road's hubs \u2014 the hub you cast off FROM (Baghdad is the narrated epilogue, never a hub); round 63 re-anchors the fork to the lake landing
   function leg3Dest(sub) { return ['Gnezdovo', 'Kiev', 'Cherson', 'Miklagard'][(sub || 1) - 1]; }
 
   function begin3(s) {
@@ -733,8 +744,8 @@ var HMG = (function () {
       s.phase = 'day';
     }
     // ---------- round 57: the east road's hub actions (the Volga venture) ----------
-    else if (a === 'eastroad' && s.hub === 'holmgard' && s.road !== 'east') { beginEast(s); }   // the fork: hear the east road at Holmgard
-    else if (a === 'backwest' && s.road === 'east' && s.hub === 'holmgard') { s.road = 'south'; }   // the fork hears the south road again \u2014 nothing lost but the day
+    // round 63: the east fork moved to the lake landing (hubAct 'eastroad' at the Aldeigjuborg market); the Holmgard card no longer offers it
+    // round 63: 'backwest' retired with the Holmgard east fork (the split lives at the lake landing now)
     else if (a === 'thoney' && s.hub === 'timerevo' && s.silver >= 2) { s.silver -= 2; s.food += 15; s.morale = Math.min(10, s.morale + 1); }   // the waypoint's honey and bread
     else if (a === 'tfreight' && s.hub === 'timerevo' && holdUsed(s) + 1 <= HOLD) { s.freight = (s.freight || 0) + 1; s.flags.eFreight = (s.flags.eFreight || 0) + 1; }   // east freight: pays 2 a bale at Bulgar
     else if (a === 'bbread' && s.hub === 'bulgar' && s.silver >= 2) { s.silver -= 2; s.food += 25; }   // the market's bread and dried fish
@@ -922,7 +933,7 @@ var HMG = (function () {
   function beginEast(s) {
     s.road = 'east';
     s.greek = 0;
-    s.leg = 3; s.sub = 1; s.hub = 'holmgard'; s.progress = 0;
+    s.leg = 3; s.sub = 1; s.hub = 'aldeigjuborg'; s.progress = 0;   // round 63: the east road casts off from the lake landing \u2014 the Volkhov run past the Holmgard booms, no landing there
     s.lastEv = []; s.pending = null;
     s.flags.rested = false; s.flags.feasted = false;
     s.flags.eFreight = 0; s.flags.freightPaidE = 0;
@@ -1088,6 +1099,7 @@ var HMG = (function () {
   }
 
   var TEXTS = {
+    thefork: { title: 'The fork of the roads', text: 'Birka falls astern, and the crew waits on your word at the oars. The skerries run north-east, island to island, toward the lake and the buyer\u2019s landing at Aldeigjuborg \u2014 the contract\u2019s road. South over the horizon lies the open Baltic and the amber road: the great camp on the strait, the lagoon and Truso\u2019s beaches, the Vistula warped upstream to Krak\u00f3w, and the far market at Praha. The cloth in the hold rides either way \u2014 north to the buyer\u2019s scales, or south as the Birka factor\u2019s consignment, settling at Truso if the spring run makes it. One word, and the season is spent on it.', opts: ['North-east \u2014 the skerry road to Aldeigjuborg (the contract\u2019s road)', 'South \u2014 the amber road to Praha (the cloth rides as the Truso consignment)'] },
     storm: { title: 'The sky goes green-black', text: 'The storm stands off the skerries like a wall. Ketil looks at the clouds, then at you.', opts: ['Race ahead of it with a small sail (fast, but the ship takes damage)', 'Stop and let it pass (safe, but a whole day lost)', 'Sail between the rocks to slip past it (huge speed, or disaster)'] },
     calm: { title: 'Dead calm', text: 'The tar sweats in the seams. The crew sits at the oars and waits on your word.', opts: ['Row all day (good speed, the crew suffers)', 'Rest and wait for wind (slow and easy)'] },
     fog: { title: 'A grey wall of fog', text: 'The lead-line knocks against the rail like a slow clock.', opts: ['Stop and wait for it to lift (safe, a lost morning)', 'Sail on blind, feeling for rocks with the line (fast, the ship may strike a rock)'] },
@@ -1317,8 +1329,8 @@ function viewHelp() {
     '<div><span>The landing \u2014 between the legs</span>At Aldeigjuborg the cloth is scored and paid out. The hub screen follows: hire hands from the beach, load furs (2 dirhams, 1 hold unit) or a captive (4 dirhams, 2 hold units), or take a merchant\u2019s freight bale (free, 1 hold unit, pays 2 dirhams at Holmgard \u2014 good silver when the purse runs thin, but it crowds out furs), then cast off up the river. The hold fits 12 units.</div>' +
     '<div><span>Captives \u2014 hold and pot</span>A captive is cargo that eats: one ration a day, counted in the day\u2019s mouths. If the pot runs dry, the crew eats first, the captives go hungry, and the crew hears them (spirits drop). At the rapids, walking them round means one may bolt for the woods.</div>' +
     '<div><span>The southern road \u2014 the third leg</span>From Holmgard the water-road runs to Miklagard: the Lovat and the portage to Smaleskja, down the Dnieper to Kiev, the rapids road to Cherson, then the Greek sea. Near 90 days \u2014 the June fleet clears Kiev early in July and the sea closes at Cherson in late August. Freight taken at Holmgard or Smaleskja pays at Kiev; everything else scores at Miklagard. At Holmgard you can also sell leftover furs or captives to a factor (quick prices, into the purse), or buy fresh cargo for the southern venture. At Kiev the gathering\'s merchants pay quick silver too \u2014 3 dirhams a bale for furs, 5 a head for captives \u2014 before the rapids road takes its toll. The rapids road below Kiev: warp through on lines, run under oar, or walk the cargo round \u2014 Nenasytets is the big one, and a captive on the chain-line may bolt. The southern water takes blood before it takes lives: warping through on lines and failed gambles hurt the men \u2014 hurt men still row, but a downed man dies only untended, so rest at a landing mends the hurt, and every hub keeps a wisewoman (2 dirhams) who heals. The Pecheneg summer is at peace, but a fumbled parley can cost a man; the cock sacrifice at the great island is worth its coin. The Greek sea: the summons seals at Cherson decide who sails, the treaty dromons escort what they can see \u2014 Mesembria has the last cheap bread, St Aitherios the last re-rig, and then the Horn. At Cherson the Greek market is open: a bale of wine, oil or silk costs 3 dirhams and 1 unit of hold \u2014 the factor pays 6 a bale at Miklagard, so spare hold and spare silver should become goods.</div>' +
-    '<div><span>The east road \u2014 the Volga venture</span>From Holmgard a second road runs east: the Msta corridor to Timerevo, the Volga trunk downstream to Bulgar, then the Khazar shore to Itil \u2014 the playable road ends there, and Baghdad beyond is narrated: the delta choice, the salt water, the caravan, the City of Peace. The payday is Bulgar \u2014 furs 4 dirhams a bale, captives 6 a head less the ruler\u2019s tenth, and both sales eat days off the season; leave Bulgar by about Aug 22 or the season dies at the market, and captives sell nowhere past it. Freight loads at Timerevo and pays at Bulgar. At Itil the khagan\u2019s tenth is taken at the gulf crossing \u2014 one coin in ten, a bale in ten, counted whole \u2014 and the delta holds to about Sep 8: past it the fleet does not sail this year, and the venture scores at Itil terms. Baghdad scores the venture like every leg: furs 8 dirhams a bale, the Abbasid premium, design-tuned. All east prices are design-tuned; the texture is the geographers\u2019 Volga (runs 12 and 15 on file) and Ibn Fadlan\u2019s embassy, now a generation\u2019s living memory at the market; the old raid road is the elders\u2019 tale and stays outside the window as memory and irony only.</div>' +
-    '<div><span>The south road \u2014 the amber venture</span>Out of Birka a third road runs south: across the open Baltic to Jomsborg, the lagoon and the barrier beaches to Truso, the Vistula warped upstream to Krak\u00f3w, then overland by the Moravian gate to Praha \u2014 the playable road ends at the settle. The cargo is raw amber (3 dirhams a bale at Truso; pays 4 at Krak\u00f3w, 7 at Praha) and the Birka factor\u2019s consignment, which settles whole at Truso only if the spring run makes it by about May 11. Captives sell at Praha and nowhere on this road before it \u2014 the Praha slave market is a labeled backprojection: no market there is attested in 950, and the game says so. Leave Krak\u00f3w by about Jul 18 (day 100) or the venture ends at Krak\u00f3w terms. All south-road prices are design-tuned.</div>' +
+    '<div><span>The east road \u2014 the Volga venture</span>From the lake landing at Aldeigjuborg the east road runs: the Volkhov upstream past the Holmgard booms without landing, the Msta corridor to Timerevo, the Volga trunk downstream to Bulgar, then the Khazar shore to Itil \u2014 the playable road ends there, and Baghdad beyond is narrated: the delta choice, the salt water, the caravan, the City of Peace. The payday is Bulgar \u2014 furs 4 dirhams a bale, captives 6 a head less the ruler\u2019s tenth, and both sales eat days off the season; leave Bulgar by about Aug 22 or the season dies at the market, and captives sell nowhere past it. Freight loads at Timerevo and pays at Bulgar. At Itil the khagan\u2019s tenth is taken at the gulf crossing \u2014 one coin in ten, a bale in ten, counted whole \u2014 and the delta holds to about Sep 8: past it the fleet does not sail this year, and the venture scores at Itil terms. Baghdad scores the venture like every leg: furs 8 dirhams a bale, the Abbasid premium, design-tuned. All east prices are design-tuned; the texture is the geographers\u2019 Volga (runs 12 and 15 on file) and Ibn Fadlan\u2019s embassy, now a generation\u2019s living memory at the market; the old raid road is the elders\u2019 tale and stays outside the window as memory and irony only.</div>' +
+    '<div><span>The south road \u2014 the amber venture</span>Off Birka, on the first morning at sea, the road forks: north-east through the skerries to Aldeigjuborg, or south across the open Baltic to Jomsborg, the lagoon and the barrier beaches to Truso, the Vistula warped upstream to Krak\u00f3w, then overland by the Moravian gate to Praha \u2014 the playable road ends at the settle. The cargo is raw amber (3 dirhams a bale at Truso; pays 4 at Krak\u00f3w, 7 at Praha) and the Birka factor\u2019s consignment, which settles whole at Truso only if the spring run makes it by about May 11. Captives sell at Praha and nowhere on this road before it \u2014 the Praha slave market is a labeled backprojection: no market there is attested in 950, and the game says so. Leave Krak\u00f3w by about Jul 18 (day 100) or the venture ends at Krak\u00f3w terms. All south-road prices are design-tuned.</div>' +
     '<div><span>The San road \u2014 the Dniester gamble</span>At Krak\u00f3w the corridor forks: the Prague road west, or the San road south \u2014 up the San to Przemy\u015bl, the passes of the Beskids crossed on foot (the hull safe ashore; the food and the backs pay), the Dniester downstream past the merchants\u2019 half at Echim\u0103u\u021bi, then the mouth and the treaty coast to Miklagard. The Echim\u0103u\u021bi trade runs by license (3 dirhams, once): amber 5 a bale, furs 4, captives 8 at the market\u2019s other ledger \u2014 a labeled backprojection, no slave market attested there in 950. Captives can be taken at Krak\u00f3w (4 dirhams, the hill-fort\u2019s trade, a labeled backprojection) and sell at Praha, Echim\u0103u\u021bi and Miklagard. Make the Dniester mouth by about Aug 7 (day 120) or the clean finale is barred; the coast holds to about Aug 25 (day 138), past it the venture ends at Dniester terms. A clean corridor run to Miklagard competes for the full settle. All San-road prices are design-tuned.</div>' +
     '<div><span>The convoy window \u2014 day 32 (May 11)</span>The thaw clears Ladoga and the early southbound convoys leave the landing. Arrive after day 32 and the buyer pays half; drag past day 44 and the Kiev road closes for good.</div>' +
     '<div><span>Place-names \u2014 the saga forms</span>The southern road keeps the Old Norse name the saga writers used for the Dnieper waystation: Smaleskja. The river gathering goes by Kiev \u2014 the Slavic form that holds the town in 950; the skippers\u2019 board files them under its own spellings.</div>' +
