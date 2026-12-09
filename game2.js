@@ -175,7 +175,7 @@ function viewTitle() {
   var seed = SR.get(KEYS);
   var b = '<div class="logo serif">HOLMGARD <b>AND BEYOND</b></div>' +
     '<div class="sub">0.4 \u2014 The Road to Miklagard \u00b7 950</div>' +
-    '<div class="card"><p class="hint center">Prototype: out of Birka the road forks on the first morning at sea \u2014 the skerry crossing to Aldeigjuborg, or the amber venture south to Jomsborg, Truso, Krak\u00f3w and Praha, with the San road beyond Krak\u00f3w to the Dniester and Miklagard. At the lake landing the road forks again \u2014 south by the river to Holmgard and the Greek sea to Miklagard, or east on the Volga venture: the Volkhov and the Msta corridor, Timerevo, Bulgar, Itil, and the narrated caravan to Baghdad.</p>';
+    '<div class="card"><p class="hint center">Prototype: the skerry crossing out of Birka to the lake landing at Aldeigjuborg, and at the landing the road forks \u2014 south by the river to Holmgard and the Greek sea to Miklagard, or east on the Volga venture: the Volkhov and the Msta corridor, Timerevo, Bulgar, Itil, and the narrated caravan to Baghdad.</p>';
   b += '<button class="primary" onclick="newGame()">A new crossing</button>';
   b += '<button class="small" onclick="showHelp(\'title\')">How to play</button>';
   if (seed) b += '<button onclick="newGame(' + seed + ')">Retry the same fate</button>';
@@ -236,7 +236,7 @@ function viewIntro() {
     '<p class="mut" style="font-size:13px">Under your hand: you, the skipper, and nine crew \u2014 ' + crew + '. Ten mouths eat ten rations a day. A man gone from the oars slows the ship; a man gone from the pot eats nothing. His share of the silver goes back to the merchant\u2019s tally.</p>' +
     '<input id="skippername" class="boardinput" placeholder="Skipper\u2019s name (for the skippers\u2019 board)" maxlength="18" value="' + (SR.get('hmg01name') || '').replace(/"/g, '&quot;') + '"/>' +
     '<button class="primary" onclick="board()">Board the knarr</button>' +
-    '<p class="mut" style="font-size:13px;margin:0 0 10px">The choice of roads comes with the first morning at sea: north-east through the skerries to the buyer\u2019s landing at Aldeigjuborg, or south on the amber road \u2014 the great camp on the strait, the lagoon to Truso, the Vistula to Krak\u00f3w and the far market at Praha, the cloth riding as the Birka factor\u2019s Truso consignment.</p>' +
+    // round 64: the intro's first-morning road-choice hint removed with the fork card (the corridor is parked)
     '<button class="small" onclick="toTitle()">Back</button>' +
     '</div>';
 }
