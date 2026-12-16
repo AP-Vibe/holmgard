@@ -12,6 +12,8 @@ var HMG = (function () {
   var TPRAHA = 100;    // round 61: leave Krak\u00f3w by about Jul 18 or the venture ends at Krak\u00f3w terms \u2014 the Prague road's own clock (design-tuned)
   var TMOUTH = 120;    // round 62, the San road: the Dniester mouth made by about Aug 7 \u2014 a late mouth bars the clean finale (his C5 gate, design-tuned)
   var TCOAST = 138;    // round 62: the coast holds to about Aug 25 \u2014 cast off from the mouth past it and the venture ends at Dniester terms (design-tuned)
+  var RUSH2 = 38;      // round 66 (trading round 2, arm D): the Holmgard rush freight's window \u2014 Grim's bales pay 4 if at the wharf by about May 17, 1 after (design-tuned, a reconstructed personal offer)
+  var RUSHE = 110;     // round 66 (arm D east twin): the Bulgar rush window \u2014 Yaqub's bales pay 4 if at the market by about Jul 28, 1 after (the buyer leaves before the season dies at day 135)
 
   function rand(s) {
     var a = (s.rngS = (s.rngS + 0x6d2b79f5) | 0);
@@ -51,6 +53,48 @@ var HMG = (function () {
   }
   function driftPrice(s, hub, base) { var dr = s && s.drift && s.drift[hub]; return Math.max(1, base + (dr ? dr.d : 0)); }   // floor at 1 dirham
   function driftNote(s, hub) { var dr = s && s.drift && s.drift[hub]; return dr ? (' (' + (dr.d > 0 ? '+1' : '-1') + ' \u2014 ' + dr.why + ')') : ''; }   // the plain-words reveal: "(+1 \u2014 the fleet is in)"
+  // round 66 (trading round 2): the event layer (trading brief E, T9) — each leg's deck grows by two vignettes drawn for the season,
+  // built from the licensed MECHANISMS of the roads (Run 27) — convoys, coin-testing, weather spells, illness, tolls, boat supply,
+  // provisioning, paperwork — never transplanted dated events; the one DOCUMENTED in-band beat is the 949 Rus-for-Crete recruiting officer.
+  // The draw rides its own side stream off the run's seed (never s.rngS), so a saga replays its own road exactly.
+  var VG_POOL = {   // each deck family's candidate vignettes (design-tuned; the seed picks two a leg)
+    lake: ['spell', 'convoy', 'scales', 'boatwright'],
+    river: ['spell', 'boatwright', 'sickcamp', 'grainhold'],
+    lovat: ['spell', 'paperwork', 'grainhold', 'sickcamp'],
+    dnipr: ['convoy', 'paperwork', 'grainhold', 'spell'],
+    rapids: ['spell', 'convoy', 'scales', 'sickcamp'],
+    sea: ['recruiter', 'spell', 'convoy', 'scales'],
+    corr: ['spell', 'boatwright', 'sickcamp', 'grainhold'],
+    trunk: ['spell', 'convoy', 'scales', 'paperwork'],
+    itil: ['scales', 'paperwork', 'sickcamp', 'spell'],
+    truso: ['spell', 'convoy', 'scales', 'boatwright'],
+    joms: ['spell', 'scales', 'sickcamp', 'grainhold'],
+    wisla: ['spell', 'boatwright', 'grainhold', 'paperwork'],
+    praha: ['spell', 'scales', 'paperwork', 'convoy'],
+    san1: ['spell', 'boatwright', 'grainhold', 'sickcamp'],
+    san2: ['spell', 'sickcamp', 'grainhold', 'paperwork'],
+    san3: ['spell', 'scales', 'grainhold', 'sickcamp'],
+    san4: ['spell', 'convoy', 'scales', 'grainhold'],
+    san5: ['spell', 'convoy', 'recruiter', 'scales']
+  };
+  var VGSET = { spell: 1, convoy: 1, scales: 1, boatwright: 1, paperwork: 1, sickcamp: 1, grainhold: 1, recruiter: 1 };   // one telling of each vignette a saga
+  function deckDraw(seed) {   // two vignettes a deck family, drawn on the side stream (a different salt than the drift's)
+    var t = ((seed >>> 0) ^ 0x85ebca6b) >>> 0, out = {};
+    function r() { t = (t + 0x6D2B79F5) >>> 0; var x = Math.imul(t ^ (t >>> 15), t | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }
+    var fams = Object.keys(VG_POOL);
+    for (var fi = 0; fi < fams.length; fi++) {
+      var pool = VG_POOL[fams[fi]].slice(), n = 2, picks = [];
+      while (n-- > 0 && pool.length) picks.push(pool.splice(Math.floor(r() * pool.length), 1)[0]);
+      out[fams[fi]] = picks;
+    }
+    return out;
+  }
+  function roadExtras(s, fam) {   // the run's drawn vignettes join the deck as one-time events (the need-guard is the once-per-saga rule)
+    var ids = (s.roads && s.roads[fam]) || [];
+    var out = [];
+    for (var i = 0; i < ids.length; i++) (function (id) { out.push({ id: id, need: function (x) { return !x.flags['vg_' + id]; } }); })(ids[i]);
+    return out;
+  }
   // round 65: the venture’s ledger (his F call) — reported on every ending card, never scored
   function ledgerAdd(s, txt, d) { (s.ledger = s.ledger || []).push({ t: txt, d: d }); }
   function ledgerAddM(s, txt, m) { (s.ledger = s.ledger || []).push({ t: txt, m: m }); }   // finale payoffs score in marks, not purse
@@ -75,6 +119,7 @@ var HMG = (function () {
     if (s.wax) unsold.push(s.wax + ' block' + (s.wax === 1 ? '' : 's') + ' of wax');
     if (s.beads) unsold.push(s.beads + ' string' + (s.beads === 1 ? '' : 's') + ' of beads');
     if (unsold.length) h += '<div class="row"><span>Never sold at the end</span><span>' + unsold.join(' \u00b7 ') + '</span></div>';
+    if (s.debt > 0) h += '<div class="row"><span>Owed at the end, unpaid</span><span>' + s.debt + ' dirham' + (s.debt === 1 ? '' : 's') + ' \u2014 the factor\u2019s credit</span></div>';   // round 66 (arm D): a debt is never silently cancelled (Run 26)
     var lifeStored = (typeof SR !== 'undefined' && SR.get) ? (parseInt(SR.get('hmg01life'), 10) || 0) : 0;
     var lifeShown = s.scoreSaved ? lifeStored : (lifeStored + net);   // the board save adds this run later in the same render
     h += '<div class="row"><span>Across your crossings</span><span>' + ((lifeShown >= 0) ? '+' : '') + lifeShown + ' dirhams of trade \u00b7 kept on this device, never scored</span></div>';
@@ -102,7 +147,10 @@ var HMG = (function () {
       flags: { storm: false, squall: false, village: false, rested: false, feasted: false, w1: false, lowwater: false, portage: false },
       lastEv: [], pending: null, result: null, ledger: [],   // round 65: the venture's ledger (his F call)
       rngS: (seed >>> 0) || 12345,
-      drift: driftDraw(seed)   // round 65: the season's markets, drawn on the side stream - the run's own fate stays untouched
+      seed: (seed >>> 0) || 12345,   // round 66 (T11): the saga number \u2014 the seed shown on the title and ending cards, replayable and pasteable
+      debt: 0,   // round 66 (arm D): the Holmgard factor's credit \u2014 owed at settlement, reported unpaid on a failed venture (his Run-26 rule: never silently cancelled)
+      drift: driftDraw(seed),   // round 65: the season's markets, drawn on the side stream - the run's own fate stays untouched
+      roads: deckDraw(seed)   // round 66 (arm E): the season's road \u2014 which vignettes ride each leg, drawn on the side stream
     };
   }
 
@@ -199,7 +247,7 @@ var HMG = (function () {
           if (!s.flags.sanMes && s.progress >= 55) { s.flags.sanMes = true; return { id: 'mesembria' }; }
           if (!s.flags.sanAith && s.progress >= 80) { s.flags.sanAith = true; return { id: 'statherios' }; }
         }
-        var poolS = (s.sub === 1) ? SAN1 : (s.sub === 2) ? SAN2 : (s.sub === 3) ? SAN3 : (s.sub === 4) ? SAN4 : SAN5;
+        var poolS = ((s.sub === 1) ? SAN1 : (s.sub === 2) ? SAN2 : (s.sub === 3) ? SAN3 : (s.sub === 4) ? SAN4 : SAN5).concat(roadExtras(s, 'san' + s.sub));   // round 66: the season's vignettes join the deck
         var eligS = poolS.filter(function (e) { return (!e.need || e.need(s)) && s.lastEv.indexOf(e.id) < 0; });
         if (!eligS.length) eligS = poolS;
         var pickS = eligS[Math.floor(rand(s) * eligS.length)];
@@ -212,7 +260,7 @@ var HMG = (function () {
         if (s.sub === 3 && !s.flags.tRumor && s.progress >= 12) { s.flags.tRumor = true; return { id: 'rumor' }; }   // the betrayed-voyage tale \u2014 his C10, once a run
         if (s.sub === 3 && !s.flags.tCieple && s.progress >= 35) { s.flags.tCieple = true; return { id: 'cieple' }; }   // the lower-Vistula boat-grave pass \u2014 his C7 call, the locale without the fort
         if (s.sub === 4 && !s.flags.tMorava && s.progress >= 40) { s.flags.tMorava = true; return { id: 'morava' }; }   // the toll at the Moravian gate
-        var poolT = (s.sub === 1) ? TRUSO1 : (s.sub === 2) ? JOMS2 : (s.sub === 3) ? WISLA1 : PRAHA1;
+        var poolT = ((s.sub === 1) ? TRUSO1 : (s.sub === 2) ? JOMS2 : (s.sub === 3) ? WISLA1 : PRAHA1).concat(roadExtras(s, s.sub === 1 ? 'truso' : s.sub === 2 ? 'joms' : s.sub === 3 ? 'wisla' : 'praha'));   // round 66: the season's vignettes join the deck
         var eligT = poolT.filter(function (e) { return (!e.need || e.need(s)) && s.lastEv.indexOf(e.id) < 0; });
         if (!eligT.length) eligT = poolT;
         var pickT = eligT[Math.floor(rand(s) * eligT.length)];
@@ -227,7 +275,7 @@ var HMG = (function () {
         }
         if (s.sub === 2 && !s.flags.e2Kama && s.progress >= 55) { s.flags.e2Kama = true; return { id: 'kama' }; }
         if (s.sub === 3 && !s.flags.e3Judge && s.progress >= 55) { s.flags.e3Judge = true; return { id: 'judge' }; }   // the arrival vignette at the merchants' half
-        var poolE = (s.sub === 2) ? TRUNK3 : (s.sub === 3) ? ITIL3 : CORR3;
+        var poolE = ((s.sub === 2) ? TRUNK3 : (s.sub === 3) ? ITIL3 : CORR3).concat(roadExtras(s, s.sub === 2 ? 'trunk' : s.sub === 3 ? 'itil' : 'corr'));   // round 66: the season's vignettes join the deck
         var eligE = poolE.filter(function (e) { return (!e.need || e.need(s)) && s.lastEv.indexOf(e.id) < 0; });
         if (!eligE.length) eligE = poolE;
         var pickE = eligE[Math.floor(rand(s) * eligE.length)];
@@ -252,7 +300,7 @@ var HMG = (function () {
         if (!s.flags.l3Khor && s.progress >= 60) { s.flags.l3Khor = true; return { id: 'khortytsia' }; }
         if (!s.flags.l3Delta && s.progress >= 82) { s.flags.l3Delta = true; return { id: 'delta' }; }
       }
-      var pool3 = (s.sub === 4) ? SEA3 : (s.sub === 2) ? DNIPR3 : (s.sub === 3) ? RAPIDS3 : LOVAT3;
+      var pool3 = ((s.sub === 4) ? SEA3 : (s.sub === 2) ? DNIPR3 : (s.sub === 3) ? RAPIDS3 : LOVAT3).concat(roadExtras(s, s.sub === 4 ? 'sea' : s.sub === 2 ? 'dnipr' : s.sub === 3 ? 'rapids' : 'lovat'));   // round 66: the season's vignettes join the deck
       var elig3 = pool3.filter(function (e) { return (!e.need || e.need(s)) && s.lastEv.indexOf(e.id) < 0; });
       if (!elig3.length) elig3 = pool3;
       var pick3 = elig3[Math.floor(rand(s) * elig3.length)];
@@ -265,7 +313,7 @@ var HMG = (function () {
     if (s.leg === 2) {
       if (!s.flags.lowwater && s.progress >= 40) { s.flags.lowwater = true; return { id: 'lowwater' }; }
       if (!s.flags.portage && s.progress >= 70) { s.flags.portage = true; return { id: 'portage' }; }
-      var elig2 = RIVER.filter(function (e) {
+      var elig2 = RIVER.concat(roadExtras(s, 'river')).filter(function (e) {   // round 66: the season's vignettes join the river deck
         return (!e.need || e.need(s)) && s.lastEv.indexOf(e.id) < 0;
       });
       var pick2 = elig2[Math.floor(rand(s) * elig2.length)];
@@ -279,7 +327,7 @@ var HMG = (function () {
     if (s.sick.stage === 2 && !s.sick.resolved && s.day >= s.sick.next) return { id: 'w2' };
     if (!s.flags.storm && s.day >= 3) { s.flags.storm = true; return { id: 'storm' }; }
     if (!s.flags.squall && s.progress >= 85 && s.day >= 24) { s.flags.squall = true; return { id: 'squall' }; }
-    var elig = POOL.filter(function (e) {
+    var elig = POOL.concat(roadExtras(s, 'lake')).filter(function (e) {   // round 66: the season's vignettes join the lake deck
       return (!e.need || e.need(s)) && s.lastEv.indexOf(e.id) < 0;
     });
     var pick = elig[Math.floor(rand(s) * elig.length)];
@@ -359,6 +407,7 @@ var HMG = (function () {
 
   function applyChoice(s, i) {
     var id = s.pending.id;
+    if (VGSET[id]) s.flags['vg_' + id] = true;   // round 66 (arm E): a vignette is told once a saga, whichever choice answers it
     switch (id) {
       case 'thefork':   // round 63: the departure briefing off Birka \u2014 no day burns, no upkeep; the crew waits at the oars
         if (i !== 0) {   // south: the amber venture \u2014 the contract's three cloth bales become the Birka factor's Truso consignment (Gate B), and the buyer's road is forgone
@@ -635,6 +684,40 @@ var HMG = (function () {
           } else adj(s, { morale: -2, progress: 7 });
         }
         break;
+      // ===================== ROUND 66: the season's vignettes (trading brief E) — the licensed mechanisms, mild and never lethal =====================
+      case 'spell':   // weather spells (a Run-27 mechanism): a held foul wind, no named storm
+        if (i === 0) adj(s, { progress: 4 });   // lie a-hull and wait it out
+        else adj(s, { progress: 9, morale: -1 });   // press against it \u2014 the hands earn their sour bread
+        break;
+      case 'convoy':   // convoy assembly (a Run-27 mechanism): keels gather for company on the road
+        if (i === 0) adj(s, { progress: 5, morale: 1 });   // fall in with the convoy's company
+        else adj(s, { progress: 10 });   // sail your own line past the muster \u2014 fast, and alone
+        break;
+      case 'scales':   // dirham availability and coin quality (Ibn Fadlan's mixed dirhams \u2014 testing and weighing only, no price effect ever claimed)
+        if (i === 0) { s.silver = Math.max(0, s.silver - 1); adj(s, { morale: 1, progress: 4 }); }   // pay the weigher and carry clean coin
+        else adj(s, { progress: 8 });   // trade on as the coin lies
+        break;
+      case 'boatwright':   // boat supply (a Run-27 mechanism): a stranded hull's gear sells cheap
+        if (i === 0) { s.silver = Math.max(0, s.silver - 2); adj(s, { hull: 10, progress: 3 }); }   // his seasoned pitch and spare oars
+        else adj(s, { progress: 8 });   // pass on
+        break;
+      case 'paperwork':   // credentials and paperwork (a Run-27 mechanism): tokens, seals, the road's keepers \u2014 never any named treaty
+        if (i === 0) { s.silver = Math.max(0, s.silver - 2); adj(s, { progress: 10 }); }   // the keeper's word is bought
+        else adj(s, { progress: 4 });   // stand on the old right of the road \u2014 the clerk's patience is slow
+        break;
+      case 'sickcamp':   // illness on the road (a Run-27 mechanism; no dated epidemic is named)
+        if (i === 0) adj(s, { food: -5, morale: 2, progress: 3 });   // leave food and medicine from the chest
+        else adj(s, { progress: 8 });   // pass by the fire \u2014 nobody speaks all day
+        break;
+      case 'grainhold':   // provisioning (a Run-27 mechanism): a heavy barge sells spare stock cheap
+        if (i === 0) { s.silver = Math.max(0, s.silver - 2); adj(s, { food: 20, progress: 4 }); }   // the barge's spare grain and dried fish
+        else adj(s, { progress: 9 });   // hold off and keep the channel
+        break;
+      case 'recruiter':   // the 949 Rus-for-Crete recruiting beat \u2014 the ONE documented in-band event (Run 27): an imperial officer, his silver, the news of the failure
+        if (i === 0) adj(s, { morale: 1, progress: 4 });   // hear the officer's tale out at the quay fire
+        else if (i === 1) { s.silver = s.silver + 3; adj(s, { progress: 4, morale: -1 }); }   // take his silver for a day's hired rowing \u2014 the crew grumbles at foreign work
+        else adj(s, { progress: 10 });   // stand off and hold the channel
+        break;
       case 'deltaE':   // the one epilogue choice (per the brief): both roads end at the Baghdad scorecard
         if (i === 0) adj(s, { progress: 4 });
         else { if (rand(s) < 0.15) adj(s, { wet: 1, hull: -6 }); adj(s, { progress: 6 }); }
@@ -696,6 +779,7 @@ var HMG = (function () {
     else if (a === 'furs' && s.silver >= driftPrice(s, 'aldeigjuborg', 2) && holdUsed(s) + 1 <= HOLD) { var pfur = driftPrice(s, 'aldeigjuborg', 2); s.silver -= pfur; s.furs += 1; ledgerAdd(s, 'Aldeigjuborg \u2014 a fur bale loaded', -pfur); }   // round 65: the lake market's price moves with the season (drift)
     else if (a === 'captive' && s.silver >= 4 && holdUsed(s) + 2 <= HOLD) { s.silver -= 4; s.captives += 1; ledgerAdd(s, 'Aldeigjuborg \u2014 a captive taken aboard', -4); }
     else if (a === 'freight' && holdUsed(s) + 1 <= HOLD) { s.freight = (s.freight || 0) + 1; }  // a merchant's bale carried south \u2014 2 dirhams per unit paid at Holmgard
+    else if (a === 'rushfreight' && holdUsed(s) + 1 <= HOLD) { s.freight = (s.freight || 0) + 1; s.flags.rush2 = (s.flags.rush2 || 0) + 1; }   // round 66 (arm D): Grim's rush bale \u2014 4 a unit if at the Holmgard wharf by day 38, 1 after (a reconstructed personal offer, his T4/T5 calls)
     else if (a === 'fish' && s.silver >= 2) { s.silver -= 2; s.food += 30; }
     else if (a === 'careen' && s.silver >= 4) { s.silver -= 4; s.hull = Math.min(100, s.hull + 25); }
     else if (a === 'wise' && s.silver >= 2) {
@@ -755,7 +839,9 @@ var HMG = (function () {
       if (nm3) { s.silver -= 5; s.crew.push({ name: nm3, role: 'oarsman', hp: 2, dead: false, graveF: 2 }); }
     }
     else if (a === 'freight' && (s.hub === 'holmgard' || s.hub === 'gnezdovo') && s.road !== 'east' && holdUsed(s) + 1 <= HOLD) { s.freight = (s.freight || 0) + 1; }  // freight taken south pays at Kiev \u2014 the east road loads its own at Timerevo (round 57)
+    else if (a === 'rush3freight' && s.hub === 'gnezdovo' && s.road !== 'east' && holdUsed(s) + 1 <= HOLD) { s.freight = (s.freight || 0) + 1; s.flags.rush3 = (s.flags.rush3 || 0) + 1; }   // round 66 (arm D): Sveinn's rush bales \u2014 4 a bale at Kiev if in before the fleet sails, 1 after (reconstructed offer)
     else if (a === 'buyfur' && s.hub === 'holmgard' && s.silver >= 2 && holdUsed(s) + 1 <= HOLD) { s.silver -= 2; s.furs += 1; s.flags.hmgFur = (s.flags.hmgFur || 0) + 1; ledgerAdd(s, 'Holmgard \u2014 a fur bale loaded', -2); }   // round 53: goods bought here are marked - the factor never buys them back (his exploit fix)   // round 42: Holmgard trade \u2014 buy the southern venture's cargo
+    else if (a === 'creditfur' && s.hub === 'holmgard' && !(s.debt > 0) && holdUsed(s) + 1 <= HOLD) { s.furs += 1; s.flags.hmgFur = (s.flags.hmgFur || 0) + 1; s.debt = 2; }   // round 66 (arm D, his T5): the factor's credit \u2014 one bale now, 2 dirhams at settlement; a marked bale (no sell-back loop), the debt rides to the ending card
     else if (a === 'buycap' && s.hub === 'holmgard' && s.silver >= 4 && holdUsed(s) + 2 <= HOLD) { s.silver -= 4; s.captives += 1; s.flags.hmgCap = (s.flags.hmgCap || 0) + 1; ledgerAdd(s, 'Holmgard \u2014 a captive taken aboard', -4); }
     else if (a === 'sellfur' && s.hub === 'holmgard' && (s.furs - (s.flags.hmgFur || 0)) > 0) { var ff = s.furs - (s.flags.hmgFur || 0); var pfm = driftPrice(s, 'holmgard', 3); s.silver += ff * pfm; s.furs -= ff; ledgerAdd(s, 'Holmgard \u2014 ' + ff + (ff === 1 ? ' fur bale sold to a factor' : ' fur bales sold to a factor'), ff * pfm); }   // round 53: only furs NOT bought at Holmgard (his exploit fix)
     else if (a === 'buygreek' && s.hub === 'cherson' && s.silver >= driftPrice(s, 'cherson', 3) && holdUsed(s) + 1 <= HOLD) { var pgr = driftPrice(s, 'cherson', 3); s.silver -= pgr; s.greek = (s.greek || 0) + 1; ledgerAdd(s, 'Cherson \u2014 a bale of Greek goods loaded', -pgr); }   // round 65: the Greek market's price moves with the season (drift)   // round 51: the Greek market \u2014 hold space is the cap, the factor pays 6 a bale at Miklagard   // the factor's quick price: 3 a bale \u2014 a fallback, not the play
@@ -812,6 +898,7 @@ var HMG = (function () {
     // round 63: 'backwest' retired with the Holmgard east fork (the split lives at the lake landing now)
     else if (a === 'thoney' && s.hub === 'timerevo' && s.silver >= driftPrice(s, 'timerevo', 2)) { s.silver -= driftPrice(s, 'timerevo', 2); s.food += 15; s.morale = Math.min(10, s.morale + 1); }   // the waypoint's honey and bread (round 65: the price moves with the season)
     else if (a === 'tfreight' && s.hub === 'timerevo' && holdUsed(s) + 1 <= HOLD) { s.freight = (s.freight || 0) + 1; s.flags.eFreight = (s.flags.eFreight || 0) + 1; }   // east freight: pays 2 a bale at Bulgar
+    else if (a === 'rushEfreight' && s.hub === 'timerevo' && holdUsed(s) + 1 <= HOLD) { s.freight = (s.freight || 0) + 1; s.flags.rushE = (s.flags.rushE || 0) + 1; }   // round 66 (arm D): Yaqub's rush bales \u2014 4 a bale at Bulgar if the convoy is in before the season closes, 1 after (reconstructed offer)
     else if (a === 'bbread' && s.hub === 'bulgar' && s.silver >= 2) { s.silver -= 2; s.food += 25; }   // the market's bread and dried fish
     else if (a === 'bsellfur' && s.hub === 'bulgar' && s.furs > 0) { var pbl = driftPrice(s, 'bulgar', 4); s.silver += s.furs * pbl; ledgerAdd(s, 'Bulgar \u2014 ' + s.furs + (s.furs === 1 ? ' fur bale sold at the market' : ' fur bales sold at the market'), s.furs * pbl); s.furs = 0; upkeep(s); upkeep(s); }   // the slow sale: buyers come to the house over days \u2014 the days eat the season
     else if (a === 'bsellcap' && s.hub === 'bulgar' && s.captives > 0) { var payc = s.captives * 6; var tenthc = Math.ceil(payc / 10); s.silver += payc - tenthc; ledgerAdd(s, 'Bulgar \u2014 the head-count sold, less the ruler\u2019s tenth', payc - tenthc); s.captives = 0; s.flags.tenthPaid = (s.flags.tenthPaid || 0) + tenthc; upkeep(s); upkeep(s); upkeep(s); }   // the ruler's one-in-ten commuted as value (Ibn Fadlan's market law) \u2014 the sale eats three days
@@ -889,8 +976,13 @@ var HMG = (function () {
   function arrive3(s) {
     var done = s.sub;
     if (done === 2) {   // Kiev: freight contracts pay out here, and the June fleet is the gate
-      if (s.freight) { ledgerAdd(s, 'Kiev \u2014 the merchants\u2019 freight settled', s.freight * 2); s.silver += s.freight * 2; s.flags.freightPaid = s.freight; s.freight = 0; }
       if (s.day > FLEET) s.flags.lateFleet = true;
+      if (s.freight) {
+        var rf3 = s.flags.rush3 || 0, std3 = Math.max(0, s.freight - rf3), win3 = s.day <= FLEET;
+        var pay3 = std3 * 2 + rf3 * (win3 ? 4 : 1);
+        ledgerAdd(s, 'Kiev \u2014 the merchants\u2019 freight settled' + (rf3 ? (win3 ? ' \u2014 Sveinn\u2019s ' + rf3 + ' rush bale' + (rf3 === 1 ? ' pays' : 's pay') + ' four, the window met' : ' \u2014 Sveinn\u2019s ' + rf3 + ' rush bale' + (rf3 === 1 ? ' pays' : 's pay') + ' one, the fleet gone before you') : ''), pay3);
+        s.silver += pay3; s.flags.freightPaid = s.freight; s.flags.paid3 = pay3; s.freight = 0; s.flags.rush3 = 0;
+      }
     }
     if (done === 3 && s.day > SEACLOSE) {   // Cherson: the summons stops coming
       s.phase = 'end'; s.result = ending(s, 'seaclose'); return;
@@ -946,19 +1038,34 @@ var HMG = (function () {
     return base;
   }
 
+  // round 66 (arm D): the factor's credit settles from the purse at the run's finales — and never silently cancelled (Run 26 rule); what the purse cannot cover stays owed, and the ledger says so
+  function settleDebt(s) {
+    if (s.debt > 0) {
+      var payD = Math.min(s.silver, s.debt);
+      if (payD > 0) { s.silver -= payD; s.debt -= payD; ledgerAdd(s, 'The factor\u2019s credit repaid at settlement', -payD); }
+    }
+  }
+
   // v0.2: the second leg's settlement at Holmgard \u2014 furs and captives are the venture's cargo
   function ending2(s) {
     var alive = s.crew.filter(function (c) { return !c.dead; });
     var deaths = s.crew.length - alive.length;
+    var rf2 = s.flags.rush2 || 0, std2 = Math.max(0, (s.freight || 0) - rf2), win2 = s.day <= RUSH2;
+    var frPay2 = std2 * 2 + rf2 * (win2 ? 4 : 1);
     var base = {
       how: 'arrived', dest: 'Holmgard', date: dateStr(s.day), days: s.day,
       crew: s.crew.map(function (c) { return { name: c.name, dead: !!c.dead }; }),
       deaths: deaths, wet: s.wet, silver: s.silver, morale: s.morale,
-      marks: s.furs * 5 + s.captives * 12 + (s.freight || 0) * 2
+      marks: s.furs * 5 + s.captives * 12 + frPay2
     };
-    if (s.freight) base.textExtra = ' The merchants\u2019 ' + s.freight + ' bale' + (s.freight === 1 ? ' passes' : 's pass') + ' from your hold to the jetty scale \u2014 ' + (s.freight * 2) + ' dirham' + (s.freight * 2 === 1 ? '' : 's') + ' of freight silver, counted on the spot.';
+    if (s.freight) {
+      base.textExtra = ' The merchants\u2019 ' + s.freight + ' bale' + (s.freight === 1 ? ' passes' : 's pass') + ' from your hold to the jetty scale \u2014 ' + frPay2 + ' dirham' + (frPay2 === 1 ? '' : 's') + ' of freight silver, counted on the spot.';
+      if (rf2) base.textExtra += win2 ? ' Grim\u2019s ' + rf2 + ' rush bale' + (rf2 === 1 ? ' pays' : 's pay') + ' four \u2014 you made the window.' : ' Grim\u2019s ' + rf2 + ' rush bale' + (rf2 === 1 ? ' pays' : 's pay') + ' one \u2014 the window closed before you.';
+      ledgerAddM(s, 'Holmgard \u2014 freight settled at the wharf', frPay2);
+    }
     ledgerAddM(s, 'Holmgard \u2014 the wharf tally (scored, not purse)', base.marks);   // round 65: the ledger reports the finale
     s.flags.soldFinal = true;
+    s.flags.rush2 = 0; s.freight = 0;
     if (deaths === 0 && s.wet === 0 && s.captives === 0) {
       base.tier = 'full2'; base.title = 'The gorod takes it all';
       base.text = 'Sable and squirrel change hands by weight at the wharf, the dirhams run into your purse like water, and the town criers call the water-roads open. No man missing, no bale wet, nothing in the hold that walks.';
@@ -980,6 +1087,7 @@ var HMG = (function () {
       deaths: deaths3, wet: s.wet, silver: s.silver, morale: s.morale,
       marks: s.furs * 5 + s.captives * 12
     };
+    settleDebt(s); base.silver = s.silver;   // round 66 (arm D): the credit repaid from the purse before the tally is read
     if (deaths3 === 0 && s.wet === 0 && !s.flags.lateFleet) {
       base.tier = 'full3'; base.title = 'The Golden Horn takes it all';
       base.text = 'Under the walls of Miklagard the emperor\u2019s men count the venture out \u2014 furs by weight, the rest by head \u2014 before a crowd of ten nations, the city\u2019s bricked mass standing over the water like a cliff. No man missing, no bale wet, and the fleet\u2019s own hulls behind you.';
@@ -988,7 +1096,7 @@ var HMG = (function () {
       base.text = 'The knarr comes up the Horn with the tide and ties among a hundred hulls. The scales wait on the jetty; every loss of the road is counted twice \u2014 once here, once on the water behind you.';
       if (s.flags.lateFleet) base.text += ' You came south behind the June fleet, and the payslips notice.';
     }
-    if (s.flags.freightPaid) base.text += ' The merchants\u2019 ' + s.flags.freightPaid + ' freight bale' + (s.flags.freightPaid === 1 ? '' : 's') + ' settled at Kiev \u2014 ' + (s.flags.freightPaid * 2) + ' dirham' + (s.flags.freightPaid * 2 === 1 ? '' : 's') + ' to the purse.';
+    if (s.flags.freightPaid) base.text += ' The merchants\u2019 ' + s.flags.freightPaid + ' freight bale' + (s.flags.freightPaid === 1 ? '' : 's') + ' settled at Kiev \u2014 ' + (s.flags.paid3 || s.flags.freightPaid * 2) + ' dirham' + ((s.flags.paid3 || s.flags.freightPaid * 2) === 1 ? '' : 's') + ' to the purse.';
     if (s.greek) { s.silver += s.greek * 6; base.silver = s.silver; base.text += ' A factor of the Greek houses takes the ' + s.greek + ' bale' + (s.greek === 1 ? '' : 's') + ' of Cherson goods over the jetty \u2014 six dirhams apiece, ' + (s.greek * 6) + ' to the purse.'; ledgerAdd(s, 'Miklagard \u2014 Greek goods sold at the Horn', s.greek * 6); s.greek = 0; }   // round 51: the Greek market pays out at the Horn
     ledgerAddM(s, 'Miklagard \u2014 the emperor\u2019s tally at the Horn (scored, not purse)', base.marks);
     s.flags.soldFinal = true;
@@ -1012,9 +1120,12 @@ var HMG = (function () {
 
   function arriveEast(s) {
     var done = s.sub;
-    if (done === 2 && s.flags.eFreight) {   // Timerevo freight settles at Bulgar (the brief: freight ON at the waypoint)
-      ledgerAdd(s, 'Bulgar \u2014 the merchants\u2019 freight settled', s.flags.eFreight * 2); s.silver += s.flags.eFreight * 2; s.flags.freightPaidE = s.flags.eFreight;
-      s.freight = Math.max(0, (s.freight || 0) - s.flags.eFreight); s.flags.eFreight = 0;
+    if (done === 2 && s.freight) {   // Timerevo freight settles at Bulgar (the brief: freight ON at the waypoint) — round 66: Yaqub's rush bales pay 4 in before the window, 1 after
+      var rfE = s.flags.rushE || 0, stdE = Math.max(0, s.freight - rfE), winE = s.day <= RUSHE;
+      var payE = stdE * 2 + rfE * (winE ? 4 : 1);
+      ledgerAdd(s, 'Bulgar \u2014 the merchants\u2019 freight settled' + (rfE ? (winE ? ' \u2014 Yaqub\u2019s ' + rfE + ' rush bale' + (rfE === 1 ? ' pays' : 's pay') + ' four, the window met' : ' \u2014 Yaqub\u2019s ' + rfE + ' rush bale' + (rfE === 1 ? ' pays' : 's pay') + ' one, the convoy season closed before you') : ''), payE);
+      s.silver += payE; s.flags.freightPaidE = s.freight; s.flags.paidE = payE;
+      s.freight = 0; s.flags.eFreight = 0; s.flags.rushE = 0;
     }
     s.sub = done + 1;
     s.hub = HUB3E[s.sub - 1];
@@ -1031,11 +1142,12 @@ var HMG = (function () {
       crew: s.crew.map(function (c) { return { name: c.name, dead: !!c.dead }; }),
       deaths: deathsE, wet: s.wet, silver: s.silver, morale: s.morale, marks: 0
     };
+    settleDebt(s); base.silver = s.silver;   // round 66 (arm D): the credit repaid from the purse before the tally is read
     if (dest === 'Baghdad') {
       base.marks = s.furs * 8;   // the Abbasid premium: 8 a bale against Miklagard's 5 \u2014 design-tuned (no prices attested anywhere, Run 13/15 lock)
       ledgerAddM(s, 'Baghdad \u2014 the custom house\u2019s tally (scored, not purse)', base.marks);
       s.flags.soldFinal = true;
-      if (s.flags.freightPaidE) base.textExtra = ' The merchants\u2019 ' + s.flags.freightPaidE + ' freight bale' + (s.flags.freightPaidE === 1 ? '' : 's') + ' settled at Bulgar \u2014 ' + (s.flags.freightPaidE * 2) + ' dirham' + (s.flags.freightPaidE * 2 === 1 ? '' : 's') + ' to the purse.';
+      if (s.flags.freightPaidE) base.textExtra = ' The merchants\u2019 ' + s.flags.freightPaidE + ' freight bale' + (s.flags.freightPaidE === 1 ? '' : 's') + ' settled at Bulgar \u2014 ' + (s.flags.paidE || s.flags.freightPaidE * 2) + ' dirham' + ((s.flags.paidE || s.flags.freightPaidE * 2) === 1 ? '' : 's') + ' to the purse.';
       if (s.captives > 0) base.textExtra += ' The chain ends at Bulgar \u2014 the captive' + (s.captives === 1 ? ' walks' : 's walk') + ' free under the khagan\u2019s peace, and no market on this water pays for them.';
       var dins = Math.round((base.marks * 100 + aliveE.length * 50 + s.silver * 20) / 10);   // dinar flavor: the money-changers\u2019 ten-for-one (design-tuned, the era\u2019s convention)
       if (deathsE === 0 && s.wet === 0) { base.tier = 'full4'; base.title = 'The City of Peace takes it all'; }
@@ -1092,6 +1204,7 @@ var HMG = (function () {
       crew: s.crew.map(function (c) { return { name: c.name, dead: !!c.dead }; }),
       deaths: deathsS, wet: s.wet, silver: s.silver, morale: s.morale, marks: 0
     };
+    settleDebt(s); base.silver = s.silver;   // round 66 (arm D): the credit repaid from the purse before the tally is read
     if (dest === 'Miklagard') {
       base.marks = (s.amber || 0) * 8 + s.furs * 5 + s.captives * 12;   // the Horn's terms on what is still aboard \u2014 the sales made at the hubs already sit in the purse
       ledgerAddM(s, 'Miklagard \u2014 the emperor\u2019s tally at the Horn (scored, not purse)', base.marks);
@@ -1152,6 +1265,7 @@ var HMG = (function () {
       crew: s.crew.map(function (c) { return { name: c.name, dead: !!c.dead }; }),
       deaths: deathsT, wet: s.wet, silver: s.silver, morale: s.morale, marks: 0
     };
+    settleDebt(s); base.silver = s.silver;   // round 66 (arm D): the credit repaid from the purse before the tally is read
     if (dest === 'Praha') {
       base.marks = (s.amber || 0) * 7 + s.furs * 4 + s.captives * 8;   // the far market's terms on what is still aboard \u2014 what sold at the hub already sits in the purse
       ledgerAddM(s, 'Praha \u2014 the far market\u2019s tally (scored, not purse)', base.marks);
@@ -1230,7 +1344,16 @@ var HMG = (function () {
     lagoon: { title: 'The barrier beach', text: 'The coast breaks on a long sandbar and the water behind it goes glassy and shallow \u2014 the lagoon road to Truso\u2019s landing, marked by stakes the fishermen set and the fishermen alone can read. The flood serves the channel now, or it does not.', opts: ['Wait for the flood and thread the stakes in company (safe, a slow morning)', 'Pole her over the bar on your own lead (fast \u2014 the stakes do not forgive)'] },
     rumor: { title: 'A tale on the bank', text: 'At the evening fire a man from the coast keels tells it: years ago, on a river far to the south and east, a venture was betrayed \u2014 men who came as guards sold the men they guarded, and the dead lie buried where a stone now stands. The teller names no one. The tale has three versions, and every version ends with silver crossing hands before the ambush. The crew looks at you, skipper, and nobody laughs.', opts: ['Let the tale lie \u2014 hear it out and pass on (a good telling lifts the camp)', 'Ask him who paid the ambushers (he does not know; the asking sours the mood)'] },
     cieple: { title: 'A boat-grave on the bank', text: 'A funeral on the lower river: a mound raised over a boat, and the mourners are local people \u2014 their grandfathers\u2019 grandfathers came from the north country, and they keep the old ways with a Slavic accent. Their headman hails the keel politely: this stretch of river is theirs, the water is free, and the dead ask only that a passing venture not shame the mound.', opts: ['Hold up and stand the wake an hour (the crew is moved; spirits rise)', 'Pass by with hats off and the oars kept moving (good speed)'] },
-    morava: { title: 'The gate of the Moravian road', text: 'The hills pinch the road to a track, and the track has keepers \u2014 Slavic teamsters with their wheels, a toll post and a rope, the same law the passes have kept since the salt went through on men\u2019s backs. The Prague road runs over this shoulder of the world or it does not run.', opts: ['Pay the track toll (2 dirhams, over the gate by dusk)', 'Take the ridge path around (free, a hard slow day)'] }
+    morava: { title: 'The gate of the Moravian road', text: 'The hills pinch the road to a track, and the track has keepers \u2014 Slavic teamsters with their wheels, a toll post and a rope, the same law the passes have kept since the salt went through on men\u2019s backs. The Prague road runs over this shoulder of the world or it does not run.', opts: ['Pay the track toll (2 dirhams, over the gate by dusk)', 'Take the ridge path around (free, a hard slow day)'] },
+    // ===================== ROUND 66: the season's vignettes (trading brief E) \u2014 the licensed mechanisms as plain road-happenings =====================
+    spell: { title: 'A spell of hard weather', text: 'Three days the wind has held foul and the sky has hung the colour of wet slate. The old hands read such spells on every road, every season \u2014 this is the road\u2019s own weather, not any named storm of any year. Ketil looks at the sky, then at you.', opts: ['Lie a-hull and wait the spell out (safe, a slow watch)', 'Press against it \u2014 the hands earn their sour bread (fast, spirits dip)'] },
+    convoy: { title: 'Keels gather for company', text: 'A muster on the water: keels out of the same roads lying together, their masters counting hulls and waiting on the tide. Company is the old law of these waters \u2014 convoys gather, and the gathering is the way of the road, not any fleet\u2019s name. Sail with them or sail your own line; both roads are honest.', opts: ['Fall in with the convoy\u2019s company (safe, a slow watch, spirits rise)', 'Sail your own line past the muster (fast, and alone)'] },
+    scales: { title: 'The weigher at the landing', text: 'A merchant\u2019s weigher asks to see the purse, and his little scales click over every coin: good silver, worn silver, and here and there the mixed stuff that rides every road \u2014 the year\u2019s coin is the year\u2019s coin, and every merchant on this water has met it before. He sorts good from bad for his fee. What the weighing is worth is your call.', opts: ['Pay the weigher a dirham and carry clean coin (spirits rise, a slow watch)', 'Trade on as the coin lies (good speed)'] },
+    boatwright: { title: 'A keel on the beach', text: 'A stripped hull on the shingle, her master selling off what he will not carry further \u2014 seasoned pitch, spare oars, a coil of good line. Boat-gear is its own trade on these roads: someone\u2019s bad season is a careful skipper\u2019s bargain.', opts: ['Buy his pitch and spare oars (2 dirhams \u2014 hull and hands mend)', 'Pass on (good speed)'] },
+    paperwork: { title: 'The keeper of the token', text: 'A post on the bank and a keeper with a ledger of tokens \u2014 seals, safe-conducts, the word that gets a stranger\u2019s cargo past the next bend. It is the paperwork every road kept, in its own tongue; none of it is any chronicle\u2019s named treaty. The keeper\u2019s word can be bought, or waited for.', opts: ['Pay the keeper\u2019s word (2 dirhams, through by dusk)', 'Stand on the old right of the road (safe, slow, the clerk\u2019s patience)'] },
+    sickcamp: { title: 'Sickness at the camp', text: 'A traveller\u2019s fire on the bank, and the man at it is burning with fever \u2014 the roads carry sickness the way they carry weather, every season, no year named. His companions have nothing left to give him. The chest has broth, and the morning is young.', opts: ['Leave food and medicine from the chest (costs rations, the crew stands taller)', 'Pass by the fire (good speed, nobody speaks all day)'] },
+    grainhold: { title: 'A grain barge rides low', text: 'A barge wallowing down the bank, her master hailing every keel he sees \u2014 he bought too heavy at the last landing and sells his spare stock cheap to anyone with a purse. Provisioning is the merchant\u2019s second craft; the road offers, the pot decides.', opts: ['Buy the barge\u2019s spare grain and dried fish (2 dirhams, +20 rations)', 'Hold off and keep the channel (good speed)'] },
+    recruiter: { title: 'The officer of the Cretan waters', text: 'A Greek officer at the quay, and the tale he tells is last summer\u2019s own: the great armament the emperor sent to Crete, and the Rus keels hired onto it \u2014 nine of them, rowed south for imperial silver \u2014 and the fleet came home broken. The story is in the ink; the officer\u2019s silver still spends, and he still hires strong backs for a day\u2019s work when he finds them. The crew listens, and looks at you.', opts: ['Hear the officer\u2019s tale out at the quay fire (spirits rise, a slow watch)', 'Take his silver for a day\u2019s hired rowing (+3 dirhams, the crew grumbles at foreign work)', 'Stand off and hold the channel (good speed)'] }
   };
 
   function currentEvent(s) {
@@ -1250,11 +1373,12 @@ var HMG = (function () {
     hubAct: hubAct, enterHub: enterHub, holdUsed: holdUsed, ending2: ending2,
     begin3: begin3, hub3Act: hub3Act, arrive3: arrive3, ending3: ending3, leg3Dest: leg3Dest, drawMorning: drawMorning, wound: wound,
     HUB3N: HUB3N, HUB3E: HUB3E, FLEET: FLEET, SEACLOSE: SEACLOSE, EBULGAR: EBULGAR, EDELTA: EDELTA, TSEASON: TSEASON, TPRAHA: TPRAHA, TMOUTH: TMOUTH, TCOAST: TCOAST,
-    beginEast: beginEast, endingE: endingE,   // round 57: the east road
+    beginEast: beginEast, endingE: endingE, arriveEast: arriveEast,   // round 57: the east road (arriveEast exported round 66 for the harness's rush-window tests)
     beginT: beginT, arriveT: arriveT, endingT: endingT, HUBT: HUBT,   // round 61: the south road (the Truso branch)
     beginSan: beginSan, arriveS: arriveS, endingS: endingS, HUBS: HUBS,   // round 62: the San road (the corridor's Dniester branch)
     currentEvent: currentEvent, dateStr: dateStr, moraleLabel: moraleLabel,
     driftPrice: driftPrice, driftNote: driftNote, ledgerHtml: ledgerHtml,   // round 65: the trading season (world-seeded drift, wax and beads, the ledger)
+    roadsDraw: deckDraw, VGPOOL: VG_POOL, settleDebt: settleDebt, RUSH2: RUSH2, RUSHE: RUSHE,   // round 66: the trading season, round 2 (road vignettes, rush freight, the factor's credit)
     begin: function (s) { s.pending = drawMorning(s); s.phase = 'day'; },
     begin3: begin3, hub3Act: hub3Act, arrive3: arrive3, ending3: ending3,
     crewFactor: crewFactor, upkeep: upkeep,
@@ -1411,6 +1535,9 @@ function viewHelp() {
     '<div><span>The east road \u2014 the Volga venture</span>From the lake landing at Aldeigjuborg the east road runs: the Volkhov upstream past the Holmgard booms without landing, the Msta corridor to Timerevo, the Volga trunk downstream to Bulgar, then the Khazar shore to Itil \u2014 the playable road ends there, and Baghdad beyond is narrated: the delta choice, the salt water, the caravan, the City of Peace. The payday is Bulgar \u2014 furs 4 dirhams base a bale, captives 6 a head less the ruler\u2019s tenth, and both sales eat days off the season; leave Bulgar by about Aug 22 or the season dies at the market, and captives sell nowhere past it. Freight loads at Timerevo and pays at Bulgar. At Itil the khagan\u2019s tenth is taken at the gulf crossing \u2014 one coin in ten, a bale in ten, counted whole \u2014 and the delta holds to about Sep 8: past it the fleet does not sail this year, and the venture scores at Itil terms. Baghdad scores the venture like every leg: furs 8 dirhams base a bale, the Abbasid premium, design-tuned. All east prices are design-tuned; the texture is the geographers\u2019 Volga (runs 12 and 15 on file) and Ibn Fadlan\u2019s embassy, now a generation\u2019s living memory at the market; the old raid road is the elders\u2019 tale and stays outside the window as memory and irony only.</div>' +
     // round 64: the corridor's help paragraph removed (his call: no player-visible mention while parked)
     // round 64: the corridor's help paragraph removed (his call: no player-visible mention while parked)
+    '<div><span>Roads that differ \u2014 the same waters, another telling</span>Each saga number draws its own road: the calendar\u2019s spine \u2014 the convoy windows, the June fleet, the freezes \u2014 never moves, but different skippers tell different tales by the water, and two or three of them ride each stretch of every road. A rune-spell against drowned men, a stranded convoy, a boatwright short of silver, a sick camp, a recruiter for the Greek emperor\u2019s fleet \u2014 the officer\u2019s beat is the one documented thing on these roads (the Rus rowed for Crete in 949); the rest are the trade\u2019s attested mechanisms \u2014 tolls, credit, salvage, hires \u2014 dressed as men and weather, never dated events lifted from the chronicles. Each tale comes once a telling.</div>' +
+    '<div><span>Rush freight and the factor\u2019s credit</span>Some merchants pay for speed. Grim at the Aldeigjuborg landing offers rush bales \u2014 four dirhams a bale if you are at the Holmgard wharf by about May 17, one if the window closes first; Sveinn at Gnezdovo offers the same against the Kiev fleet; Yaqub at Timerevo against the Bulgar convoy season. At Holmgard the factor will float you one bale of furs on credit \u2014 no coin down, one bale\u2019s worth, never twice \u2014 and the two dirhams owed are paid from the purse at the venture\u2019s end, or stand on the ending card as owed if the purse cannot cover them. Historical reconstruction: entrusted goods, deferred payment and contractual deadlines are attested in early medieval commerce. These particular merchants, credit limits and seasonal rewards are reconstructed for the game.</div>' +
+    '<div><span>The saga number</span>Every crossing is drawn the moment it begins, and the draw carries a number \u2014 the saga\u2019s. Retry from the title card and the same number replays the same prices, the same road, the same tales; a new number is a new telling. After one completed journey you can hear the saga of old: paste a number into the box on the title card and that telling loads. Numbers from older builds carry an older telling\u2019s tag and are politely refused. The number is the seed, nothing more.</div>' +
     '<div><span>The convoy window \u2014 day 32 (May 11)</span>The thaw clears Ladoga and the early southbound convoys leave the landing. Arrive after day 32 and the buyer pays half; drag past day 44 and the Kiev road closes for good.</div>' +
     '<div><span>Place-names \u2014 the saga forms</span>The southern road keeps the Old Norse name the saga writers used for the Dnieper waystation: Smaleskja. The river gathering goes by Kiev \u2014 the Slavic form that holds the town in 950; the skippers\u2019 board files them under its own spellings.</div>' +
     '<div><span>Names \u2014 chips under the bar</span>Your crew. Each is a person who lives or dies by your choices, and each death costs 10 dirhams of the settlement and slows the boat.</div>' +
@@ -1433,9 +1560,25 @@ function loadSlot() {
   } catch (e) { return null; }
 }
 
+// round 66 (T11): the saga number \u2014 the seed, tagged with the build that drew it; a telling from an older build is politely refused, never silently re-read
+var SAGATAG = 66;
+function parseSaga(str) {   // '12345.66' \u2192 { sd: 12345, tag: 66 }; '12345' \u2192 { sd: 12345, tag: 0 } (an older telling, pre-round-66)
+  if (!str) return null;
+  var m = /^(\d{1,10})(?:\.(\d{1,3}))?$/.exec(String(str).trim());
+  if (!m) return null;
+  return { sd: parseInt(m[1], 10), tag: m[2] ? parseInt(m[2], 10) : 0 };
+}
+function sagaGo() {   // the title card's paste box: hear the saga of old
+  var el = document.getElementById('sagain');
+  var raw = el ? el.value : '';
+  var p = parseSaga(raw);
+  if (!p) { toast('No saga carries that number.'); return; }
+  if (p.tag !== SAGATAG) { toast('That saga belongs to an older telling.'); return; }
+  newGame(p.sd);
+}
 function newGame(seed) {
   var sd = seed || ((Date.now() & 0x7fffffff) || 1);
-  SR.set(KEYS, String(sd));
+  SR.set(KEYS, String(sd >>> 0) + '.' + SAGATAG);
   S = HMG.newRun(sd);
   inTitle = false;
   save();
@@ -1482,7 +1625,16 @@ function COL(id) {
     w1:     ['#434f58', '#313e47'],
     w2:     ['#3c4852', '#2e3a44'],
     lowwater: ['#64706c', '#57614f'],
-    portage: ['#39424b', '#2e3942']
+    portage: ['#39424b', '#2e3942'],
+    // round 66: the season's vignettes wear their own weathers (procedural scenes, the boat rides them all)
+    spell:    ['#39424b', '#2e3942'],
+    convoy:   ['#4b5a66', '#33424d'],
+    scales:   ['#55616b', '#3a4750'],
+    boatwright: ['#4d5c66', '#35434d'],
+    paperwork: ['#6a7076', '#4d545a'],
+    sickcamp: ['#434f58', '#313e47'],
+    grainhold: ['#55616b', '#3a4750'],
+    recruiter: ['#4b5a66', '#33424d']
   };
   return t[id] || t.fair;
 }
