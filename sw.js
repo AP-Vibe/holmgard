@@ -1,5 +1,5 @@
 // Holmgard and beyond - service worker: offline after first load, updates in the background
-var CACHE = 'holmgard-0.4';
+var CACHE = 'holmgard-0.5';   // round 65: the art partition + trading season — a fresh cache so no stale mix loads
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(['./', './manifest.webmanifest']); }).then(function () { return self.skipWaiting(); }));
 });
