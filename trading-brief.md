@@ -1,63 +1,99 @@
-# Holmgard — Trading Design Brief (v1.1 DRAFT, for his sign-off)
-Status: DRAFT — awaiting his verdicts on open calls T1–T6. RE-SEQUENCED Nov 30 per his design call: NEW ROUTE BRANCHES LEAD (Dvina/Polotsk corridor, Oka/Murom fork) — this brief's arms A/B season whatever branches exist and ship with or after them; arm C's cargo palette gains the Dvina/Oka goods; the settle-accounts ending ladder is BANKED (not ruled out, not leading). NO homebound Birka ending (his call): all terminals stay east/south. Branch design waits on the Run 16 emporia research before its own signed brief.
+# Holmgard — Trading Design Brief (v2, signed off and in build)
+Status: **ROUND 1 SHIPPED (Dec 16, round 65): B + C + F LIVE** — world-seeded drift (2–3 hubs ±1 dirham, plain-language reasons, termini fixed), wax at Gnezdovo + beads at Kiev (no same-hub loops), and the venture's ledger on every ending card (reported, never scored; lifetime profit local-only per T10). Awaiting his read of Round 1 → ROUND 2 = E event pools + D contracts + the saga number (T11); ROUND 3 = A news (T6 hybrid) + season jitter (after the parked death-curve re-tune). All twelve calls RESOLVED (T1/T2/T4/T5/T7/T8/T9 by research; T3/T6/T10/T11/T12 by his verdicts, Dec 16). v2 (Dec 16, 2026) supersedes v1.1 on his design call, same session: the trading round grows from "trade feels light" (A–D) into THE REPLAYABILITY ENGINE — trade expansion + per-run randomization + a final ledger. His four answers on record (Dec 16, via ask_user_question): (1) BRIEF FIRST — draft the whole trade economy, he approves, then build; (2) profit is its own bragging right on the board, BUT the ending gains a FINAL SUMMARY LEDGER (his words: "at the end of season/when we get to Holmgard/Baghdad we can get the final summary score"); (3) per-run variation = BOTH prices and events, deep (his words: "3 is most fair"), with season timing (freeze/fleet-window jitter) flagged as tempting, an open call below; (4) CURRENT ROADS ONLY — Vistula stays parked as the western-second-start expansion slot; no corridor economy this round.
 
 ## Locked constraints (standing design rules this brief must obey)
-- **Survival stays the core; trading is a survival means, not a profit engine** (Nov 19 reframe). No mechanic may make silver the win condition; the score already weights silver, so every new money source needs a survival cost or a decision attached.
+- **Survival stays the core (Nov 19 reframe), but profit is now a co-equal bragging stat (his Dec 16 call)**: silver never gates survival mechanics, and no survival need can be bought away; the profit ledger is reported, not scored into the arrival score (score formula unchanged: marks×100 + alive×50 + speed bonus + silver×20 — the silver term already exists and stays).
 - **Plain-language rule**: every tradeoff spelled out in everyday words, mechanical effect in brackets. Period flavor in narration only.
-- **Provenance labels**: no prices are attested anywhere (Run 13: "prices: none attested at ANY hub for anything"). All prices stay design-tuned with the footer saying so; news/rumor is invention flagged as such.
+- **Provenance labels**: no comparable hub-price matrix exists for any of the game's roads in 948–952 (Run 13, refined by Run 25: price-like numbers survive — 2½-dirham marten, bead-per-dirham, 35-vs-40-dinar negotiation, 960 wheat doubling — but they are heterogeneous, not a matrix). All game prices stay design-tuned with the footer saying so; the historical content rides the MECHANISMS (Run 25), never the numbers. News/rumor is invention flagged as such.
 - **One purse, one decision window per hub** (round-15/21 rule): all new trade actions live inside the existing hub screens; no separate trading UI layer.
-- **Board and score economy**: greek pays net +3/+60 score per unit; a fur is still net +3/+60 but needs capital. New cargos must not exceed the Miklagard payoff ladder (furs 5, captives 12) or holding cargo stops being the prosperity play.
+- **Board and score economy**: new cargos must not exceed the Miklagard payoff ladder (furs 5, captives 12).
+- **No breaking the round-57/63/64 structures**: fork guards, the Ladoga split, east endings, the Vistula park (corridor dormant, dev jumps intact) all hold.
 
 ## Diagnosis (why trading reads light today)
 1. Prices are fixed, public, printed on the buttons: buy 2 / sell 5 is on the help card. No surprise survives the first run.
 2. The merchant's real craft is missing: our own research (Runs 12–15) says the historical skill was information and social access — road news, who's buying, tolls, where the court is. None of it is in the game.
 3. One visit per hub means no market-learning arc; news bought upstream can't inform a purchase downstream.
+4. (NEW, v2) The run is too deterministic: the event sequence and the prices replay the same every time, so one optimal manifest exists and the wiki answer wins. His diagnosis, Dec 16: the seed is effectively fixed; runs need to differ so arbitrage and events force fresh decisions.
 
-## A. Road news as trade intelligence
+## A. Road news as trade intelligence (RESEARCH-RESOLVED by Run 27, Dec 16, 2026)
 - Extend the existing news items (bank-road news at Gnezdovo, the Chud kinsman's news-for-a-dirham): some items now carry TRADE meaning.
-- Items come in two grades: SOLID (names a number or a fact: "the fleet factor is paying 4 for furs this year, not 3") and RUMOR ("they say the Greek factor's hold is nearly full"). Rumors are true most of the time but can be wrong — buying the rumor and acting on it is the player's risk.
-- News is paid for (1 dirham) or earned via the kinsman/factor relationships; it can also arrive FREE but STALE (news from upriver describes last month's market).
-- Implementation: text events + a small price-modifier table; zero new mechanics classes.
+- Two grades: SOLID (names a number or fact: "the fleet factor is paying 4 for furs this year, not 3") and RUMOR ("they say the Greek factor's hold is nearly full"). Rumors are true most of the time but can be wrong — buying the rumor is the player's risk.
+- News is paid for (1 dirham) or earned via relationships; can also arrive FREE but STALE. T6 RESOLVED (his call, Dec 16): the hybrid ships — PAID = flat 1 dirham, higher quality (fresh, SOLID-leaning); FREE = mixed quality, arriving inside events and when buying a feast (the social channel); never both free and reliable.
+- RUN 27 FIELD STRUCTURE (adopted): every report carries observation date, place actually observed, provenance grade (eyewitness / companion / court / hearsay), an identifiable source, scope, independence, and changeability. Reliability comes from these fields, NOT from a hidden truth-percentage. Six licensed error types: truthful-but-stale; locally-true-but-overgeneralized; right-observation-wrong-explanation (the PVL's "lightning from heaven" is the anchor); rule-confused-with-implementation; one buyer's offer mistaken for the market price; repetitions of one report mistaken for independent corroboration. The ask-another-arrival mechanic is anchored by Hasdai's distrust-then-corroborate sequence ("But I did not believe these words…" → "It is quite true").
+- Implementation: text events + a small price-modifier table; zero new mechanic classes.
 
-## B. Prices that move with the season and the world
-- Factor prices drift by ARRIVAL DATE and WORLD STATE, not by player action:
-  - Kiev fleet factor: best terms inside the June fleet window, worse after (the buyer knows you're desperate — plain-language label "he knows the fleet is gone").
-  - Cherson greek price: rises as the sea-closing deadline nears ( sellers thin out ), capped so the finale ladder survives.
-  - GLUT/SHORTAGE events, world-seeded per run: a Volga caravan flooded the fur market at Kiev; a bad year for hides at Cherson. One seeded drift per hub per run, hidden until arrival; news items (A) can reveal them early — A and B feed each other.
-- Every printed price on a button shows the number that applies NOW; the drift deltas are printed in the same plain style ("+1 — the fleet is in").
+## B. Prices that move with the season and the world (RESEARCH-RESOLVED by Run 25, Dec 16, 2026 — his Perplexity paste + Vibe's pass, anchors verified verbatim; digest in research-digests.md)
+- RUN 25 VERDICT: the evidence licenses the SHAPE of movement, not its magnitudes. All numbers below stay labeled design parameters; the footer label stands.
+- Factor prices drift by ARRIVAL DATE and WORLD STATE, not player action:
+  - Kiev fleet factor: best terms inside the fleet window, worse after ("he knows the fleet is gone").
+  - Cherson greek price rises as the sea deadline nears, capped so the finale ladder survives.
+  - GLUT/SHORTAGE events, world-seeded per run (see E): a Volga caravan flooded the fur market at Kiev; a bad year for hides at Cherson.
+- RUN 25 RULES adopted:
+  - GLUT = buyer scarcity / failed sales FIRST (Jaʿfar's stagnant market: some sold, most unsold), an optional price factor of 0.5–0.75 second. Never a bare percentage drop with buyers still lining up.
+  - SHORTAGE: food ≈ 2× on a serious provisioning event (the Constantinople 960 doubling is the named analogue, labeled backprojection); 5–10× only on rare seeded provisioning-collapse events. Never routine multi-fold moves in every good.
+  - NO universal calendar bonuses and NO synchronized world-wide shift: the silver decline was regionally differentiated (Sweden/Gotland broke ~954/5, Russia kept receiving; Samarqhand mint recovered by 948–49), and even Baghdad 946 moved east/west differently. The seed moves SOME hubs (2–3 per run, T8), never all.
+  - NO "950 silver-crisis" price effect: mixed-quality coin and testing/weighing are licensed (Ibn Fadlan's lead/brass dirhams); a measured goods-price response in 948–952 is UNKNOWN. Coin-quality handling only.
+  - FIVE KINDS OF CHANGE stay separate in UI/logic: fine-silver price of the good; coin quality/acceptability; goods quality/quantity (the Eparch's loaf-weight rule); fees/legal access (tolls, kommerkion); buyer numbers/quantities. "Price drift" must not swallow the others.
+  - Ordinary drift band: ±1 dirham on the hub's main good (lands in the report's ±10–25% "defensible reconstruction" class — a design band, not a historical estimate).
+- One seeded drift per hub per run, hidden until arrival; news (A) can reveal them early.
+- v2 WIDENING (his call, "more places"): EVERY hub on the live roads gets a market table with at least one seeded drift candidate — Aldeigjuborg, Holmgard, Gnezdovo, Kiev, Cherson, Bulgar, Itil (south road) and the east twins at Timerevo (Msta corridor already has the furs market), Bulgar, Itil. The termini (Miklagard, Baghdad) keep their fixed finale ladders — the payday is the anchor the drift plays against.
+- Every printed price shows the number that applies NOW, with the drift delta in plain style ("+1 — the fleet is in").
 
 ## C. More cargo, hub-specialized
 - Candidate palette (research-anchored specialties, prices design-tuned):
+  - T3 RULE (his call, Dec 16): the palette follows ARCHAEOLOGY first — where a good is not attested, use logic + the later production of the area, labeled.
   - WAX and HONEY (Gnezdovo/Kiev belt — Run 13/14 documented chain into Cherson), 1 hold unit, modest payoff.
-  - BEADS (Holmgard/Kiev; Run 15: glass moves north mainly as beads/culpt; the parked bead-stock idea can ride here), 0 hold units? No: 1 unit, cheap, low payoff — the "small change" cargo.
-  - SWORDS (Holmgard factor, Run 15 documented: Rus sell swords southbound; legality flavor at Cherson — the kommerkion asks).
-  - SALT (bought at Cherson toward home... one-way run: salt goes ON the southern leg as trade TO Cherson? Cherson has salt works — salt is a CHERSON good; on a one-way run it can only be freight or a red-sell to the fleet factor).
-  - ISINGLASS (Itil — the one uniquely Khazar export; goes in the Baghdad branch palette, listed here so the system is designed with it in mind).
-- Rules for new cargo: max value stays under the fur/captive ladder; each new good must create a HOLD CONFLICT or a CASH-FLOW choice the existing goods don't; none may have a same-hub sell (round-53 loop rule).
-- Design-tuned pricing note per Run 8: pelt ~2–2.5 dirhams band is our only anchor; keep the ladder internally consistent rather than historically claimed.
+  - BEADS (Holmgard/Kiev; Run 15: glass moves north mainly as beads), 1 unit, cheap, low payoff — the "small change" cargo.
+  - SWORDS (Holmgard factor, Run 15: Rus sell swords southbound; legality flavor at Cherson — the kommerkion asks).
+  - SALT (Cherson works; on a one-way run it is freight or a red-sell to the fleet factor).
+  - ISINGLASS (Itil — the uniquely Khazar export; the Baghdad branch palette).
+- Rules for new cargo: max value stays under the fur/captive ladder; each new good must create a HOLD CONFLICT or CASH-FLOW choice the existing goods don't; no same-hub sell (round-53 loop rule).
+- v2 PRINCIPLE (his call, "more things to trade"): every commodity gets a HOME (cheap) and a SINK (expensive) across the whole route tree, so world knowledge = profit. The hub market tables (B) print both buy and sell lines.
 
-## D. Credit and time-sensitive contracts
-- FREIGHT+ (extends the working freight system): time-sensitive contracts — standard 2/unit, or 3–4/unit if delivered by the fleet window (plain label: "pays double if you sail with the fleet — the buyer won't wait"); miss the window, pay drops to 1. Silver becomes a SCHEDULE decision.
-- CREDIT: "buy now, pay at settlement" at the Holmgard factor only, small cap (one bale), plain-language terms; if the run fails before settlement the debt dies with it (fail states must not gain a debt-collection mechanic). Optional flavor: a creditor's agent at Kiev asks after it (morale hit, no money).
-- NO moneylending system (Run 14 explicitly rejected moneylending for 911; credit stays a single named factor's arrangement, flagged reconstruction).
+## D. Credit and time-sensitive contracts (RESEARCH-RESOLVED by Run 26, Dec 16, 2026 — both the Perplexity pass and Vibe's pass verified against primary texts; digest in research-digests.md)
+- FREIGHT+ (extends the working freight system): time-sensitive contracts — standard 2/unit, or 3–4/unit if delivered by the window ("pays double if you sail with the fleet — the buyer won't wait"); miss it, pay drops to 1. Silver becomes a SCHEDULE decision. Evidence: contractual deadlines with commercial consequences are DOCUMENTED pre-1000 (Rhodian Sea Law III.17/III.28 — a fixed term changes risk allocation, delay in loading makes the hinderer liable; Islamic salam requires a specified term, Bukhari 2240); the specific season-window BONUS is DEFENSIBLE RECONSTRUCTION, never documented — ship it as a personal offer from a named buyer, labeled reconstructed.
+- CREDIT: "buy now, pay at settlement" at the Holmgard factor only, small cap (one bale), plain terms. Evidence: deferred sale on credit is explicit in Malik's Muwatta Book 32; agency pre-950 via Saadya Gaon (d. 942) and 9th-c. merchant correspondence; remote payment via 9th-c. suftaja. DEFENSIBLE RECONSTRUCTION, labeled. NO moneylending system (Run 14 rejected for 911).
+- FAILED-RUN DEBT RULE (CHANGED per Run 26 finding 3): "the debt dies with the failed venture" is NOT defensible — Malik's deferred-sale-death case keeps receivables collectible, Qur'an 4:11 settles debts before inheritance, Ibn Fadlan's caravan recovery pursues advances after death. Instead: on a failed run the ledger (arm F) reports the debt as "owed at the end, unpaid" (flavor + board note); no collection mechanic. Optional flavor stays: a creditor's agent at a later hub (morale hit, no money).
+- VOCABULARY RULE (Run 26 finding 4): keep institutions distinct — deposit/safekeeping (witnesses + writing for large sums, Rhodian III.12), consignment/agency (the shipped cloth consignment = entrusted goods + named correspondent, NOT qirad), qirad (coin capital only, investor bears trading loss, not for a fixed term), sale-debt. Never use qirad words for wares.
+- Footer label adopted: "Historical reconstruction: entrusted goods, deferred payment and contractual deadlines are attested in early medieval commerce. These particular merchants, credit limits and seasonal rewards are reconstructed for the game."
 
-## East-road fit (added after round 57 shipped)
-The Baghdad branch is now live and its Bulgar market already IS a seasonal-price structure: sales eat days, the ruler's tenth bites, the day-135 gate sets a lesser ending. The trading round must treat the two roads as ONE economy — arm B's drift applies east too (e.g. Bulgar terms worsen past the gate), arm C's isinglass lands at Itil, arm D's time-contracts get an east twin (Freight+ delivering by the Bulgar window). Nothing in this brief may break the round-57 fork guards or the east endings.
+## E. Per-run randomization — the run seed (NEW, v2, his call; RESEARCH-RESOLVED by Run 27, Dec 16, 2026 — both the Perplexity pass and Vibe's pass verified against primary texts; digest in research-digests.md)
+The RNG plumbing exists; newGame already seeds from the clock (round-62b finding). What v2 adds is a WORLD SEED drawn at new-game that shapes the run's economy and road, in three layers, per his "both prices and events, deep":
+1. **PRICE LAYER (deep)**: the glut/shortage drift (B) is drawn per hub from a weighted pool at new-game — some runs amber/furs are hot at Kiev, some runs the Volga hubs pay double, some runs the Greek factor is paying thin. SOLID news items read this layer; RUMORS read it with provenance-based reliability (T1).
+2. **EVENT LAYER (deep)**: each leg's deck becomes a POOL larger than the slots — the run seed decides which events draw, so two runs meet different roads (one meets the good abbey, one the bad ice). Existing spine events (the summons, the escort, the Dniester rest, the forks) stay fixed as spine; the variable population is the vignette slots. RUN 27 RULE: the pool is built from the 20 licensed MECHANISMS (thaw timing, convoy assembly, boat supply, water levels, weather spells, Pecheneg relations, credentials/silk/tribute paperwork, dirham availability, provisioning, illness, local conflict), never from transplanted dated events (no 968 siege, no Khazar collapse at 950); the one DOCUMENTED in-band event candidate is the 949 Rus-for-Crete recruiting beat (Rus auxiliaries on nine vessels in the 949 expedition; a Byzantine officer hiring crews at Cherson/Miklagard, his silver, and the later news of the failure). The trapped-event count and the death-curve anchors must be re-verified per draw (sweep9 pins get a seeded-sweep companion).
+3. **SEASON LAYER (his "tempting" #4, RESOLVED by Run 27: DEFENSIBLE RECONSTRUCTION, structured)**: freeze/fleet windows jitter a few days per run, but per-segment with partial correlation (never the whole world shifting together), distinguishing physical opening from readiness (boats, tribute, escorts, permission), keeping DAI's April/June as the schematic baseline, and labeling the numeric range a design assumption. PHASING: still after the parked death-curve re-tune (the curve is tuned to fixed FREEZE).
+- No run may become unwinnable by seed: price layer only shifts WHERE the profit is; event layer pools are curated so every draw carries the survival minimum. A "seeded-sweep" smoke across N seeds proves it.
+
+## F. The final ledger — the summary score (NEW, v2, his call)
+- At every ending card — Holmgard, Miklagard, Baghdad, the lesser paydays, AND the season/fail endings ("end of season") — the run closes with THE LEDGER: bought and sold per hub, profit per leg, the biggest single flip, news bought and whether it paid, contracts made and missed. Plain table, one screen.
+- The ledger does NOT change the arrival score (his answer 2: profit is its own bragging right); it is reported on the ending card and its totals join the board row as extra fields (lifetime profit becomes a board stat next to the score).
+- Fail endings get the ledger too, styled as the venture's accounts settling at a loss ("what the fisher towns paid the forfeit" reads better over a ledger of what it cost).
+
+## East-road fit
+The Baghdad branch is live and its Bulgar market already IS a seasonal-price structure. The trading round treats the two roads as ONE economy: arm B's drift applies east too (Bulgar terms worsen past the day-135 gate), arm C's isinglass lands at Itil, arm D's time-contracts get an east twin (Freight+ delivering by the Bulgar window), arm E's layers seed both roads from the one world seed. The Ladoga fork itself becomes an ARBITRAGE decision when the run seed's news says which market is hot.
 
 ## What this brief does NOT include (ranked and parked)
-- Haggle events with named merchants (E): most text-expensive, least evidence-anchored; revisit only if A–D feel thin after play.
+- Haggle events with named merchants (old arm E, parked): revisit only if A–D feel thin after play.
 - Player-caused price impact (selling 10 furs crashes the fur price): wrong fit for one-visit hubs.
 - Any change to the finale payout ladder.
+- Vistula corridor economy (his call, Dec 16: current roads only; the corridor stays dormant for the western-second-start slot).
 
 ## Open calls for him
-- T1: Rumor reliability: how often may a RUMOR be wrong? (rec: 1 in 4)
-- T2: Glut/shortage drift size: (rec: ±1 dirham on the hub's main good)
-- T3: Cargo palette for round 1: (rec: wax at Gnezdovo + beads at Kiev first, swords later, isinglass with Baghdad)
-- T4: Freight+ bonus window: fleet-only (rec) or a second deadline at Cherson?
-- T5: Credit cap: 1 bale at Holmgard (rec) or skip credit entirely?
-- T6: News cost: flat 1 dirham per item (rec) or free-but-stale by default with paid-fresh news?
+- T1: RESOLVED/REDESIGNED by Run 27 — no historical error rate exists; ship provenance-based reliability (the arm A field structure + six error types) instead of a truth percentage. Any residual wrongness dial is a labeled design assumption, never history.
+- T2: RESOLVED by Run 25 — drift size stays a labeled design band: ±1 dirham ordinary on the hub's main good; glut = buyer-scarcity event + optional 0.5–0.75 factor; food shortage ≈ 2× (960 doubling as the named analogue); 5–10x only on rare provisioning-collapse events; never universal calendar bonuses. The evidence fixes the shape, not the numbers.
+- T3: RESOLVED by his call, Dec 16 — the palette follows ARCHAEOLOGY first; where a good is not attested, use logic + the later production of the area, labeled. Order stands: wax/honey (Gnezdovo/Kiev belt, documented chain into Cherson) + beads (Run 15) first; swords later (Rus sell swords southbound, Run 15; area-production logic for the north); isinglass with the Baghdad branch (the uniquely Khazar export). Never a good whose area-production story contradicts the archaeology.
+- T4: RESOLVED by Run 26 toward the rec — fleet-window deadline is fine as a labeled personal offer; fleet-only (east twin at the Bulgar window rides arm D). A second Cherson deadline optional.
+- T5: RESOLVED by Run 26 toward the rec — keep credit: 1 bale at Holmgard, labeled reconstructed; failed-run debt shows in the ledger as unpaid (Run 26 finding 3), never silently cancelled.
+- T6: RESOLVED by his call, Dec 16 — a hybrid: PAID news = flat 1 dirham, higher quality (fresh, SOLID-leaning); FREE news = mixed quality, arriving inside events and when buying a feast (the social channel). Information is either bought clean or earned noisy; never both free and reliable.
+- T7: RESOLVED by Run 27 — season jitter is DEFENSIBLE RECONSTRUCTION (not invention) but structured: per-segment, partial correlation, opening-vs-readiness distinction, DAI April/June as baseline, numeric range labeled a design assumption. Phasing stands: after the parked death-curve re-tune.
+- T8 (NEW): RESOLVED by Run 25 toward the rec — 2–3 hubs drawn from the pool per run. The evidence affirmatively supports a limited count: silver-flow change was regionally differentiated and even Baghdad 946 was segmented, so "most but not all markets move, news matters" is the honest shape.
+- T9: RESOLVED by Run 27 — the event pool is built from the 20 licensed mechanisms (arm E point 2) + the 949 Rus-for-Crete recruiting beat; spine events fixed. Spare-slot count per leg stays a design dial (rec: 2 per leg in round 1).
+- T10 (NEW): RESOLVED by his call, Dec 16 — Supabase parked for now: the ledger's lifetime profit stays a LOCAL card field first; board fields wait for the next Supabase pass (same park as the g CHECK widening).
+- T11 (NEW): RESOLVED by his call, Dec 16 — YES: the run seed shows as a SAGA NUMBER on the title/ending cards. His extension (adopted as the working design): after completing the journey once, the title gains two framings — "start a new journey" (fresh random seed) and "hear the saga of old", where one can PASTE a seed id to walk someone else's road. Working rules: the paste option unlocks only after one completed journey of any ending (fresh eyes keep their first runs random); the seed carries a BUILD TAG, so a stale seed answers "this saga belongs to an older telling" instead of silently drifting; seeded runs report their saga number on the ending card (board integrity can ride the T10 Supabase pass later).
+- T12 (NEW): RESOLVED by his call, Dec 16 — LOCKED, three phases: ROUND 1 = B price layer + C first cargo (archaeology-first per T3) + F ledger; ROUND 2 = E event pools + D contracts; ROUND 3 = A news (with the T6 hybrid) + season jitter (after the parked death-curve re-tune). The T11 saga number rides the world-seed work in ROUND 2 (it only means something once the seed shapes the run).
 
 ## Evidence footnotes
-- Runs 12–15 (research-digests.md): socially mediated trade, no attested prices, news-and-access as the merchant skill, isinglass as unique Khazar export, beads moving north as glass, DAI ch.6 Cherson goods list.
+- Runs 12–15 (research-digests.md): socially mediated trade, news-and-access as the merchant skill, isinglass as unique Khazar export, beads moving north as glass, DAI ch.6 Cherson goods list. Run 13 refined by Run 25: no hub-price matrix at 948–952, but price-like numbers and movement mechanisms are documented (see arm B).
 - Run 8: pelt price band, sorochok as design-space accounting unit (squirrel stays color; numbers stay dirhams per his Nov 27 rule).
 - Run 14: furs-as-money at Novgorod — supports squirrel flavor, prices stay dirham-denominated in UI.
+- Round 62b smoke finding: newGame seeds from Date.now — the clock-seed infrastructure E builds on.
