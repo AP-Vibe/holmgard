@@ -1,5 +1,6 @@
-// round 65 verify: the trading season — drift (B), wax and beads (C), the ledger (F)
-// Plus the standing sweep pins, which prove the run's own fate stream is untouched.
+// round 65/66 verify: the trading season — drift (B), wax and beads (C), the ledger (F); round 66 adds vignettes/rush/credit/saga (G)
+// The sweep pins prove the run's fate stream behaves: round 66's vignette decks change which events a seed draws (by design),
+// so the pins were re-recorded; the 120-seed careful sweep proves no seed strands the run.
 const fs = require('fs');
 const code = ['game1.js', 'art-a.js', 'art-b.js', 'game2.js'].map(f => fs.readFileSync(f, 'utf8')).join('\n;\n');
 const store = {};
@@ -37,6 +38,7 @@ const careMkt = s => { if (s.food < 60 && s.silver >= 2) HMG.marketAct(s, 'fish'
 const rushMkt = s => HMG.marketAct(s, 'castoff');
 const care = [777, 12345, 42, 999, 2026].map(sd => run(sd, policies.careful, careMkt));
 care.forEach(s => ok(s.result.tier === 'full' && s.result.deaths === 0, 'careful full: ' + s.result.tier + ' d' + s.result.days));
+ok(JSON.stringify(care.map(s => s.result.days)) === JSON.stringify([20, 23, 24, 20, 22]), 'careful day pins (re-recorded round 66): ' + care.map(s => s.result.days).join(','));
 const neg = run(777, policies.neglect, rushMkt);
 ok(neg.result.deaths === 1 && neg.result.marks === 20, 'neglect: deaths=' + neg.result.deaths + ' marks=' + neg.result.marks);
 let negMarks = 0, worst = 0;
@@ -48,7 +50,18 @@ for (let sd = 1; sd <= 60; sd++) {
   }
 }
 ok(worst < 9 && negMarks === 0, 'sweep sanity: worstDeaths=' + worst + ' negMarks=' + negMarks);
-console.log('A. sweep pins: fails=' + fails + ' worstDeaths=' + worst + ' carefulDays=' + care.map(s => s.result.days).join(','));
+// round 66: the seeded sweep — no seed strands the run; the fixed careful policy still reaches an ending everywhere
+let notEnded = 0, wd2 = 0, maxD = 0, minD = 99, tiers = {};
+for (let sd = 1; sd <= 120; sd++) {
+  const st = run(sd, policies.careful, careMkt);
+  if (st.phase !== 'end') { notEnded++; continue; }
+  wd2 = Math.max(wd2, st.result.deaths);
+  maxD = Math.max(maxD, st.result.days); minD = Math.min(minD, st.result.days);
+  tiers[st.result.tier] = (tiers[st.result.tier] || 0) + 1;
+  if (st.result.marks < 0) negMarks++;
+}
+ok(notEnded === 0 && negMarks === 0 && wd2 <= 9 && minD >= 10 && maxD <= 60, 'seeded careful sweep: notEnded=' + notEnded + ' worstDeaths=' + wd2 + ' days=' + minD + '-' + maxD);
+console.log('A. sweep pins: fails=' + fails + ' worstDeaths=' + worst + ' carefulDays=' + care.map(s => s.result.days).join(',') + ' tiers=' + JSON.stringify(tiers));
 
 // ---------- B. drift: side-stream determinism, 2-3 hubs, +/-1 ----------
 const POOL = ['aldeigjuborg', 'holmgard', 'gnezdovo', 'kiev', 'cherson', 'timerevo', 'bulgar', 'itil'];
@@ -224,6 +237,136 @@ const endHtml = g.viewEnd();
 ok(/venture\u2019s ledger/.test(endHtml), 'the ending card carries the ledger');
 ok(/Score:/.test(endHtml), 'the ending card still scores');
 console.log('F. ledger: fails=' + fails);
+
+// ---------- G. round 66: vignettes (E), rush freight + credit (D), the saga number (T11) ----------
+// G1. deckDraw: determinism, structure, 2 valid picks per family
+const FAMS = Object.keys(HMG.VGPOOL);
+ok(FAMS.length === 18, '18 deck families');
+let vgDistinct = new Set(), vgOk = true, vgDet = true;
+for (let sd = 1; sd <= 50; sd++) {
+  const a = HMG.roadsDraw(sd), b = HMG.newRun(sd).roads;
+  if (JSON.stringify(a) !== JSON.stringify(b)) vgDet = false;
+  FAMS.forEach(f => {
+    if (!Array.isArray(a[f]) || a[f].length !== 2 || !a[f].every(id => HMG.VGPOOL[f].indexOf(id) !== -1)) vgOk = false;
+  });
+  vgDistinct.add(JSON.stringify(a));
+}
+ok(vgDet, 'deckDraw deterministic and equals newRun.roads');
+ok(vgOk, 'every family draws exactly 2 valid candidates');
+ok(vgDistinct.size > 40, 'roads vary across seeds (' + vgDistinct.size + ' distinct)');
+// G2. vignettes fire at most once a saga in real runs
+let vgRepeat = 0, vgCount = 0;
+for (let sd = 1; sd <= 40; sd++) {
+  const s = HMG.newRun(sd); HMG.begin(s); let steps = 0; const seen = {};
+  while (s.phase !== 'end' && steps++ < 300) {
+    if (s.phase === 'day') {
+      const ev = HMG.currentEvent(s);
+      if (['spell', 'convoy', 'scales', 'boatwright', 'paperwork', 'sickcamp', 'grainhold', 'recruiter'].indexOf(ev.id) !== -1) seen[ev.id] = (seen[ev.id] || 0) + 1;
+      HMG.applyChoice(s, 0);
+    } else if (s.phase === 'market') { HMG.marketAct(s, 'castoff'); }
+  }
+  Object.keys(seen).forEach(k => { vgCount += 1; if (seen[k] > 1) vgRepeat++; });
+}
+ok(vgRepeat === 0 && vgCount > 10, 'vignettes told at most once a saga (seen=' + vgCount + ' repeats=' + vgRepeat + ')');
+// G3. rush freight: leg-2 loading, hold cap, and the three windows
+const sR2 = HMG.newRun(777); sR2.phase = 'hub';
+HMG.hubAct(sR2, 'rushfreight');
+ok(sR2.freight === 1 && sR2.flags.rush2 === 1, 'leg-2 rushfreight loads with the rush2 flag');
+const sR2b = HMG.newRun(777); sR2b.phase = 'hub';
+for (let i = 0; i < 13; i++) HMG.hubAct(sR2b, 'rushfreight');
+ok(sR2b.freight <= HMG.HOLD, 'rush bales respect the hold cap');
+const mk2 = (day, fr, r2) => { const s = HMG.newRun(777); s.day = day; s.freight = fr; s.flags.rush2 = r2; return s; };
+const e2w = HMG.ending2(mk2(30, 3, 2));
+ok(e2w.marks === 10, 'ending2 in-window rush pays 4 (marks=' + e2w.marks + ')');
+const e2l = HMG.ending2(mk2(45, 3, 2));
+ok(e2l.marks === 4, 'ending2 late rush pays 1 (marks=' + e2l.marks + ')');
+const e2s = HMG.ending2(mk2(30, 2, 0));
+ok(e2s.marks === 4, 'ending2 standard freight stays 2 a bale');
+const mk3 = (day, fr, r3) => { const s = HMG.newRun(777); s.leg = 3; s.sub = 2; s.hub = 'kiev'; s.day = day; s.freight = fr; s.flags.rush3 = r3; s.silver = 10; return s; };
+const a3w = mk3(85, 2, 1); HMG.arrive3(a3w);
+ok(a3w.silver === 16 && a3w.flags.paid3 === 6 && a3w.flags.rush3 === 0 && !a3w.flags.lateFleet, 'Kiev rush in-window pays 4');
+const a3l = mk3(95, 2, 1); HMG.arrive3(a3l);
+ok(a3l.silver === 13 && a3l.flags.paid3 === 3 && a3l.flags.lateFleet, 'Kiev rush after the fleet pays 1, lateFleet set');
+const mkE = (day, fr, rE, eF) => { const s = HMG.newRun(777); s.road = 'east'; s.leg = 4; s.sub = 2; s.hub = 'timerevo'; s.day = day; s.freight = fr; s.flags.rushE = rE; s.flags.eFreight = eF; s.silver = 10; return s; };
+const aEw = mkE(100, 2, 1, 1); HMG.arriveEast(aEw);
+ok(aEw.silver === 16 && aEw.flags.paidE === 6, 'Bulgar rush in-window pays 4');
+const aEl = mkE(120, 2, 1, 1); HMG.arriveEast(aEl);
+ok(aEl.silver === 13 && aEl.flags.paidE === 3, 'Bulgar rush late pays 1');
+// G4. the factor's credit: load, cap, no sell-back, settlement, unpaid row
+const sCr = hubState(777, 'holmgard', { silver: 0 });
+HMG.hub3Act(sCr, 'creditfur');
+ok(sCr.furs === 1 && sCr.debt === 2 && sCr.flags.hmgFur === 1 && sCr.silver === 0, 'creditfur: one bale, 2 dirhams owed, no coin down');
+HMG.hub3Act(sCr, 'creditfur');
+ok(sCr.furs === 1 && sCr.debt === 2, 'the credit is one bale a venture');
+const sCr2 = hubState(777, 'holmgard', { silver: 10, furs: 1, debt: 2, wax: 0, beads: 0, captives: 0, greek: 0, amber: 0 });
+sCr2.flags.hmgFur = 1;
+HMG.hub3Act(sCr2, 'sellfur');
+ok(sCr2.furs === 1, 'the credit bale is never sold back at its own hub');
+const sDe = hubState(777, 'holmgard', { silver: 5, debt: 2 });
+HMG.settleDebt(sDe);
+ok(sDe.silver === 3 && sDe.debt === 0 && sDe.ledger[sDe.ledger.length - 1].d === -2, 'settleDebt pays from the purse, ledgered');
+const sDp = hubState(777, 'holmgard', { silver: 1, debt: 2 });
+HMG.settleDebt(sDp);
+ok(sDp.silver === 0 && sDp.debt === 1, 'a short purse pays what it can');
+ok(/Owed at the end, unpaid/.test(HMG.ledgerHtml(sDp)), 'the unpaid debt rides the ledger');
+const s3c = hubState(777, 'holmgard', { silver: 5, debt: 2, furs: 2 });
+s3c.leg = 3; s3c.sub = 4; s3c.day = 100;
+const r3c = HMG.ending3(s3c);
+ok(s3c.silver === 3 && r3c.silver === 3 && s3c.debt === 0, 'ending3 settles the debt before the tally');
+const sEc = hubState(777, 'holmgard', { silver: 4, debt: 2, furs: 2 });
+sEc.road = 'east'; sEc.day = 130;
+const rEc = HMG.endingE(sEc, 'Baghdad');
+ok(sEc.silver === 2 && rEc.silver === 2, 'endingE settles the debt');
+// G5. the saga number (T11)
+ok(g.SAGATAG === 66, 'SAGATAG is 66');
+ok(JSON.stringify(g.parseSaga('12345.66')) === JSON.stringify({ sd: 12345, tag: 66 }), 'parseSaga reads a tagged number');
+ok(JSON.stringify(g.parseSaga('12345')) === JSON.stringify({ sd: 12345, tag: 0 }), 'parseSaga reads an older bare seed as tag 0');
+ok(g.parseSaga('abc') === null && g.parseSaga('') === null && g.parseSaga(null) === null, 'parseSaga refuses junk');
+delete store['hmg01save']; delete store['hmg01done'];
+g.newGame(4242);
+ok(store['hmg01seed'] === '4242.66', 'newGame tags the seed with the build (KEYS=' + store['hmg01seed'] + ')');
+ok(g.S.seed === 4242, 'the run carries its seed');
+delete store['hmg01done'];
+const sEnd2 = HMG.newRun(777); sEnd2.phase = 'end';
+sEnd2.result = { title: 'x', text: 'y', crew: [], how: 'arrived', dest: 'Holmgard', marks: 1, silver: 1, morale: 5, wet: 0, days: 20, deaths: 0 };
+g.S = sEnd2; g.render();
+ok(store['hmg01done'] === '1' && sEnd2.flags.journeyDone === true, 'a completed journey unlocks the saga-of-old box');
+const sEndT = HMG.newRun(777); sEndT.phase = 'end'; sEndT.flags.test = true; sEndT.result = sEnd2.result;
+delete store['hmg01done']; g.S = sEndT; g.render();
+ok(store['hmg01done'] === undefined, 'test jumps do not unlock the box');
+store['hmg01seed'] = '4242.66'; delete store['hmg01done'];
+g.inTitle = true; g.keepScroll = false;
+let th = g.viewTitle();
+ok(th.indexOf('Retry the same fate \u2014 Saga \u2116 4242') !== -1, 'title retry carries the saga number');
+ok(th.indexOf('sagain') === -1, 'no paste box before a completed journey');
+store['hmg01done'] = '1';
+th = g.viewTitle();
+ok(th.indexOf('sagain') !== -1 && th.indexOf('Hear the saga of old') !== -1, 'paste box appears after one journey');
+store['hmg01seed'] = '4242';
+th = g.viewTitle();
+ok(th.indexOf('Retry the same fate') === -1 && th.indexOf('older telling') !== -1, 'an older telling is shown muted, never re-read');
+const sIn2 = HMG.newRun(555); sIn2.phase = 'intro'; g.S = sIn2;
+ok(g.viewIntro().indexOf('\u2116 555') !== -1, 'the intro names the saga');
+const sVe = hubState(777, 'holmgard', { silver: 10, furs: 2 });
+HMG.hub3Act(sVe, 'sellfur');
+sVe.result = HMG.ending2(sVe); sVe.phase = 'end'; sVe.name = 'Test'; sVe.flags.test = true; sVe.scoreSaved = true; g.S = sVe;
+const vh = g.viewEnd();
+ok(vh.indexOf('The saga') !== -1 && vh.indexOf('\u2116 777') !== -1, 'the ending card carries the saga row');
+ok(vh.indexOf('Retry this fate \u2014 Saga') !== -1, 'the ending retry names the saga');
+// G6. the buttons exist with their windows in plain words
+let sUi = HMG.newRun(777); sUi.phase = 'hub'; sUi.leg = 2; sUi.silver = 30; g.S = sUi; g.keepScroll = false;
+let uh = g.viewHub();
+ok(uh.indexOf('rushfreight') !== -1 && uh.indexOf('Grim') !== -1 && uh.indexOf(String(HMG.dateStr(HMG.RUSH2))) !== -1, 'leg-2 card: Grim rush button with the window date');
+sUi = hubState(777, 'gnezdovo', { silver: 30 }); g.S = sUi;
+uh = g.viewHub3();
+ok(uh.indexOf('rush3freight') !== -1 && uh.indexOf('Sveinn') !== -1 && uh.indexOf(String(HMG.dateStr(HMG.FLEET))) !== -1, 'Gnezdovo card: Sveinn rush button with the fleet date');
+sUi = hubState(777, 'holmgard', { silver: 30 }); g.S = sUi;
+uh = g.viewHub3();
+ok(uh.indexOf('creditfur') !== -1 && uh.indexOf('credit bale') !== -1, 'Holmgard card: the factor\u2019s credit button');
+sUi = hubState(777, 'timerevo', { silver: 30 }); sUi.road = 'east'; sUi.leg = 4; g.S = sUi;
+uh = g.viewHub3();
+ok(uh.indexOf('rushEfreight') !== -1 && uh.indexOf('Yaqub') !== -1 && uh.indexOf(String(HMG.dateStr(HMG.RUSHE))) !== -1, 'Timerevo card: Yaqub rush button with the season date');
+console.log('G. round 66 (vignettes, rush, credit, saga): fails=' + fails);
 
 console.log(fails === 0 ? 'ALL PASS' : 'FAILURES: ' + fails);
 process.exit(fails === 0 ? 0 : 1);
