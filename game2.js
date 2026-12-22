@@ -936,4 +936,4 @@ function render() {
 }
 if (SR.get(KEY)) loadSlot();   // boot: restore the skippers' board from the save slot
 if (typeof navigator !== 'undefined' && navigator.serviceWorker) { try { navigator.serviceWorker.register('./sw.js'); } catch (e) {} }   // offline cache after first load
-render()
+render();
