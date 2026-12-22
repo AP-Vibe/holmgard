@@ -115,5 +115,16 @@ for (const j of [1, 'e1', 't1', 's1']) {
 }
 Date.now = realNow;
 
+// 7. round 70: the chart wears its plate — the picked art wired as ground and marker
+{
+  const svg = g.mapSVG({ phase: 'day', leg: 1, progress: 30 }, false);
+  ok(svg.indexOf('data:image/jpeg;base64,') >= 0, 'round 70: the honey-vellum plate is the ground');
+  ok(svg.indexOf('data:image/png;base64,') >= 0, 'round 70: the painted knarr is the marker');
+  ok(svg.indexOf('feTurbulence') < 0 && svg.indexOf('pgrain') < 0, 'round 70: the flat SVG parchment is gone');
+  ok(typeof g.MAPPLATE === 'string' && g.MAPPLATE.length > 40000 && g.MAPPLATE.indexOf('data:image/jpeg;base64,') === 0, 'round 70: MAPPLATE data URI in place');
+  ok(typeof g.MAPSHIP === 'string' && g.MAPSHIP.length > 10000 && g.MAPSHIP.indexOf('data:image/png;base64,') === 0, 'round 70: MAPSHIP data URI in place');
+  const m = svg.match(/class="ship" style="transform:translate\(([\d.]+)px/);
+  ok(!!m, 'round 70: the marker still carries the hop transform');
+}
 console.log(fails === 0 ? 'MAP ALL PASS' : 'MAP FAILURES: ' + fails);
 process.exit(fails === 0 ? 0 : 1);
