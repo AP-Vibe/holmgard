@@ -126,5 +126,19 @@ Date.now = realNow;
   const m = svg.match(/class="ship" style="transform:translate\(([\d.]+)px/);
   ok(!!m, 'round 70: the marker still carries the hop transform');
 }
+// 8. round 71: the real-world geography rides between parchment and track
+{
+  const svg = g.mapSVG({ phase: 'day', leg: 1, progress: 30 }, false);
+  ok(typeof g.MAPGEO === 'string' && g.MAPGEO.length > 40000 && g.MAPGEO.indexOf('data:image/jpeg;base64,') === 0, 'round 71: MAPGEO terrain wash in place');
+  ok(typeof g.GEO === 'string' && g.GEO.length > 500, 'round 71: GEO geography block in place');
+  ok((svg.match(/geo-sea/g) || []).length >= 4, 'round 71: Ladoga and the three seas drawn');
+  ok((svg.match(/geo-river/g) || []).length >= 8, 'round 71: the rivers of the world drawn');
+  ok(svg.indexOf('class="edge ghost"') >= 0 && svg.indexOf('class="town ghost"') >= 0, 'round 71: the roads not ridden stay faint');
+  ok((svg.match(/edge ghost/g) || []).length === 13, 'round 71: east + truso + san ghost edges on the south chart');
+  ok(svg.indexOf('scale(-1,1)') >= 0, 'round 71: the knarr mirrored, not spun');
+  ok(svg.indexOf('rotate(180deg)') < 0, 'round 71: no keel-up spin left');
+  ok(svg.indexOf('y="54.8"') >= 0, 'round 71: Miklagard label lifted inside the chart');
+  ok(svg.indexOf('class="river"') < 0, 'round 71: the chain river polyline replaced by real geography');
+}
 console.log(fails === 0 ? 'MAP ALL PASS' : 'MAP FAILURES: ' + fails);
 process.exit(fails === 0 ? 0 : 1);
