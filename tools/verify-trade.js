@@ -1,4 +1,5 @@
 // round 65/66 verify: the trading season — drift (B), wax and beads (C), the ledger (F); round 66 adds vignettes/rush/credit/saga (G)
+// round 68: the ending2 freight pins re-recorded to purse payouts (his call — the Holmgard consignment pays like the other hubs)
 // The sweep pins prove the run's fate stream behaves: round 66's vignette decks change which events a seed draws (by design),
 // so the pins were re-recorded; the 120-seed careful sweep proves no seed strands the run.
 const fs = require('fs');
@@ -275,13 +276,14 @@ ok(sR2.freight === 1 && sR2.flags.rush2 === 1, 'leg-2 rushfreight loads with the
 const sR2b = HMG.newRun(777); sR2b.phase = 'hub';
 for (let i = 0; i < 13; i++) HMG.hubAct(sR2b, 'rushfreight');
 ok(sR2b.freight <= HMG.HOLD, 'rush bales respect the hold cap');
-const mk2 = (day, fr, r2) => { const s = HMG.newRun(777); s.day = day; s.freight = fr; s.flags.rush2 = r2; return s; };
-const e2w = HMG.ending2(mk2(30, 3, 2));
-ok(e2w.marks === 10, 'ending2 in-window rush pays 4 (marks=' + e2w.marks + ')');
-const e2l = HMG.ending2(mk2(45, 3, 2));
-ok(e2l.marks === 4, 'ending2 late rush pays 1 (marks=' + e2l.marks + ')');
-const e2s = HMG.ending2(mk2(30, 2, 0));
-ok(e2s.marks === 4, 'ending2 standard freight stays 2 a bale');
+const mk2 = (day, fr, r2) => { const s = HMG.newRun(777); s.day = day; s.freight = fr; s.flags.rush2 = r2; s.silver = 10; return s; };   // round 68: purse pinned so the payouts are exact
+const r2w = mk2(30, 3, 2), e2w = HMG.ending2(r2w);
+ok(r2w.silver === 20 && e2w.marks === 0 && e2w.silver === 20 && r2w.flags.paid2 === 10, 'ending2 in-window rush pays 4 a bale to the purse (silver=' + r2w.silver + ' marks=' + e2w.marks + ')');
+const r2l = mk2(45, 3, 2), e2l = HMG.ending2(r2l);
+ok(r2l.silver === 14 && e2l.marks === 0, 'ending2 late rush pays 1 to the purse');
+const r2s = mk2(30, 2, 0), e2s = HMG.ending2(r2s);
+ok(r2s.silver === 14 && e2s.marks === 0, 'ending2 standard freight pays 2 a bale to the purse');
+ok(r2w.ledger.some(e => e.d === 10 && /freight settled/.test(e.t)) && !r2w.ledger.some(e => e.m === 10), 'ending2 freight rides the ledger as purse dirhams, never scored marks');
 const mk3 = (day, fr, r3) => { const s = HMG.newRun(777); s.leg = 3; s.sub = 2; s.hub = 'kiev'; s.day = day; s.freight = fr; s.flags.rush3 = r3; s.silver = 10; return s; };
 const a3w = mk3(85, 2, 1); HMG.arrive3(a3w);
 ok(a3w.silver === 16 && a3w.flags.paid3 === 6 && a3w.flags.rush3 === 0 && !a3w.flags.lateFleet, 'Kiev rush in-window pays 4');
@@ -308,6 +310,9 @@ ok(sDe.silver === 3 && sDe.debt === 0 && sDe.ledger[sDe.ledger.length - 1].d ===
 const sDp = hubState(777, 'holmgard', { silver: 1, debt: 2 });
 HMG.settleDebt(sDp);
 ok(sDp.silver === 0 && sDp.debt === 1, 'a short purse pays what it can');
+const s2d = hubState(777, 'holmgard', { silver: 3, debt: 2, furs: 2, freight: 2 });
+HMG.ending2(s2d);   // round 68: the credit settles at the Holmgard arrival, from the freight the wharf just paid
+ok(s2d.silver === 5 && s2d.debt === 0, 'ending2 settles the factor\u2019s credit from the paid freight (silver=' + s2d.silver + ')');
 ok(/Owed at the end, unpaid/.test(HMG.ledgerHtml(sDp)), 'the unpaid debt rides the ledger');
 const s3c = hubState(777, 'holmgard', { silver: 5, debt: 2, furs: 2 });
 s3c.leg = 3; s3c.sub = 4; s3c.day = 100;
