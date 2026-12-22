@@ -1,5 +1,5 @@
 // Holmgard and beyond - service worker: offline after first load, updates in the background
-var CACHE = 'holmgard-0.8';   // round 68: the Holmgard consignment pays the purse — a fresh cache so no stale mix loads
+var CACHE = 'holmgard-0.9';   // round 69: the travel map — a fresh cache so no stale mix loads
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(['./', './manifest.webmanifest']); }).then(function () { return self.skipWaiting(); }));
 });

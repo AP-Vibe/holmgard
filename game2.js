@@ -203,7 +203,7 @@ function viewDay() {
   var ev = HMG.currentEvent(S);
   var btns = ev.options.map(function (o, i) { return '<button onclick="choose(' + i + ')">' + o + '</button>'; }).join('');
   return '<div class="card">' +
-    '<div class="scene">' + sceneSVG(ev.id, S.leg) + '</div>' +
+    '<div class="scene map' + (SETPIECE[ev.id] ? ' iris' : '') + '">' + (SETPIECE[ev.id] ? sceneSVG(ev.id, S.leg) : mapSVG(S, false)) + '</div>' +   // round 69: the chart is the day scene; set pieces iris into their plates
     '<h2 class="ev-title serif">' + ev.title + '</h2>' +
     '<p class="ev-text">' + ev.text + '</p>' +
     btns +
@@ -239,6 +239,8 @@ function viewHub() {
   var hireable = HMG.HIRES.filter(function (n) { return taken.indexOf(n) < 0; });
   var anySick = S.crew.some(function (c) { return !c.dead && c.hp < 2; });
   return '<div class="card">' +
+    '<div class="mapbar"><button class="small" onclick="toggleMap()">' + (showMap ? 'Hide the chart' : 'Show the chart') + '</button></div>' +
+    (showMap ? '<div class="scene map">' + mapSVG(S, false) + '</div>' : '') +
     '<div class="scene">' + villageSVG('market') + '</div>' +
     '<h2 class="ev-title serif">The landing at Aldeigjuborg</h2>' +
     '<p class="ev-text">Leif\u2019s weighing-house stands behind the beach. The settlement silver is in your purse; the river road south is open. What you load now, you carry to Holmgard.</p>' +
@@ -347,6 +349,7 @@ function viewEnd() {
         '<p class="mut" style="font-size:13px;margin:0 0 10px">The third leg is the long one, near 90 days: the Lovat, the Dnieper to Kiev\u2019s June gathering, the rapids to Cherson, the Greek sea. The fleet clears Kiev early in July; whatever you carry now, you carry to Miklagard.</p>'
       : '') +
     (function () { var bh = boardHtml(10); return bh ? '<details class="mut" style="font-size:13px;margin:4px 0 8px"><summary>The skippers\u2019 board \u2014 the top ten</summary>' + bh + '</details>' : ''; })() +
+    '<details class="mut" style="font-size:13px;margin:4px 0 8px"><summary>The route taken</summary><div class="scene map" style="margin:8px 0 2px">' + mapSVG(S, true, r.dest) + '</div></details>' +   // round 69: the ending card charts the road home
     '<button class="primary" onclick="newGame()">A new crossing</button>' +
     '<button onclick="newGame(' + seedNum + ')">Retry this fate \u2014 Saga \u2116 ' + seedNum + '</button>' +
     '<button class="small" onclick="toTitle()">To title</button>' +
@@ -381,6 +384,8 @@ function viewHub3() {
   var ETA3 = { holmgard: 20, gnezdovo: 15, kiev: 20, cherson: 18 };   // round 53, his ask: measured sims (not pushed hard, one closing sentence)
   gateTxt += ' The water ahead \u2014 average distance ' + ETA3[hub] + ' days.';
   return '<div class="card">' +
+    '<div class="mapbar"><button class="small" onclick="toggleMap()">' + (showMap ? 'Hide the chart' : 'Show the chart') + '</button></div>' +
+    (showMap ? '<div class="scene map">' + mapSVG(S, false) + '</div>' : '') +
     '<div class="scene">' + hub3Img(hub) + '</div>' +
     '<h2 class="ev-title serif">' + names3[hub] + '</h2>' +
     '<p class="ev-text">' + intro3[hub] + '</p>' +
@@ -464,6 +469,8 @@ function viewHubS() {   // round 62: the San road's hub cards \u2014 Krak\u00f3w
   if (hub === 'echimauti') gateTxt = (S.flags.eLic ? 'The license holds for the season: the trade is open. ' : 'Without the visiting-merchant license the scales stay shut (3 dirhams, once). ') + 'The mouth waits downstream \u2014 make it by ' + HMG.dateStr(HMG.TMOUTH) + ' (' + Math.max(0, HMG.TMOUTH - S.day) + ' days) or the clean finale is barred.';
   if (hub === 'deltadni') gateTxt = (S.day > HMG.TCOAST) ? '<b>The coast has shut for the year.</b> Casting off now ends the venture at Dniester terms \u2014 sell what you can at the fisher towns, and let it end here.' : 'The treaty coast to Miklagard \u2014 about 18 days. The sea holds to about ' + HMG.dateStr(HMG.TCOAST) + ' (' + Math.max(0, HMG.TCOAST - S.day) + ' days). Past it, the venture ends at Dniester terms.';
   return '<div class="card">' +
+    '<div class="mapbar"><button class="small" onclick="toggleMap()">' + (showMap ? 'Hide the chart' : 'Show the chart') + '</button></div>' +
+    (showMap ? '<div class="scene map">' + mapSVG(S, false) + '</div>' : '') +
     '<div class="scene">' + hub3Img(hub) + '</div>' +
     '<h2 class="ev-title serif">' + namesS[hub] + '</h2>' +
     '<p class="ev-text">' + introS[hub] + '</p>' +
@@ -536,6 +543,8 @@ function viewHubT() {   // round 61: the south road's hub cards \u2014 Birka, Jo
   if (hub === 'krakow') gateTxt = (S.day > HMG.TPRAHA) ? '<b>The season has died at the hill-fort.</b> Casting off now ends the venture at Krak\u00f3w terms \u2014 sell what you can, and let it end here.' : 'The Moravian gate and the passes \u2014 about 20 days overland to the far market. Leave by ' + HMG.dateStr(HMG.TPRAHA) + ' (' + Math.max(0, HMG.TPRAHA - S.day) + ' days) or the venture ends at Krak\u00f3w terms.';
   if (hub === 'praha') gateTxt = 'The playable road ends here: sell what you carry, then settle the venture and end the run. The sales eat days \u2014 the captive sale eats two.';
   return '<div class="card">' +
+    '<div class="mapbar"><button class="small" onclick="toggleMap()">' + (showMap ? 'Hide the chart' : 'Show the chart') + '</button></div>' +
+    (showMap ? '<div class="scene map">' + mapSVG(S, false) + '</div>' : '') +
     '<div class="scene">' + hub3Img(hub) + '</div>' +
     '<h2 class="ev-title serif">' + namesT[hub] + '</h2>' +
     '<p class="ev-text">' + introT[hub] + '</p>' +
@@ -605,6 +614,8 @@ function viewHubE() {   // round 57: the east road's hub cards \u2014 the fork, 
   if (hub === 'bulgar') gateTxt = (S.day > HMG.EBULGAR) ? '<b>The season has died at the market.</b> Casting off now ends the venture at Bulgar terms \u2014 sell what you can, and let it end here.' : 'The sales eat days: furs at two days a sale, captives at three. Leave by ' + HMG.dateStr(HMG.EBULGAR) + ' (' + Math.max(0, HMG.EBULGAR - S.day) + ' days) or the season dies at the market.';
   if (hub === 'itil') gateTxt = (S.day > HMG.EDELTA) ? '<b>The delta is shut for the year.</b> Casting off now ends the venture at Itil terms \u2014 the fleet does not sail this year.' : 'The tenth at the gulf, then the one choice of the crossing. The delta holds to about ' + HMG.dateStr(HMG.EDELTA) + ' (' + Math.max(0, HMG.EDELTA - S.day) + ' days).';
   return '<div class="card">' +
+    '<div class="mapbar"><button class="small" onclick="toggleMap()">' + (showMap ? 'Hide the chart' : 'Show the chart') + '</button></div>' +
+    (showMap ? '<div class="scene map">' + mapSVG(S, false) + '</div>' : '') +
     '<div class="scene">' + hub3Img(hub) + '</div>' +
     '<h2 class="ev-title serif">' + namesE[hub] + '</h2>' +
     '<p class="ev-text">' + introE[hub] + '</p>' +
@@ -713,9 +724,121 @@ function jumpTest(kind) {
   }
   save(); render();
 }
+
+// round 69: the travel map — a render-only chart of the road (node positions and ≈day labels are design; the footer says so)
+var MAPN = {
+  birka: { x: 12, y: 8, label: 'Birka' },
+  aldeigjuborg: { x: 26, y: 12, label: 'Aldeigjuborg' },
+  holmgard: { x: 36, y: 22, label: 'Holmgard' },
+  gnezdovo: { x: 47, y: 30, label: 'Smaleskja' },
+  kiev: { x: 56, y: 37, label: 'Kiev' },
+  cherson: { x: 60, y: 47, label: 'Cherson' },
+  miklagard: { x: 88, y: 58, label: 'Miklagard' },
+  timerevo: { x: 42, y: 14, label: 'Timerevo' },
+  bulgar: { x: 58, y: 20, label: 'Bulgar' },
+  itil: { x: 74, y: 28, label: 'Itil' },
+  baghdad: { x: 89, y: 41, label: 'Baghdad' },
+  jomsborg: { x: 22, y: 22, label: 'Jomsborg' },
+  truso: { x: 34, y: 28, label: 'Truso' },
+  krakow: { x: 48, y: 40, label: 'Krak\u00f3w' },
+  praha: { x: 36, y: 52, label: 'Praha' },
+  przemysl: { x: 57, y: 43, label: 'Przemy\u015bl' },
+  stryi: { x: 65, y: 47, label: 'Stryi' },
+  echimauti: { x: 73, y: 50, label: 'Echim\u0103u\u021bi' },
+  deltadni: { x: 82, y: 53, label: 'The Dniester mouth' }
+};
+var MAPR = {
+  south: { title: 'The river road south', chain: ['birka', 'aldeigjuborg', 'holmgard', 'gnezdovo', 'kiev', 'cherson', 'miklagard'], river: true },
+  east: { title: 'The Volga road', chain: ['aldeigjuborg', 'timerevo', 'bulgar', 'itil', 'baghdad'], river: 'itil' },
+  truso: { title: 'The amber road', chain: ['birka', 'jomsborg', 'truso', 'krakow', 'praha'], river: true },
+  san: { title: 'The San road', chain: ['krakow', 'przemysl', 'stryi', 'echimauti', 'deltadni', 'miklagard'], river: true }
+};
+var MAPD = {
+  'birka>aldeigjuborg': 24, 'aldeigjuborg>holmgard': 21, 'holmgard>gnezdovo': 23, 'gnezdovo>kiev': 20, 'kiev>cherson': 26, 'cherson>miklagard': 18,
+  'aldeigjuborg>timerevo': 24, 'timerevo>bulgar': 24, 'bulgar>itil': 30, 'itil>baghdad': 18,
+  'birka>jomsborg': 13, 'jomsborg>truso': 16, 'truso>krakow': 38, 'krakow>praha': 28,
+  'krakow>przemysl': 10, 'przemysl>stryi': 14, 'stryi>echimauti': 9, 'echimauti>deltadni': 15, 'deltadni>miklagard': 20
+};
+// the set-piece days that iris into their plates (his call: the wipe only on the big events)
+var SETPIECE = { thefork: 1, lowwater: 1, portage: 1, lovat: 1, portage3: 1, rapids1: 1, nenasytets: 1, khortytsia: 1, delta: 1, summons: 1, dniester: 1, escort: 1, mesembria: 1, statherios: 1, msta: 1, hauler: 1, kama: 1, judge: 1, lagoon: 1, rumor: 1, cieple: 1, morava: 1, sanford: 1, uzhok: 1, wagons: 1 };
+function mapState(s) {
+  var road = s.road || 'south';
+  if (!MAPR[road]) road = 'south';
+  var chain = MAPR[road].chain;
+  var frac = Math.max(0, Math.min(100, s.progress || 0)) / 100;
+  var idx;
+  if (s.phase === 'hub' || s.phase === 'hub3') {
+    idx = (s.hub && chain.indexOf(s.hub) >= 0) ? chain.indexOf(s.hub) : (road === 'south' ? (s.leg === 2 ? 1 : 0) : 0);
+    frac = 0;
+  } else if (road === 'south') {
+    idx = s.leg === 1 ? 0 : s.leg === 2 ? 1 : Math.max(2, Math.min(chain.length - 2, (s.sub || 1) + 1));
+  } else {
+    idx = Math.max(0, Math.min(chain.length - 2, (s.sub || 1) - 1));
+  }
+  return { road: road, chain: chain, idx: idx, frac: frac };
+}
+function mapSVG(s, routeOnly, destLabel) {
+  var st = mapState(s);
+  var chain = st.chain, R = MAPR[st.road];
+  var shipIdx = st.idx, shipFrac = st.frac;
+  if (routeOnly) {
+    shipIdx = chain.length - 1; shipFrac = 0;
+    if (destLabel) {
+      var want = String(destLabel).toLowerCase().replace(/[^a-z]/g, '');
+      for (var i = 0; i < chain.length; i++) if (MAPN[chain[i]].label.toLowerCase().replace(/[^a-z]/g, '') === want) { shipIdx = i; break; }
+      if (/dniester/.test(String(destLabel).toLowerCase()) && chain.indexOf('deltadni') >= 0) shipIdx = chain.indexOf('deltadni');
+    }
+  }
+  var a = MAPN[chain[shipIdx]];
+  var b = MAPN[chain[Math.min(chain.length - 1, shipIdx + 1)]];
+  var sx = a.x + (b.x - a.x) * shipFrac, sy = a.y + (b.y - a.y) * shipFrac;
+  var ang = Math.round(Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI);
+  var h = '<svg class="mapsvg" viewBox="0 0 100 62" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + R.title + '">';
+  h += '<defs><filter id="pgrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0.32  0 0 0 0 0.25  0 0 0 0 0.15  0 0 0 0.55 0"/></filter></defs>';
+  h += '<rect width="100" height="62" fill="#e6d3a3"/>';
+  h += '<rect width="100" height="62" filter="url(#pgrain)" opacity="0.22"/>';
+  h += '<rect x="1" y="1" width="98" height="60" fill="none" stroke="#4a3b28" stroke-width="0.8"/>';
+  h += '<rect x="2.2" y="2.2" width="95.6" height="57.6" fill="none" stroke="#4a3b28" stroke-width="0.3"/>';
+  var rn = chain.slice();
+  if (R.river && R.river !== true) rn = chain.slice(0, chain.indexOf(R.river) + 1);
+  h += '<polyline class="river" points="' + rn.map(function (id) { return MAPN[id].x + ',' + MAPN[id].y; }).join(' ') + '"/>';
+  for (var e = 0; e < chain.length - 1; e++) {
+    var n1 = MAPN[chain[e]], n2 = MAPN[chain[e + 1]];
+    var cls = 'edge';
+    if (routeOnly || e < st.idx) cls += ' done';
+    else if (e === st.idx) cls += ' cur';
+    if (chain[e] === 'itil' && chain[e + 1] === 'baghdad') cls += ' land';
+    h += '<line class="' + cls + '" x1="' + n1.x + '" y1="' + n1.y + '" x2="' + n2.x + '" y2="' + n2.y + '"/>';
+    var d = MAPD[chain[e] + '>' + chain[e + 1]];
+    if (d) {
+      var mx = ((n1.x + n2.x) / 2).toFixed(1), my = ((n1.y + n2.y) / 2 - 2.6).toFixed(1);
+      h += '<g class="epill" transform="translate(' + mx + ',' + my + ')"><rect x="-4.6" y="-2.1" width="9.2" height="4.2" rx="2.1"/><text y="1.05">\u2248' + d + ' d</text></g>';
+    }
+  }
+  chain.forEach(function (id) {
+    var n = MAPN[id];
+    h += '<g class="town"><path d="M' + (n.x - 1.7) + ',' + (n.y + 1.1) + ' h3.4 v-2 l-1.7,-1.5 l-1.7,1.5 z"/></g>';
+    h += '<text class="nlabel" x="' + n.x + '" y="' + (n.y + 4.6) + '">' + n.label + '</text>';
+  });
+  var cn = MAPN[chain[shipIdx]];
+  h += '<circle class="ring" cx="' + cn.x + '" cy="' + cn.y + '" r="3"/>';
+  h += '<g class="ship" style="transform:translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px) rotate(' + ang + 'deg)"><g class="shipbob">' +
+    '<path d="M-2.7,0.8 L2.7,0.8 L1.7,2.1 L-1.7,2.1 Z" fill="#3a2f24"/>' +
+    '<line x1="0" y1="0.8" x2="0" y2="-2.7" stroke="#3a2f24" stroke-width="0.35"/>' +
+    '<path d="M0.25,-2.7 L0.25,0.3 L2.4,0.3 Z" fill="#d9a24a"/></g></g>';
+  h += '<g transform="translate(93,7)"><circle r="3" fill="none" stroke="#4a3b28" stroke-width="0.4"/><path d="M0,-2.6 L0.8,0.8 L0,0.2 L-0.8,0.8 Z" fill="#a06a1f"/><text class="nlabel" x="0" y="-3.8" style="font-size:2.6px">N</text></g>';
+  h += '<g transform="translate(6,58)"><line x1="0" y1="0" x2="12" y2="0" stroke="#4a3b28" stroke-width="0.5"/><line x1="0" y1="-0.8" x2="0" y2="0.8" stroke="#4a3b28" stroke-width="0.4"/><line x1="12" y1="-0.8" x2="12" y2="0.8" stroke="#4a3b28" stroke-width="0.4"/><text class="nlabel" x="6" y="3" style="font-size:2.4px">\u2248 10 days</text></g>';
+  h += '<g transform="translate(50,5.4)"><rect x="-21" y="-2.6" width="42" height="5.2" rx="1.4" fill="#dcc48d" stroke="#4a3b28" stroke-width="0.4"/><text class="nlabel" x="0" y="1.2" style="font-size:3px">' + R.title + '</text></g>';
+  h += '</svg>';
+  return h;
+}
+var showMap = false;
+function toggleMap() { showMap = !showMap; render(); }   // round 69: the hub chart toggle
+
 function render() {
   if (S && S.phase === 'end' && !S.flags.test && !S.flags.journeyDone) { S.flags.journeyDone = true; SR.set('hmg01done', '1'); }   // round 66 (T11): one completed journey unlocks the saga-of-old paste box
   var app = document.getElementById('app');
+  if (S && S.phase !== 'hub' && S.phase !== 'hub3') showMap = false;   // round 69: the chart toggle lives on the hub cards only
   if (inHelp) { app.innerHTML = viewHelp(); return; }
   var keep = keepScroll; keepScroll = false;
   var h;
