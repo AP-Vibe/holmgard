@@ -247,7 +247,7 @@ function viewHub() {
     '<div class="row loadrow"><span>Cargo hold</span><span>' + usedH + ' of ' + HMG.HOLD + ' units \u2014 ' + freeH + ' free</span></div>' +
     '</div>' +
     '<div class="holdbar"><i style="width:' + Math.round(usedH / HMG.HOLD * 100) + '%"></i></div>' +
-    '<p class="hint">Loaded: <b>' + S.furs + '</b> fur ' + (S.furs === 1 ? 'bale' : 'bales') + ' (' + S.furs + ' unit' + (S.furs === 1 ? '' : 's') + ')' + (S.freight ? ' \u00b7 <b>' + S.freight + '</b> freight bale' + (S.freight === 1 ? '' : 's') + ' (' + S.freight + ' unit' + (S.freight === 1 ? '' : 's') + ', a merchant\u2019s goods \u2014 2 dirhams each at Holmgard' + (S.flags.rush2 ? ', and ' + S.flags.rush2 + ' of them Grim\u2019s rush bales \u2014 4 by ' + HMG.dateStr(HMG.RUSH2) + ', 1 after' : '') + ')' : '') + (S.captives ? ' \u00b7 <b>' + S.captives + '</b> captive' + (S.captives === 1 ? '' : 's') + ' (' + S.captives * 2 + ' units, each eats a ration a day)' : '') + '. ' + freeH + ' unit' + (freeH === 1 ? '' : 's') + ' free. Hands aboard: ' + held + ' \u2014 every oar speeds the river days.</p>' +
+    '<p class="hint">Loaded: ' + S.furs + ' fur \u00b7 ' + (S.freight ? S.freight + ' freight bale' + (S.freight === 1 ? '' : 's') + (S.flags.rush2 ? ' (' + S.flags.rush2 + ' Grim\u2019s rush \u2014 4 by ' + HMG.dateStr(HMG.RUSH2) + ', 1 after)' : '') : '') + ' \u00b7 ' + S.captives + ' captive' + (S.captives === 1 ? '' : 's') + '. ' + freeH + ' unit' + (freeH === 1 ? '' : 's') + ' free. ' + held + ' hands \u2014 every oar speeds the river days.</p>' +
     (function () {
       var alive = S.crew.filter(function (c) { return !c.dead; }).length;
       var m2 = 1 + alive + (S.captives || 0);
@@ -263,8 +263,8 @@ function viewHub() {
     })() +
     '<button onclick="hub(\'hire\')" ' + (!hireable.length || S.silver < 5 ? 'disabled' : '') + '>Hire a hand <span class="mut">' + (!hireable.length ? '\u2014 no hands left on the beach' : (S.silver < 5 ? '\u2014 purse too light (5 dirhams)' : '\u2014 5 dirhams \u00b7 ' + hireable[0] + ' waits on the beach')) + '</span></button>' +
     '<button onclick="hub(\'furs\')" ' + (S.silver < HMG.driftPrice(S, 'aldeigjuborg', 2) || freeH < 1 ? 'disabled' : '') + '>Buy a fur bale <span class="mut">' + (S.silver < HMG.driftPrice(S, 'aldeigjuborg', 2) ? '\u2014 purse too light (' + HMG.driftPrice(S, 'aldeigjuborg', 2) + ' dirhams)' : (freeH < 1 ? '\u2014 hold full' : '\u2014 ' + HMG.driftPrice(S, 'aldeigjuborg', 2) + ' dirhams \u00b7 1 unit \u00b7 sells ~5' + HMG.driftNote(S, 'aldeigjuborg'))) + '</span></button>' +
-    '<button onclick="hub(\'freight\')" ' + (freeH < 1 ? 'disabled' : '') + '>Take a merchant\u2019s freight bale <span class="mut">' + (freeH < 1 ? '\u2014 hold full' : '\u2014 free \u00b7 1 unit \u00b7 pays 2 dirhams at Holmgard') + '</span></button>' +
-    '<button onclick="hub(\'rushfreight\')" ' + (freeH < 1 ? 'disabled' : '') + '>Take Grim\u2019s rush bale <span class="mut">' + (freeH < 1 ? '\u2014 hold full' : '\u2014 free \u00b7 1 unit \u00b7 pays 4 dirhams at the Holmgard wharf if you make it by ' + HMG.dateStr(HMG.RUSH2) + ' \u2014 1 if late') + '</span></button>' +   // round 66 (arm D): the rush contract, a reconstructed offer
+    '<button onclick="hub(\'freight\')" ' + (freeH < 1 ? 'disabled' : '') + '>Take a merchant\u2019s freight bale <span class="mut">' + (freeH < 1 ? '\u2014 hold full' : '\u2014 free \u00b7 1 unit \u00b7 2 dirhams on the Holmgard tally') + '</span></button>' +
+    '<button onclick="hub(\'rushfreight\')" ' + (freeH < 1 ? 'disabled' : '') + '>Take Grim\u2019s rush bale <span class="mut">' + (freeH < 1 ? '\u2014 hold full' : '\u2014 free \u00b7 1 unit \u00b7 4 dirhams by ' + HMG.dateStr(HMG.RUSH2) + ', 1 after') + '</span></button>' +   // round 66 (arm D): the rush contract, a reconstructed offer
     '<button onclick="hub(\'captive\')" ' + (S.silver < 4 || freeH < 2 ? 'disabled' : '') + '>Buy a captive <span class="mut">' + (S.silver < 4 ? '\u2014 purse too light (4 dirhams)' : (freeH < 2 ? '\u2014 hold full (needs 2 units)' : '\u2014 4 dirhams \u00b7 2 units \u00b7 sells ~12')) + '</span></button>' +
     '<button onclick="hub(\'fish\')" ' + (S.silver < 2 ? 'disabled' : '') + '>Buy smoked fish <span class="mut">' + (S.silver < 2 ? '\u2014 purse too light (2 dirhams)' : '\u2014 2 dirhams \u00b7 +30 rations') + '</span></button>' +
     '<button onclick="hub(\'careen\')" ' + (S.silver < 4 ? 'disabled' : '') + '>Beach the ship, seal her seams <span class="mut">' + (S.silver < 4 ? '\u2014 purse too light (4 dirhams)' : '\u2014 4 dirhams \u00b7 hull +25') + '</span></button>' +
@@ -340,13 +340,13 @@ function viewEnd() {
     })() +
     ((r.how === 'arrived' && S.leg === 1)
       ? '<button class="primary" onclick="toHub()">Continue to Holmgard</button>' +
-        '<p class="mut" style="font-size:13px;margin:0 0 10px">The river road to Holmgard is a new venture: near 120 miles upriver to Holmgard, typically 15\u201420 days loaded \u2014 fill the pantry at the landing before you cast off. Hire hands, buy furs or captives, and run the rapids. A run that ends on the river is scored as it stands \u2014 tag Holmgard.</p>'
+        '<p class="mut" style="font-size:13px;margin:0 0 10px">The river road is a new venture \u2014 near 15\u201420 days loaded. Fill the pantry and hire hands at the landing before you cast off; a run that ends on the river is scored as it stands.</p>'
       : '') +
     ((r.how === 'arrived' && S.leg === 2 && r.dest === 'Holmgard')
       ? '<button class="primary" onclick="goSouth()">The road does not end here \u2014 south to Miklagard</button>' +
-        '<p class="mut" style="font-size:13px;margin:0 0 10px">The third leg is the long one: the Lovat and the watershed portage to Smaleskja, down the Dnieper to Kiev\u2019s June gathering, the rapids road to Cherson, then the Greek sea \u2014 near 90 days of travel. The fleet clears Kiev early in July and the sea closes at Cherson in late August. Whatever you carry now, you carry to Miklagard.</p>'
+        '<p class="mut" style="font-size:13px;margin:0 0 10px">The third leg is the long one, near 90 days: the Lovat, the Dnieper to Kiev\u2019s June gathering, the rapids to Cherson, the Greek sea. The fleet clears Kiev early in July; whatever you carry now, you carry to Miklagard.</p>'
       : '') +
-    boardHtml(10) +
+    (function () { var bh = boardHtml(10); return bh ? '<details class="mut" style="font-size:13px;margin:4px 0 8px"><summary>The skippers\u2019 board \u2014 the top ten</summary>' + bh + '</details>' : ''; })() +
     '<button class="primary" onclick="newGame()">A new crossing</button>' +
     '<button onclick="newGame(' + seedNum + ')">Retry this fate \u2014 Saga \u2116 ' + seedNum + '</button>' +
     '<button class="small" onclick="toTitle()">To title</button>' +
@@ -368,10 +368,10 @@ function viewHub3() {
   var sick3 = S.crew.some(function (c) { return !c.dead && c.hp < 2; });   // round 56: the wisewoman's label answers the crew's state
   var names3 = { holmgard: 'Holmgard', gnezdovo: 'Smaleskja \u2014 the smola-tar waystation', kiev: 'Kiev \u2014 the June gathering', cherson: 'Cherson \u2014 the emperor\u2019s gate' };
   var intro3 = {
-    holmgard: 'The settlement silver is in your purse, and south of the town the water-road runs to the Greek sea. Load the southern venture \u2014 the road is long, and the hold is what it is.',
-    gnezdovo: 'The greatest settlement east of the Belt \u2014 timber walls over the river, a tar smell on the water, boatwrights\u2019 lanes and the Krivich traders\u2019 rows. The bank news: the June fleet gathers at Kiev, the Pecheneg summer holds for now, and a hoard rumor is making the rounds downstream. At the factor\u2019s scales the weigher takes his fee in squirrel skins \u2014 two to the silver mark, as the river\u2019s law has long run. Caulk, provision, trade or take freight \u2014 the Dnieper runs from here.',
-    kiev: 'The bluffs are black with beached keels and the gathering is loud on the sand, the princess Olga\u2019s word holding town and water-road alike. While the fleet waits, the river market is open: grain and smoked fish from the hinterland, pitch for the seams, and the fleet merchants paying quick silver for furs or captives \u2014 better than the waystation price, and no questions asked. Whatever you carry past here must run the rapids road.',
-    cherson: 'Greek brick over the white bluffs, the empire\u2019s patience in the harbour \u2014 the treaties\u2019 ink five years old: no wintering at St Mamas nor at the Dnieper mouth, provisions granted for the ships, the fifty-bezant silk cap, and Cherson\u2019s clauses kept in the emperor Constantine\u2019s name. Fix what\u2019s broken \u2014 and the Greek market is open: wine, oil and silk bought here pay a factor\u2019s six dirhams a bale at Miklagard. Take the open water while the summons holds.'
+    holmgard: 'The wharf tally is scored on the skippers\u2019 board, not the purse \u2014 the purse keeps what it kept. South of the town the water-road runs to the Greek sea; load the southern venture, for the road is long.',
+    gnezdovo: 'The greatest settlement east of the Belt: timber walls over the river, a tar smell on the water, the Krivich traders\u2019 rows. The bank news says the June fleet gathers at Kiev. Caulk, provision, trade or take freight \u2014 the Dnieper runs from here.',
+    kiev: 'The bluffs are black with beached keels and the gathering is loud on the sand. The river market is open \u2014 grain, pitch, and quick silver from the fleet merchants for furs or captives. Whatever you carry past here must run the rapids road.',
+    cherson: 'Greek brick over the white bluffs, the empire\u2019s patience in the harbour \u2014 the treaties\u2019 ink five years old: no wintering at St Mamas, provisions granted, the fifty-bezant silk cap. The Greek market is open \u2014 wine, oil and silk pay six dirhams a bale at Miklagard. Take the open water while the summons holds.'
   };
   var cast3 = ['Run the Lovat and the portage to Smaleskja', 'Cast off down the Dnieper for Kiev', 'Run the rapids road to Cherson', 'Take the Greek sea for Miklagard'][(S.sub || 1) - 1];
   var gateTxt = '';
@@ -403,7 +403,7 @@ function viewHub3() {
       ? '<button onclick="hub3(\'freight\')" ' + (freeH < 1 ? 'disabled' : '') + '>Take a merchant\u2019s freight bale <span class="mut">' + (freeH < 1 ? '\u2014 hold full' : '\u2014 free \u00b7 1 unit \u00b7 pays 2 dirhams at Kiev') + '</span></button>'
       : '') +
     ((hub === 'gnezdovo')
-      ? '<button onclick="hub3(\'rush3freight\')" ' + (freeH < 1 ? 'disabled' : '') + '>Take Sveinn\u2019s rush bale <span class="mut">' + (freeH < 1 ? '\u2014 hold full' : '\u2014 free \u00b7 1 unit \u00b7 pays 4 dirhams at Kiev if you make it before the fleet sails (' + HMG.dateStr(HMG.FLEET) + ') \u2014 1 if late') + '</span></button>'
+      ? '<button onclick="hub3(\'rush3freight\')" ' + (freeH < 1 ? 'disabled' : '') + '>Take Sveinn\u2019s rush bale <span class="mut">' + (freeH < 1 ? '\u2014 hold full' : '\u2014 free \u00b7 1 unit \u00b7 4 dirhams before the fleet (' + HMG.dateStr(HMG.FLEET) + '), 1 after') + '</span></button>'
       : '') +
     ((hub === 'cherson')
       ? '<button onclick="hub3(\'buygreek\')" ' + (S.silver < HMG.driftPrice(S, 'cherson', 3) || freeH < 1 ? 'disabled' : '') + '>Buy a bale of Greek goods <span class="mut">' + (S.silver < HMG.driftPrice(S, 'cherson', 3) ? '\u2014 purse too light (' + HMG.driftPrice(S, 'cherson', 3) + ' dirhams)' : (freeH < 1 ? '\u2014 hold full' : '\u2014 ' + HMG.driftPrice(S, 'cherson', 3) + ' dirhams \u00b7 1 unit \u00b7 pays 6 dirhams at Miklagard' + HMG.driftNote(S, 'cherson'))) + '</span></button>' +
@@ -426,7 +426,7 @@ function viewHub3() {
     ((hub === 'holmgard')
       ? '<button onclick="hub3(\'buyfur\')" ' + (S.silver < 2 || freeH < 1 ? 'disabled' : '') + '>Buy a fur bale <span class="mut">' + (S.silver < 2 ? '\u2014 purse too light (2 dirhams)' : (freeH < 1 ? '\u2014 hold full' : '\u2014 2 dirhams \u00b7 1 unit \u00b7 pays 5 at Miklagard')) + '</span></button>' +
         '<button onclick="hub3(\'buycap\')" ' + (S.silver < 4 || freeH < 2 ? 'disabled' : '') + '>Take a captive <span class="mut">' + (S.silver < 4 ? '\u2014 purse too light (4 dirhams)' : (freeH < 2 ? '\u2014 hold full' : '\u2014 4 dirhams \u00b7 2 units \u00b7 walks and eats')) + '</span></button>' +
-        '<button onclick="hub3(\'creditfur\')" ' + (S.debt > 0 || freeH < 1 ? 'disabled' : '') + '>Take the factor\u2019s credit bale <span class="mut">' + (S.debt > 0 ? '\u2014 one bale\u2019s credit a venture' : (freeH < 1 ? '\u2014 hold full' : '\u2014 no coin down \u00b7 1 fur bale \u00b7 2 dirhams owed at the settlement \u00b7 a reconstructed offer')) + '</span></button>' +
+        '<button onclick="hub3(\'creditfur\')" ' + (S.debt > 0 || freeH < 1 ? 'disabled' : '') + '>Take the factor\u2019s credit bale <span class="mut">' + (S.debt > 0 ? '\u2014 one bale\u2019s credit a venture' : (freeH < 1 ? '\u2014 hold full' : '\u2014 free \u00b7 1 fur bale \u00b7 2 dirhams owed at the end \u00b7 reconstructed')) + '</span></button>' +
         ((S.furs - (S.flags.hmgFur || 0)) ? '<button onclick="hub3(\'sellfur\')">Sell the furs to a factor <span class="mut">\u2014 ' + (S.furs - (S.flags.hmgFur || 0)) + ' bale' + ((S.furs - (S.flags.hmgFur || 0)) === 1 ? '' : 's') + ' not bought here \u00b7 ' + HMG.driftPrice(S, 'holmgard', 3) + ' dirhams each' + HMG.driftNote(S, 'holmgard') + ' \u00b7 to the purse</span></button>' : '') +
         ((S.captives - (S.flags.hmgCap || 0)) ? '<button onclick="hub3(\'sellcap\')">Sell the captives to a factor <span class="mut">\u2014 ' + (S.captives - (S.flags.hmgCap || 0)) + ' head not bought here \u00b7 6 dirhams each \u00b7 to the purse</span></button>' : '')
       : '') +
@@ -552,7 +552,7 @@ function viewHubT() {   // round 61: the south road's hub cards \u2014 Birka, Jo
     '<button onclick="hub3(\'caulk\')" ' + (S.silver < 4 ? 'disabled' : '') + '>Caulk and seal the hull <span class="mut">' + (S.silver < 4 ? '\u2014 purse too light (4 dirhams)' : '\u2014 4 dirhams \u00b7 hull +25') + '</span></button>' +
     '<button onclick="hub3(\'hire\')" ' + (!hireable.length || S.silver < 5 ? 'disabled' : '') + '>Hire a hand <span class="mut">' + (!hireable.length ? '\u2014 no hands left on the bank' : (S.silver < 5 ? '\u2014 purse too light (5 dirhams)' : '\u2014 5 dirhams \u00b7 ' + hireable[0] + ' waits')) + '</span></button>' +
     ((hub === 'birka')
-      ? '<button onclick="hub3(\'tconsign\')" ' + (freeH < 1 ? 'disabled' : '') + '>Take the factor\u2019s consignment bale <span class="mut">' + (freeH < 1 ? '\u2014 hold full' : '\u2014 free \u00b7 1 unit \u00b7 settles at Truso (whole by ' + HMG.dateStr(HMG.TSEASON) + ')') + '</span></button>'
+      ? '<button onclick="hub3(\'tconsign\')" ' + (freeH < 1 ? 'disabled' : '') + '>Take the factor\u2019s consignment bale <span class="mut">' + (freeH < 1 ? '\u2014 hold full' : '\u2014 free \u00b7 1 unit \u00b7 settles at Truso by ' + HMG.dateStr(HMG.TSEASON)) + '</span></button>'
       : '') +
     ((hub === 'jomsborg')
       ? '<button onclick="hub3(\'jmead\')" ' + (S.silver < 2 || S.flags.jMead ? 'disabled' : '') + '>The mead of the war-camp\u2019s hall <span class="mut">' + (S.flags.jMead ? '\u2014 the hall has seen enough of you' : (S.silver < 2 ? '\u2014 purse too light (2 dirhams)' : '\u2014 2 dirhams \u00b7 spirits +2')) + '</span></button>'
@@ -631,7 +631,7 @@ function viewHubE() {   // round 57: the east road's hub cards \u2014 the fork, 
     ((hub === 'timerevo')
       ? '<button onclick="hub3(\'thoney\')" ' + (S.silver < HMG.driftPrice(S, 'timerevo', 2) ? 'disabled' : '') + '>Buy honey and bread <span class="mut">' + (S.silver < HMG.driftPrice(S, 'timerevo', 2) ? '\u2014 purse too light (' + HMG.driftPrice(S, 'timerevo', 2) + ' dirhams)' : '\u2014 ' + HMG.driftPrice(S, 'timerevo', 2) + ' dirhams \u00b7 +15 rations \u00b7 spirits rise' + HMG.driftNote(S, 'timerevo')) + '</span></button>' +
         '<button onclick="hub3(\'tfreight\')" ' + (freeH < 1 ? 'disabled' : '') + '>Take a merchant\u2019s freight bale <span class="mut">' + (freeH < 1 ? '\u2014 hold full' : '\u2014 free \u00b7 1 unit \u00b7 pays 2 dirhams at Bulgar') + '</span></button>' +
-        '<button onclick="hub3(\'rushEfreight\')" ' + (freeH < 1 ? 'disabled' : '') + '>Take Yaqub\u2019s rush bale <span class="mut">' + (freeH < 1 ? '\u2014 hold full' : '\u2014 free \u00b7 1 unit \u00b7 pays 4 dirhams at Bulgar if you make it before the convoy season closes (' + HMG.dateStr(HMG.RUSHE) + ') \u2014 1 if late') + '</span></button>'
+        '<button onclick="hub3(\'rushEfreight\')" ' + (freeH < 1 ? 'disabled' : '') + '>Take Yaqub\u2019s rush bale <span class="mut">' + (freeH < 1 ? '\u2014 hold full' : '\u2014 free \u00b7 1 unit \u00b7 4 dirhams before the season closes (' + HMG.dateStr(HMG.RUSHE) + '), 1 after') + '</span></button>'
       : '') +
     ((hub === 'bulgar')
       ? '<button onclick="hub3(\'bbread\')" ' + (S.silver < 2 ? 'disabled' : '') + '>Buy bread and dried fish <span class="mut">' + (S.silver < 2 ? '\u2014 purse too light (2 dirhams)' : '\u2014 2 dirhams \u00b7 +25 rations') + '</span></button>' +

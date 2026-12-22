@@ -102,12 +102,11 @@ var HMG = (function () {
     if (!s) return '';
     var L = s.ledger || [], rows = '', spent = 0, earned = 0, best = null;
     L.forEach(function (e) {
-      rows += '<div class="row"><span>' + e.t + '</span><span>' + (e.m !== undefined ? ((e.m > 0 ? '+' : '') + e.m + ' marks (scored)') : ((e.d > 0 ? '+' : '') + e.d + ' dirhams')) + '</span></div>';
+      rows += '<div class="row"><span>' + e.t + '</span><span>' + (e.m !== undefined ? ((e.m > 0 ? '+' : '') + e.m + ' dirhams (scored)') : ((e.d > 0 ? '+' : '') + e.d + ' dirhams')) + '</span></div>';
       if (e.d) { if (e.d > 0) earned += e.d; else spent += -e.d; if (!best || e.d > best.d) best = e; }
     });
     var net = earned - spent;
     var h = '<div class="tally" style="margin-top:10px"><div class="row big"><span>The venture\u2019s ledger \u2014 what the trade earned</span><span></span></div>';   // round 65: reported, never scored
-    if (rows) h += rows;
     h += '<div class="row"><span>Trade silver on the goods</span><span>' + earned + ' earned \u00b7 ' + spent + ' spent \u00b7 ' + ((net >= 0) ? '+' : '') + net + ' dirhams net</span></div>';
     if (best && best.d > 0) h += '<div class="row"><span>Biggest single flip</span><span>' + best.d + ' dirhams \u2014 ' + best.t + '</span></div>';
     var unsold = [];
@@ -123,6 +122,7 @@ var HMG = (function () {
     var lifeStored = (typeof SR !== 'undefined' && SR.get) ? (parseInt(SR.get('hmg01life'), 10) || 0) : 0;
     var lifeShown = s.scoreSaved ? lifeStored : (lifeStored + net);   // the board save adds this run later in the same render
     h += '<div class="row"><span>Across your crossings</span><span>' + ((lifeShown >= 0) ? '+' : '') + lifeShown + ' dirhams of trade \u00b7 kept on this device, never scored</span></div>';
+    if (rows) h += '<details class="mut" style="font-size:13px;margin:8px 0 0"><summary>The full ledger \u2014 ' + L.length + ' entr' + (L.length === 1 ? 'y' : 'ies') + '</summary><div class="tally" style="margin:6px 0 0">' + rows + '</div></details>';   // round 67: the ending card carries the summary, the full rows ride behind the toggle
     h += '</div>';
     return h;
   }
@@ -1059,8 +1059,8 @@ var HMG = (function () {
       marks: s.furs * 5 + s.captives * 12 + frPay2
     };
     if (s.freight) {
-      base.textExtra = ' The merchants\u2019 ' + s.freight + ' bale' + (s.freight === 1 ? ' passes' : 's pass') + ' from your hold to the jetty scale \u2014 ' + frPay2 + ' dirham' + (frPay2 === 1 ? '' : 's') + ' of freight silver, counted on the spot.';
-      if (rf2) base.textExtra += win2 ? ' Grim\u2019s ' + rf2 + ' rush bale' + (rf2 === 1 ? ' pays' : 's pay') + ' four \u2014 you made the window.' : ' Grim\u2019s ' + rf2 + ' rush bale' + (rf2 === 1 ? ' pays' : 's pay') + ' one \u2014 the window closed before you.';
+      base.textExtra = ' The merchants\u2019 ' + s.freight + ' bale' + (s.freight === 1 ? ' passes' : 's pass') + ' from your hold to the jetty scale \u2014 ' + frPay2 + ' dirham' + (frPay2 === 1 ? '' : 's') + ' on the settlement tally, scored with the rest.';
+      if (rf2) base.textExtra += win2 ? ' Grim\u2019s ' + rf2 + ' rush bale' + (rf2 === 1 ? ' counts' : 's count') + ' four on the tally \u2014 you made the window.' : ' Grim\u2019s ' + rf2 + ' rush bale' + (rf2 === 1 ? ' counts' : 's count') + ' one on the tally \u2014 the window closed before you.';
       ledgerAddM(s, 'Holmgard \u2014 freight settled at the wharf', frPay2);
     }
     ledgerAddM(s, 'Holmgard \u2014 the wharf tally (scored, not purse)', base.marks);   // round 65: the ledger reports the finale
@@ -1068,7 +1068,7 @@ var HMG = (function () {
     s.flags.rush2 = 0; s.freight = 0;
     if (deaths === 0 && s.wet === 0 && s.captives === 0) {
       base.tier = 'full2'; base.title = 'The gorod takes it all';
-      base.text = 'Sable and squirrel change hands by weight at the wharf, the dirhams run into your purse like water, and the town criers call the water-roads open. No man missing, no bale wet, nothing in the hold that walks.';
+      base.text = 'Sable and squirrel change hands by weight at the wharf, the settlement tally runs high, and the town criers call the water-roads open. No man missing, no bale wet, nothing in the hold that walks.';
     } else {
       base.tier = 'holmgard'; base.title = 'Holmgard at last';
       base.text = 'The boat grounds below the wharves and the haggle begins before the ropes are fast. Furs by weight, the rest by head-count; every loss is counted twice \u2014 once here, once on the river.';
@@ -1502,7 +1502,7 @@ function sharedHtml() {
     if (!sub.length) return;
     h += '<div class="tally" style="margin-top:8px"><div class="row big"><span>' + hb[1] + '</span><span></span></div>';
     sub.forEach(function (e, i) {
-      h += '<div class="row"><span>' + (i + 1) + '. ' + sbEsc(e.n || 'The skipper') + '</span><span>' + (e.s | 0) + ' <span class="mut">\u2014 day ' + (e.d | 0) + ', ' + (e.m | 0) + ' marks</span></span></div>';
+      h += '<div class="row"><span>' + (i + 1) + '. ' + sbEsc(e.n || 'The skipper') + '</span><span>' + (e.s | 0) + ' <span class="mut">\u2014 day ' + (e.d | 0) + ', ' + (e.m | 0) + ' dirhams</span></span></div>';
     });
     h += '</div>';
   });
@@ -1536,7 +1536,7 @@ function viewHelp() {
     // round 64: the corridor's help paragraph removed (his call: no player-visible mention while parked)
     // round 64: the corridor's help paragraph removed (his call: no player-visible mention while parked)
     '<div><span>Roads that differ \u2014 the same waters, another telling</span>Each saga number draws its own road: the calendar\u2019s spine \u2014 the convoy windows, the June fleet, the freezes \u2014 never moves, but different skippers tell different tales by the water, and two or three of them ride each stretch of every road. A rune-spell against drowned men, a stranded convoy, a boatwright short of silver, a sick camp, a recruiter for the Greek emperor\u2019s fleet \u2014 the officer\u2019s beat is the one documented thing on these roads (the Rus rowed for Crete in 949); the rest are the trade\u2019s attested mechanisms \u2014 tolls, credit, salvage, hires \u2014 dressed as men and weather, never dated events lifted from the chronicles. Each tale comes once a telling.</div>' +
-    '<div><span>Rush freight and the factor\u2019s credit</span>Some merchants pay for speed. Grim at the Aldeigjuborg landing offers rush bales \u2014 four dirhams a bale if you are at the Holmgard wharf by about May 17, one if the window closes first; Sveinn at Gnezdovo offers the same against the Kiev fleet; Yaqub at Timerevo against the Bulgar convoy season. At Holmgard the factor will float you one bale of furs on credit \u2014 no coin down, one bale\u2019s worth, never twice \u2014 and the two dirhams owed are paid from the purse at the venture\u2019s end, or stand on the ending card as owed if the purse cannot cover them. Historical reconstruction: entrusted goods, deferred payment and contractual deadlines are attested in early medieval commerce. These particular merchants, credit limits and seasonal rewards are reconstructed for the game.</div>' +
+    '<div><span>Rush freight and the factor\u2019s credit</span>Some merchants pay for speed. Grim at the Aldeigjuborg landing offers rush bales \u2014 four dirhams a bale on the Holmgard tally (scored with the settlement, not the purse) if you are at the wharf by about May 17, one if the window closes first; Sveinn at Gnezdovo offers the same against the Kiev fleet; Yaqub at Timerevo against the Bulgar convoy season. At Holmgard the factor will float you one bale of furs on credit \u2014 no coin down, one bale\u2019s worth, never twice \u2014 and the two dirhams owed are paid from the purse at the venture\u2019s end, or stand on the ending card as owed if the purse cannot cover them. Historical reconstruction: entrusted goods, deferred payment and contractual deadlines are attested in early medieval commerce. These particular merchants, credit limits and seasonal rewards are reconstructed for the game.</div>' +
     '<div><span>The saga number</span>Every crossing is drawn the moment it begins, and the draw carries a number \u2014 the saga\u2019s. Retry from the title card and the same number replays the same prices, the same road, the same tales; a new number is a new telling. After one completed journey you can hear the saga of old: paste a number into the box on the title card and that telling loads. Numbers from older builds carry an older telling\u2019s tag and are politely refused. The number is the seed, nothing more.</div>' +
     '<div><span>The convoy window \u2014 day 32 (May 11)</span>The thaw clears Ladoga and the early southbound convoys leave the landing. Arrive after day 32 and the buyer pays half; drag past day 44 and the Kiev road closes for good.</div>' +
     '<div><span>Place-names \u2014 the saga forms</span>The southern road keeps the Old Norse name the saga writers used for the Dnieper waystation: Smaleskja. The river gathering goes by Kiev \u2014 the Slavic form that holds the town in 950; the skippers\u2019 board files them under its own spellings.</div>' +
