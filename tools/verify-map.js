@@ -48,24 +48,31 @@ for (const road of ['south', 'east', 'truso', 'san']) {
 }
 ok(g.mapSVG({ phase: 'day', leg: 3, sub: 2, progress: 40 }, false).indexOf('Smaleskja') >= 0, 'saga name Smaleskja on the south chart');
 
-// the ship never runs backward as progress grows (east: Bulgar to Itil runs east)
+// the ship never runs backward as progress grows (round 72 real bearings: Timerevo to Bulgar runs east, Bulgar to Itil runs south)
 {
   let lastX = -1, mono = true;
   for (let p = 0; p <= 100; p += 10) {
-    const svg = g.mapSVG({ road: 'east', phase: 'day', leg: 3, sub: 3, progress: p }, false);
+    const svg = g.mapSVG({ road: 'east', phase: 'day', leg: 3, sub: 2, progress: p }, false);
     const m = svg.match(/class="ship" style="transform:translate\(([\d.]+)px/);
     if (!m || parseFloat(m[1]) < lastX - 1e-9) mono = false; else lastX = parseFloat(m[1]);
   }
   ok(mono, 'ship x monotonic in progress');
+  let lastY = -1, monoY = true;
+  for (let p = 0; p <= 100; p += 10) {
+    const svg = g.mapSVG({ road: 'east', phase: 'day', leg: 3, sub: 3, progress: p }, false);
+    const m = svg.match(/class="ship" style="transform:translate\([\d.]+px,([\d.]+)px/);
+    if (!m || parseFloat(m[1]) < lastY - 1e-9) monoY = false; else lastY = parseFloat(m[1]);
+  }
+  ok(monoY, 'ship y monotonic on the southward Bulgar to Itil hop');
 }
 
 // 3. route-only mode (ending card): all edges solid, ring on the destination
 {
   const svg = g.mapSVG({ phase: 'end', leg: 3, sub: 4, progress: 100 }, true, 'Miklagard');
   ok((svg.match(/edge done/g) || []).length === 6, 'ending chart: all six south edges solid');
-  ok(svg.indexOf('class="ring" cx="88"') >= 0, 'ending chart: ring on Miklagard');
+  ok(svg.indexOf('class="ring" cx="40.2"') >= 0, 'ending chart: ring on Miklagard');
   const svg2 = g.mapSVG({ road: 'san', phase: 'end', leg: 3, sub: 5, progress: 100 }, true, 'The Dniester mouth');
-  ok(svg2.indexOf('class="ring" cx="82"') >= 0, 'san ending chart: ring on the Dniester mouth');
+  ok(svg2.indexOf('class="ring" cx="42"') >= 0, 'san ending chart: ring on the Dniester mouth');
 }
 
 // 4. view-layer wiring (string checks on the render functions — the engine stays untouched)
@@ -126,19 +133,29 @@ Date.now = realNow;
   const m = svg.match(/class="ship" style="transform:translate\(([\d.]+)px/);
   ok(!!m, 'round 70: the marker still carries the hop transform');
 }
-// 8. round 71: the real-world geography rides between parchment and track
+// 8. round 72: the chart is the world — real contours, blue water, painted trees, towns at their true places
 {
   const svg = g.mapSVG({ phase: 'day', leg: 1, progress: 30 }, false);
-  ok(typeof g.MAPGEO === 'string' && g.MAPGEO.length > 40000 && g.MAPGEO.indexOf('data:image/jpeg;base64,') === 0, 'round 71: MAPGEO terrain wash in place');
-  ok(typeof g.GEO === 'string' && g.GEO.length > 500, 'round 71: GEO geography block in place');
-  ok((svg.match(/geo-sea/g) || []).length >= 4, 'round 71: Ladoga and the three seas drawn');
-  ok((svg.match(/geo-river/g) || []).length >= 8, 'round 71: the rivers of the world drawn');
-  ok(svg.indexOf('class="edge ghost"') >= 0 && svg.indexOf('class="town ghost"') >= 0, 'round 71: the roads not ridden stay faint');
-  ok((svg.match(/edge ghost/g) || []).length === 13, 'round 71: east + truso + san ghost edges on the south chart');
-  ok(svg.indexOf('scale(-1,1)') >= 0, 'round 71: the knarr mirrored, not spun');
-  ok(svg.indexOf('rotate(180deg)') < 0, 'round 71: no keel-up spin left');
-  ok(svg.indexOf('y="54.8"') >= 0, 'round 71: Miklagard label lifted inside the chart');
-  ok(svg.indexOf('class="river"') < 0, 'round 71: the chain river polyline replaced by real geography');
+  ok(typeof g.MAPGEO === 'undefined', 'round 72: the round-71 terrain wash is gone');
+  ok(typeof g.GEO === 'string' && g.GEO.length > 3000, 'round 72: real-contour GEO block in place');
+  ok((svg.match(/geo-sea/g) || []).length >= 6, 'round 72: the seas drawn from real coastlines');
+  ok((svg.match(/geo-lake/g) || []).length >= 5, 'round 72: the lakes — Ladoga, Onega, Mälaren, Ilmen, Peipus');
+  ok((svg.match(/geo-isle/g) || []).length >= 11, 'round 72: the islands ride out of the sea');
+  ok((svg.match(/geo-river/g) || []).length >= 15, 'round 72: the rivers of the world');
+  ok((svg.match(/geo-tree/g) || []).length >= 30, 'round 72: painted trees on the forest lands');
+  ok(typeof g.MAPTREEP === 'string' && g.MAPTREEP.indexOf('data:image/png;base64,') === 0, 'round 72: the taiga pine sprite');
+  ok(typeof g.MAPTREEB === 'string' && g.MAPTREEB.indexOf('data:image/png;base64,') === 0, 'round 72: the broadleaf sprite');
+  ok(svg.indexOf('feTurbulence') < 0, 'round 72: no filter parchment left');
+  ok((svg.match(/edge ghost/g) || []).length === 13, 'round 72: east + truso + san ghost edges on the south chart');
+  ok(svg.indexOf('scale(-1,1)') >= 0, 'round 72: the knarr mirrored eastward, keel down');
+  ok(svg.indexOf('rotate(180deg)') < 0, 'round 72: no keel-up spin');
+  ok(g.MAPN.miklagard.x === 40.2 && g.MAPN.miklagard.y === 43.6, 'round 72: Miklagard at the real-projected place');
+  ok(g.MAPN.birka.x === 13.9 && g.MAPN.birka.y === 7.7, 'round 72: Birka on Björkö');
+  ok(g.MAPN.baghdad.x === 75.7 && g.MAPN.baghdad.y === 58.4, 'round 72: Baghdad round the Caspian\u2019s shoulder');
+  ok(svg.indexOf('x="37.7" y="42.8"') >= 0, 'round 72: Miklagard\u2019s name placed by the solver');
+  ok(svg.indexOf('text-anchor="start"') >= 0 && svg.indexOf('text-anchor="end"') >= 0, 'round 72: labels ride their solved anchors');
+  const wg = g.mapSVG({ road: 'truso', phase: 'day', leg: 3, sub: 4, progress: 50 }, false);
+  ok(wg.indexOf('rotate(0deg)') >= 0 && wg.indexOf('scale(1,1)') >= 0, 'round 72: the westward hop mirrors the knarr, keel down');
 }
 console.log(fails === 0 ? 'MAP ALL PASS' : 'MAP FAILURES: ' + fails);
 process.exit(fails === 0 ? 0 : 1);
