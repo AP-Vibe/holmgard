@@ -1,9 +1,16 @@
-const fs = require('fs');
-const md = fs.readFileSync('canvases/holmgard-01-the-crossing/CANVAS.md', 'utf8');
-const code = md.match(/<script>([\s\S]*?)<\/script>/)[1];
-global.document = { getElementById: () => ({ set innerHTML(v){}, get innerHTML(){return '';} }) };
+// verify-death — the death curve: crewFactor, upkeep mouths, no mid-leg
+// hire buyback, board-in-save-slot, and the round-56 wounds-first law
+// (resurrected 2026-12-27 from the absent canvas file; loader now reads the
+// shipped game1/art/game2). Assertions unchanged — every subject still
+// exists; exit code added (the original only printed ALL GREEN).
+global.document = { getElementById: () => ({ set innerHTML(v){}, get innerHTML(){return '';}, value:'' }) };
 global.localStorage = { _s:{}, setItem(k,v){this._s[k]=v;}, getItem(k){return this._s[k]||null;}, removeItem(k){delete this._s[k];} };
 global.window = global; global.scrollTo = () => {};
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..');
+const code = ['game1.js', 'art-a.js', 'art-b.js', 'game2.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n;\n');
+global.fetch = () => Promise.reject(new Error('offline'));   // far-shore board: never touched by a harness
+global.alert = () => {};
 (0, eval)(code);
 const g = global;
 let pass = 0, fail = 0;
@@ -128,4 +135,5 @@ s.leg = 3; s.sub = 3; s.phase = 'day'; s.pending = { id: 'parley' };
 g.choose(2);
 chk('round 56: legs 1-2 and the parley stay untouched (no new instant kills)', s.crew.filter(c => c.dead).length <= 1);
 
-console.log(fail === 0 ? 'ALL GREEN' : 'FAILURES: ' + fail);
+console.log(fail === 0 ? 'DEATH ALL PASS' : 'DEATH FAILURES: ' + fail);
+process.exit(fail === 0 ? 0 : 1);

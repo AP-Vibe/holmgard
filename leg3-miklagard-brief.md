@@ -1,5 +1,7 @@
 # Leg 3 — The Road to Miklagard · design brief v1
 
+> **DATE LOCK SUPERSEDED (30 Nov 2026):** this brief was signed off under the old 911/912 time-period lock. Andrzej's pivot to **950** (see `date-migration-950.md`) supersedes every 911/912 date reference below — the run now leaves Birka on 10 April 950, the DAI describes the season being played rather than a later reconstruction, and the treaty law in force is the 944/945 instrument, not the 911 one. Per the migration memo's scope guard, the mechanics, pacing, gates and decisions below are unchanged; only the date framing moved. The original text is kept as written, with the superseded locks marked inline.
+
 Status: SIGNED OFF (round 37, Andrzej's calls on D1–D5 below; D6 day-numbering continuous from Birka per rec, uncontested). Everything below follows the locked canon: Aifur-class hull, ~26 km/day pacing knob, spring/one-season clock (no winters), finale at Constantinople.
 
 ## Premise
@@ -22,7 +24,7 @@ Total ~80–95 travel days plus waits, consistent with the Aifur evidence. Day c
 
 - Gate A (soft): Lovat low water, near Holmgard — late start already costs hull/portage time.
 - Gate B (hard): the June gathering leaves Kiev — miss it and you descend the rapids alone (rapids hazards sharply harder, no convoy mutual aid).
-- Gate C (HIS CALL: no war state for 911/912 — peace holds all the way to Miklagard; but badly handled parley events can cost CREW LIVES on the spot): Pecheneg peace is never player-breakable as a system. A botched parley is a lethal EVENT, not a leg state: ambushes at the portages and shore stops can kill named crew members, never a war failure state.
+- Gate C (HIS CALL: no war state for 911/912 *[date superseded — now 950, see banner at top; the no-war call itself stands]* — peace holds all the way to Miklagard; but badly handled parley events can cost CREW LIVES on the spot): Pecheneg peace is never player-breakable as a system. A botched parley is a lethal EVENT, not a leg state: ambushes at the portages and shore stops can kill named crew members, never a war failure state.
 - Gate D (hard): the Black Sea season — arrive at Cherson too late (day ~120+) and the summons never comes; fail text "the sea closes."
 
 ## Event rosters per leg (draft lists)
@@ -59,7 +61,7 @@ Existing moodboard scenes already cover: Kiev (05), the rapids (06), the steppe 
 ## Decisions — LOCKED at sign-off (round 37)
 
 - D1 pacing: REAL-ANCHORED ~90 travel days (26 km/day evidence anchor, compressed nowhere).
-- D2 Pecheneg: NO WAR — fixed peace for 911/912; badly handled parleys cause the death of crew members (events), never a war state.
+- D2 Pecheneg: NO WAR — fixed peace for 911/912 *[date superseded — now 950, see banner at top; the fixed-peace decision itself stands, and in 950 it is the DAI's own stated precondition]*; badly handled parleys cause the death of crew members (events), never a war state.
 - D3 Kiev hull switch: PARKED — he keeps the Aifur-canonical hull the whole way.
 - D4 captives: CONTINUE SOUTH — captives carried up to Miklagard; the Nenasytets chained walk stays the leg's signature hazard.
 - D5 finale: no silk buying — the finale is just the last leg's score.

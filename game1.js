@@ -1,6 +1,6 @@
 var HMG = (function () {
   'use strict';
-  var MOUTHS = 10;  // ship's company of ten: skipper + five named crew + four hired hands (Aifur-class canon, Nov 23 lock)
+  var MOUTHS = 10;  // ship's company of ten: the skipper + nine named crew (Aifur-class canon, Nov 23 lock; round 13 named all nine) — hiring only replaces the dead, never grows the company past ten mouths
   var FREEZE = 32;   // May 11: the early southbound convoys leave the landing (game clock, tuned for play)
   var WINTER = 44;   // May 23: the Kiev road closes \u2014 the June gathering can no longer be made (guard)
   var VILLAGE_P = 55;
@@ -164,15 +164,23 @@ var HMG = (function () {
   }
 
   var aliveCrew = function (s) { return s.crew.filter(function (c) { return !c.dead; }).length; };
-  // living hands drive the ship: full company = 1.0, each death slows her, floor at half speed
-  function crewFactor(s) { return Math.max(0.5, (1 + aliveCrew(s)) / 10); }
+  // living hands drive the ship: full company = 1.0, each death slows her, floor at half speed.
+  // Spirits bite only at the ends of the scale (the working range the numbers were tuned in stays
+  // untouched): near mutiny (0-1) the oars drag at 0.85, a crew at full spirits (10) pulls 1.05 —
+  // sour men make bad crossings, as the help card has always claimed.
+  function crewFactor(s) {
+    var f = Math.min(1, Math.max(0.5, (1 + aliveCrew(s)) / 10));   // capped at the whole company: a legacy save with extra hands sails no faster than ten mouths
+    if (s.morale <= 1) f *= 0.85;
+    else if (s.morale >= 10) f *= 1.05;
+    return f;
+  }
   function adj(s, f) {
     if (f.food) s.food = Math.max(0, s.food + f.food);
     if (f.silver) s.silver = Math.max(0, s.silver + f.silver);
     if (f.hull) s.hull = Math.min(100, Math.max(0, s.hull + f.hull));
     if (f.morale) s.morale = Math.min(10, Math.max(0, s.morale + f.morale));
     if (f.progress) s.progress = Math.min(100, s.progress + f.progress * crewFactor(s));
-    if (f.wet) s.wet = s.wet + f.wet;
+    if (f.wet) s.wet = Math.max(0, s.wet + f.wet);
   }
 
   var POOL = [
@@ -364,6 +372,11 @@ var HMG = (function () {
     return hurt;
   }
 
+  // wet bales dry: one bale aired out every ten days underway (the hold is opened, the cloth
+  // turned), and one more at every hub rest or feast ashore (see the rest/feast actions) — an
+  // early soaking is a debt to work off, not a brand on every ending tier for the whole season.
+  function dryWet(s, n) { if (s.wet > 0) s.wet = Math.max(0, s.wet - (n || 1)); }
+
   function upkeep(s) {
     var mouths = 1 + aliveCrew(s) + (s.leg >= 2 ? s.captives : 0);  // skipper + living hands + any captives aboard (each eats one ration a day)
     if (s.food >= mouths) { s.food -= mouths; }
@@ -381,6 +394,7 @@ var HMG = (function () {
       if (c.hp === 0) { c.graveF -= 1; if (c.graveF < 0) c.dead = true; }
       else c.graveF = 2;
     });
+    if (s.day % 10 === 0) dryWet(s, 1);   // the ten-day airing of the hold (see dryWet)
     s.day += 1;
   }
 
@@ -405,8 +419,69 @@ var HMG = (function () {
     s.phase = 'day';
   }
 
+  // What a choice costs, by event and option index — the single table the engine and the buttons
+  // both read, so a paid option can never be free when the purse (or the pot) is empty. Every
+  // silver/food deduction in the outcome switch below is listed here; the verify-fixes harness
+  // sweeps this table against the switch so a new paid option cannot slip in unpriced.
+  var COSTS = {
+    chud: { 0: { silver: 1 } },
+    w1: { 1: { food: 3 } },
+    portage3: { 1: { silver: 6 } },
+    hoard: { 0: { silver: 3 } },
+    fmarket: { 0: { silver: 2 } },
+    ferry: { 0: { silver: 2 } },
+    kinsman: { 0: { silver: 1 }, 1: { food: 4 } },
+    parley: { 0: { silver: 5 } },
+    summons: { 0: { silver: 3 } },
+    cstorm: { 1: { silver: 4 } },
+    dniester: { 1: { silver: 2 } },
+    sanford: { 2: { silver: 2 } },
+    uzhok: { 0: { silver: 4 }, 1: { food: 10 } },
+    morava: { 0: { silver: 2 } },
+    mesembria: { 0: { silver: 2 } },
+    msta: { 2: { silver: 3 } },
+    hauler: { 1: { silver: 6 } },
+    merya: { 0: { silver: 2 } },
+    watchers: { 1: { silver: 1 } },
+    volgastorm: { 1: { silver: 4 } },
+    kama: { 0: { silver: 2 } },
+    judge: { 1: { silver: 2 } },
+    scales: { 0: { silver: 1 } },
+    boatwright: { 0: { silver: 2 } },
+    paperwork: { 0: { silver: 2 } },
+    grainhold: { 0: { silver: 2 } },
+    sickcamp: { 0: { food: 5 } }
+  };
+  function choiceCost(id, i) { var c = COSTS[id]; return (c && c[i]) || null; }
+  function canAfford(s, cost) {
+    if (!cost) return true;
+    if (cost.silver && s.silver < cost.silver) return false;
+    if (cost.food && s.food < cost.food) return false;
+    return true;
+  }
+  // the two events where every road onward is paid (kinsman, uzhok): with neither purse nor pot
+  // able to pay, the choice is made do with — the stripped outcome, none of the bought benefit,
+  // so the run can never strand on a card it cannot answer and never buys for free either.
+  function desperateChoice(s, id, i) {
+    if (id === 'kinsman') adj(s, { progress: 5 });                    // a word at the fire, no gift either way
+    else if (id === 'uzhok') adj(s, { progress: 4, morale: -1 });     // backs and empty bellies over the pass
+    else adj(s, { progress: 3 });
+    endOfDay(s);
+  }
+
   function applyChoice(s, i) {
+    if (!s || !s.pending || !TEXTS[s.pending.id]) {   // a stale pending id (an older save, a retired event) redraws the morning instead of crashing the day
+      if (s) { s.pending = drawMorning(s); s.phase = 'day'; }
+      return false;
+    }
     var id = s.pending.id;
+    if (typeof i !== 'number' || i < 0 || i >= TEXTS[id].opts.length) return false;
+    if (!canAfford(s, choiceCost(id, i))) {
+      var anyAffordable = TEXTS[id].opts.some(function (_, j) { return canAfford(s, choiceCost(id, j)); });
+      if (anyAffordable) return false;   // refused: no day burns, no fate is drawn — the button is greyed, pick a road you can pay for
+      desperateChoice(s, id, i);         // nothing on the card is payable: make do (see desperateChoice)
+      return true;
+    }
     if (VGSET[id]) s.flags['vg_' + id] = true;   // round 66 (arm E): a vignette is told once a saga, whichever choice answers it
     switch (id) {
       case 'thefork':   // round 63: the departure briefing off Birka \u2014 no day burns, no upkeep; the crew waits at the oars
@@ -417,7 +492,7 @@ var HMG = (function () {
           s.morale = Math.min(10, s.morale + 1); s.flags.hubLift = 1;   // the far road chosen is its own omen
         }
         s.lastEv = []; s.pending = drawMorning(s); s.phase = 'day';
-        return;   // the fork never falls through to endOfDay \u2014 the first real day begins with the next morning
+        return true;   // the fork never falls through to endOfDay \u2014 the first real day begins with the next morning
       case 'storm':
         if (i === 0) adj(s, { hull: -12, progress: 7, morale: -1 });
         else if (i === 1) adj(s, { hull: -2, progress: 3, morale: -1 });
@@ -723,9 +798,10 @@ var HMG = (function () {
         else { if (rand(s) < 0.15) adj(s, { wet: 1, hull: -6 }); adj(s, { progress: 6 }); }
         s.phase = 'end';
         s.result = endingE(s, 'Baghdad');
-        return;   // the epilogue never falls through to endOfDay \u2014 the crossing is told, not played
+        return true;   // the epilogue never falls through to endOfDay \u2014 the crossing is told, not played
     }
     endOfDay(s);
+    return true;
   }
 
   // crew replacement is a POST-SETTLEMENT activity (v0.2 hub phase: hire with the marks from selling the cargo),
@@ -744,6 +820,7 @@ var HMG = (function () {
     }
     else if (a === 'rest' && !s.flags.rested) {
       s.flags.rested = true;
+      dryWet(s, 1);   // a day ashore airs one wet bale (see dryWet)
       s.morale = Math.min(10, s.morale + 1);
       s.crew.forEach(function (c) { if (!c.dead && c.hp === 0) c.graveF = 2; });
       upkeep(s);
@@ -768,7 +845,7 @@ var HMG = (function () {
 
   function hubAct(s, a) {
     if (s.phase !== 'hub') return;
-    if (a === 'hire' && s.silver >= 5) {
+    if (a === 'hire' && s.silver >= 5 && aliveCrew(s) < MOUTHS - 1) {   // the company is ten mouths: a hand is hired to replace the dead, never to grow past the canon
       var free = HIRES.filter(function (n) {
         return !s.crew.some(function (c) { return c.name === n || c.dead === false && c.name === n; });
       });
@@ -790,6 +867,7 @@ var HMG = (function () {
     }
     else if (a === 'rest' && !s.flags.rested) {
       s.flags.rested = true;
+      dryWet(s, 1);   // a day ashore airs one wet bale (see dryWet)
       s.morale = Math.min(10, s.morale + 1);
       s.crew.forEach(function (c) { if (!c.dead && c.hp === 0) c.graveF = 2; });
       upkeep(s);
@@ -798,6 +876,7 @@ var HMG = (function () {
     else if (a === 'feast' && s.silver >= 2 && !s.flags.feasted) {
       s.silver -= 2;
       s.morale = Math.min(10, s.morale + 2);
+      dryWet(s, 1);   // the bales air while the crew feasts ashore
       s.flags.feasted = true;   // one feast at the landing \u2014 mead and meat while the purse holds
     }
     else if (a === 'eastroad') { beginEast(s); }   // round 63: the split at the lake landing \u2014 the Volga road east out of Ladoga
@@ -833,7 +912,7 @@ var HMG = (function () {
     if (s.phase !== 'hub3') return;
     if (a === 'fish' && s.silver >= 2) { s.silver -= 2; s.food += 30; }
     else if (a === 'caulk' && s.silver >= 4) { s.silver -= 4; s.hull = Math.min(100, s.hull + 25); }
-    else if (a === 'hire' && s.silver >= 5) {
+    else if (a === 'hire' && s.silver >= 5 && aliveCrew(s) < MOUTHS - 1) {   // ten mouths, as at the lake landing — replacement only
       var taken3 = s.crew.map(function (c) { return c.name; });
       var nm3 = HIRES.filter(function (n) { return taken3.indexOf(n) < 0; })[0];
       if (nm3) { s.silver -= 5; s.crew.push({ name: nm3, role: 'oarsman', hp: 2, dead: false, graveF: 2 }); }
@@ -863,6 +942,7 @@ var HMG = (function () {
     }
     else if (a === 'rest' && !s.flags.rested) {
       s.flags.rested = true;
+      dryWet(s, 1);   // a day ashore airs one wet bale (see dryWet)
       s.morale = Math.min(10, s.morale + 1);
       s.crew.forEach(function (c) { if (!c.dead && c.hp < 2) c.hp += 1; });   // round 56: wounds first \u2014 a day off the water sees to the hurt; death only if untreated
       s.crew.forEach(function (c) { if (!c.dead && c.hp === 0) c.graveF = 2; });
@@ -876,6 +956,7 @@ var HMG = (function () {
     else if (a === 'feast' && s.silver >= 2 && !s.flags.feasted) {
       s.silver -= 2;
       s.morale = Math.min(10, s.morale + 2);
+      dryWet(s, 1);   // the bales air while the crew feasts ashore
       s.flags.feasted = true;
     }
     else if (a === 'castoff3' && s.road !== 'truso' && s.road !== 'san') {
@@ -1361,8 +1442,85 @@ var HMG = (function () {
   };
 
   function currentEvent(s) {
-    var t = TEXTS[s.pending.id];
-    return { id: s.pending.id, title: t.title, text: t.text, options: t.opts };
+    var id = (s && s.pending && TEXTS[s.pending.id]) ? s.pending.id : 'fair';   // a stale pending id reads as a fair wind, never a crash (applyChoice redraws the morning)
+    var t = TEXTS[id];
+    var costs = t.opts.map(function (_, i) { return choiceCost(id, i); });
+    var affordable = costs.map(function (c) { return canAfford(s, c); });
+    return { id: id, title: t.title, text: t.text, options: t.opts, costs: costs, affordable: affordable,
+             desperate: !affordable.some(function (a) { return a; }) };   // every option paid and none payable: the buttons stay live and the engine makes do
+  }
+
+  // Save migration/validation: an older slot is brought up to the current shape (missing newer
+  // fields — drift, roads, ledger, debt, the road goods — take their newRun defaults, the drift
+  // and road draws re-derived from the saga seed), and a corrupt slot is refused whole (null)
+  // rather than crashing the title screen. The saga number has had version discipline since
+  // round 66; the save slot gets the same courtesy.
+  function migrateSave(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    var phases = { intro: 1, day: 1, market: 1, hub: 1, hub3: 1, end: 1 };
+    if (!phases[raw.phase]) return null;
+    if (!Array.isArray(raw.crew) || !raw.crew.length) return null;
+    var seed = (typeof raw.seed === 'number' && isFinite(raw.seed) && raw.seed) ? (raw.seed >>> 0) : 12345;
+    var s = newRun(seed);   // the defaults every missing field falls back to
+    var num = function (v, dflt, lo, hi) {
+      v = (typeof v === 'number' && isFinite(v)) ? v : dflt;
+      if (lo !== undefined) v = Math.max(lo, v);
+      if (hi !== undefined) v = Math.min(hi, v);
+      return v;
+    };
+    s.phase = raw.phase;
+    s.day = Math.floor(num(raw.day, 1, 1));
+    s.progress = num(raw.progress, 0, 0, 100);
+    s.food = num(raw.food, s.food, 0);
+    s.silver = num(raw.silver, s.silver, 0);
+    s.hull = num(raw.hull, 100, 0, 100);
+    s.morale = num(raw.morale, 7, 0, 10);
+    s.wet = Math.floor(num(raw.wet, 0, 0));
+    s.leg = Math.floor(num(raw.leg, 1, 1, 3));
+    s.sub = Math.floor(num(raw.sub, 1, 1, 5));
+    s.hub = (typeof raw.hub === 'string') ? raw.hub : null;
+    s.road = (typeof raw.road === 'string') ? raw.road : null;
+    ['furs', 'captives', 'freight', 'amber', 'wax', 'beads', 'greek', 'debt'].forEach(function (k) {
+      s[k] = Math.floor(num(raw[k], 0, 0));
+    });
+    s.rngS = (typeof raw.rngS === 'number' && isFinite(raw.rngS)) ? (raw.rngS | 0) : seed;
+    s.seed = seed;
+    s.crew = [];
+    for (var ci = 0; ci < raw.crew.length; ci++) {
+      var c = raw.crew[ci];
+      if (!c || typeof c !== 'object' || typeof c.name !== 'string' || !c.name) return null;   // a crew that is not a crew refuses the slot
+      s.crew.push({ name: c.name, role: (typeof c.role === 'string' ? c.role : 'oarsman'),
+                    hp: Math.floor(num(c.hp, 2, 0, 2)), dead: !!c.dead, graveF: Math.floor(num(c.graveF, 2, 0)) });
+    }
+    if (raw.flags && typeof raw.flags === 'object' && !Array.isArray(raw.flags)) {
+      Object.keys(raw.flags).forEach(function (k) { s.flags[k] = raw.flags[k]; });
+    }
+    if (raw.sick && typeof raw.sick === 'object' && !Array.isArray(raw.sick)) {
+      s.sick = { stage: Math.floor(num(raw.sick.stage, 0, 0, 3)),
+                 next: Math.floor(num(raw.sick.next, 0, 0)),
+                 resolved: raw.sick.resolved !== false };
+    }
+    s.lastEv = Array.isArray(raw.lastEv) ? raw.lastEv.filter(function (x) { return typeof x === 'string'; }).slice(-2) : [];
+    s.ledger = Array.isArray(raw.ledger) ? raw.ledger.filter(function (e) {
+      return e && typeof e === 'object' && typeof e.t === 'string' &&
+             ((typeof e.d === 'number' && isFinite(e.d)) || (typeof e.m === 'number' && isFinite(e.m)));
+    }) : [];
+    if (raw.drift && typeof raw.drift === 'object' && !Array.isArray(raw.drift)) s.drift = raw.drift;   // else the seed's own draw, from newRun
+    if (raw.roads && typeof raw.roads === 'object' && !Array.isArray(raw.roads)) s.roads = raw.roads;
+    s.name = (typeof raw.name === 'string') ? raw.name.slice(0, 18) : undefined;
+    s.scoreSaved = !!raw.scoreSaved;
+    if (s.phase === 'end') {
+      var r = raw.result;
+      if (!r || typeof r !== 'object' || !Array.isArray(r.crew) || typeof r.title !== 'string') return null;
+      s.result = r;
+      s.pending = null;
+    } else {
+      s.result = (raw.result && typeof raw.result === 'object') ? raw.result : null;
+      if (raw.pending && typeof raw.pending === 'object' && TEXTS[raw.pending.id]) s.pending = { id: raw.pending.id };
+      else if (s.phase === 'day') s.pending = drawMorning(s);   // stale or missing pending: the morning is redrawn, the run sails on
+      else s.pending = null;
+    }
+    return s;
   }
 
   function moraleLabel(m) {
@@ -1380,7 +1538,8 @@ var HMG = (function () {
     beginEast: beginEast, endingE: endingE, arriveEast: arriveEast,   // round 57: the east road (arriveEast exported round 66 for the harness's rush-window tests)
     beginT: beginT, arriveT: arriveT, endingT: endingT, HUBT: HUBT,   // round 61: the south road (the Truso branch)
     beginSan: beginSan, arriveS: arriveS, endingS: endingS, HUBS: HUBS,   // round 62: the San road (the corridor's Dniester branch)
-    currentEvent: currentEvent, dateStr: dateStr, moraleLabel: moraleLabel,
+    currentEvent: currentEvent, dateStr: dateStr, moraleLabel: moraleLabel, migrateSave: migrateSave,
+    choiceCost: choiceCost, canAfford: canAfford, COSTS: COSTS, aliveCrew: aliveCrew, dryWet: dryWet,
     driftPrice: driftPrice, driftNote: driftNote, ledgerHtml: ledgerHtml,   // round 65: the trading season (world-seeded drift, wax and beads, the ledger)
     roadsDraw: deckDraw, VGPOOL: VG_POOL, settleDebt: settleDebt, RUSH2: RUSH2, RUSHE: RUSHE,   // round 66: the trading season, round 2 (road vignettes, rush freight, the factor's credit)
     begin: function (s) { s.pending = drawMorning(s); s.phase = 'day'; },
@@ -1413,19 +1572,29 @@ var SR = (function () {
 })();
 var KEY = 'hmg01save', KEYS = 'hmg01seed', KEYB = 'hmg01board';
 function runScore(r) {
-  var alive = r.crew.filter(function (c) { return !c.dead; }).length;
+  var alive = Math.min(HMG.MOUTHS - 1, r.crew.filter(function (c) { return !c.dead; }).length);   // the company is ten mouths — a legacy save with extra hands scores no more than the whole company
+  // The speed term is leg 1's convoy clock (FREEZE, day 32): past the lake landing it is always
+  // zero, on every later road. Per-destination pars were considered and left alone — the only
+  // per-destination day constants in the engine are season gates (FLEET, SEACLOSE, EBULGAR,
+  // EDELTA, TPRAHA…), deadlines a run must beat to exist at all, not pars a good run beats by a
+  // little; scoring against a gate would pay hundreds of points for merely arriving and would
+  // silently revalue every row already on the skippers' board. A real par table is a balance
+  // call for the death-curve round, not a bug fix.
   var speed = Math.max(0, (HMG.FREEZE - r.days) * 25);
   return { total: r.marks * 100 + alive * 50 + speed + r.silver * 20, alive: alive, speed: speed };
 }
 function boardGet() {
-  try { return JSON.parse(SR.get(KEYB) || '[]'); } catch (e) { return []; }
+  try {
+    var b = JSON.parse(SR.get(KEYB) || '[]');
+    return Array.isArray(b) ? b.filter(function (e) { return e && typeof e === 'object'; }) : [];
+  } catch (e) { return []; }
 }
 function farArrival() {   // round 53, his ask: no more silent landings - Gnezdovo, Kiev and Cherson score the venture so far onto the far-shore board
   var st = S.sub; S.flags['sc3' + st] = 1;   // this landing is scored; a later render must not score it twice
   if (!S.flags.test) {
     var marks = (S.furs || 0) * 5 + (S.captives || 0) * 12 + (S.greek || 0) * 6 + (S.freight || 0) * 2;   // the venture so far: cargo still afloat at destination terms
-    var alive = S.crew.filter(function (c) { return !c.dead; }).length;
-    var speed = Math.max(0, (HMG.FREEZE - S.day) * 25);
+    var alive = Math.min(HMG.MOUTHS - 1, S.crew.filter(function (c) { return !c.dead; }).length);   // ten mouths, as runScore
+    var speed = Math.max(0, (HMG.FREEZE - S.day) * 25);   // dead past leg 1 — see runScore for why no gate is scored as a par
     var total = marks * 100 + alive * 50 + speed + S.silver * 20;
     var nm = (S.name || SR.get('hmg01name') || 'The skipper').slice(0, 18); S.name = nm;
     var row = { n: nm, s: total, d: S.day, m: marks, t: 'full', g: ['Gnezdovo', 'Kiev', 'Cherson'][st - 2] };   // t: 'full' = made it whole; g: the CHECK-legal capitalized landing
@@ -1458,7 +1627,7 @@ function boardHtml(limit) {
   var b = boardGet();
   if (!b.length) return '';
   var rows = b.slice(0, limit).map(function (e, i) {
-    return '<div class="row"><span>' + (i + 1) + '. ' + e.n + '</span><span>' + e.s + ' <span class="mut">\u2014 ' + (e.g || 'Aldeigjuborg') + ', day ' + e.d + ', ' + e.m + ' dirhams</span></span></div>';
+    return '<div class="row"><span>' + (i + 1) + '. ' + sbEsc(e.n || 'The skipper') + '</span><span>' + (e.s | 0) + ' <span class="mut">\u2014 ' + sbEsc(e.g || 'Aldeigjuborg') + ', day ' + (e.d | 0) + ', ' + (e.m | 0) + ' dirhams</span></span></div>';   // the skipper's name is the player's own typing — escaped here as on the far-shore board
   }).join('');
   return '<div class="tally" style="margin-top:10px"><div class="row big"><span>Skippers\u2019 board \u2014 all crossings, every fate</span><span></span></div>' + rows + '</div>';
 }
@@ -1529,7 +1698,7 @@ function viewHelp() {
     '<div><span>Rations \u2014 top left</span>Food aboard. Your company \u2014 ten mouths when everyone lives \u2014 eats every day. When the pot runs dry the crew weakens first, then dies one by one. Smoking fish on a skerry or buying from locals refills it. A dead man eats nothing.</div>' +
     '<div><span>Silver \u2014 top</span>Money in the purse, counted in dirhams \u2014 the silver coins the river trade runs on. It buys fish, hull repairs, healing, hands and cargo. Salvage it: leftover silver adds to your score.</div>' +
     '<div><span>Hull \u2014 top</span>The boat\u2019s heartbeat. Storms, blind rocks and untreated leaks wound her; at zero she sinks with the cargo. Beaching and re-sealing her seams heals it.</div>' +
-    '<div><span>Spirits \u2014 top</span>Crew mood. Overtaxed and starving men sour, and sour men make bad crossings; fresh food, good omens and rest raise spirits.</div>' +
+    '<div><span>Spirits \u2014 top</span>Crew mood. Overtaxed and starving men sour, and sour men make bad crossings: near mutiny the oars drag and the ship slows, while a crew at full spirits pulls her faster. Fresh food, good omens, feasts and rest raise spirits. Wet bales dry as you go — the hold is aired every ten days, and a rest or feast ashore dries one more.</div>' +
     '<div><span>Journey length \u2014 the long bar</span>The bar empties each leg. First: Birka to Aldeigjuborg \u2014 near 500 sea-miles, a fair crossing 15\u201320 days. Second: upriver to Holmgard \u2014 near 120 miles, 15\u201320 days loaded. Every day\u2019s choices add distance: bold ones run, careful ones crawl. Losing hands slows the boat, because oars need backs.</div>' +
     '<div><span>The landing \u2014 between the legs</span>At Aldeigjuborg the cloth is scored and paid out. The hub screen follows: hire hands from the beach, load furs (2 dirhams base, 1 hold unit) or a captive (4 dirhams, 2 hold units), or take a merchant\u2019s freight bale (free, 1 hold unit, pays 2 dirhams at Holmgard \u2014 good silver when the purse runs thin, but it crowds out furs), then cast off up the river. The hold fits 12 units.</div>' +
     '<div><span>Captives \u2014 hold and pot</span>A captive is cargo that eats: one ration a day, counted in the day\u2019s mouths. If the pot runs dry, the crew eats first, the captives go hungry, and the crew hears them (spirits drop). At the rapids, walking them round means one may bolt for the woods.</div>' +
@@ -1557,10 +1726,10 @@ function loadSlot() {
   try {
     var o = JSON.parse(raw);
     if (o && o.v === 2 && o.s) {
-      if (o.b != null) SR.set(KEYB, o.b);   // the save slot is the durable copy of the board
-      return o.s;
+      if (typeof o.b === 'string') SR.set(KEYB, o.b);   // the save slot is the durable copy of the board
+      return HMG.migrateSave(o.s);   // older fields filled, corrupt slots refused (null) — never a crash on the title screen
     }
-    return o; // old format: plain run blob
+    return HMG.migrateSave(o); // old format: plain run blob, brought up to the current shape the same way
   } catch (e) { return null; }
 }
 

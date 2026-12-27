@@ -182,7 +182,7 @@ function viewIntro() {
     '</div>' +
     '<p>Aldeigjuborg is where this contract ends. But the water-road does not: behind the buyer\u2019s weighing-house the river runs south to Holmgard, and furs travel cheap that way. The last of the lake ice is gone about the eleventh of May.</p>' +
     '<p class="mut" style="font-size:13px">Under your hand: you, the skipper, and nine crew \u2014 ' + crew + '. Ten mouths eat ten rations a day. A man gone from the oars slows the ship; a man gone from the pot eats nothing. His share of the silver goes back to the merchant\u2019s tally.</p>' +
-    '<input id="skippername" class="boardinput" placeholder="Skipper\u2019s name (for the skippers\u2019 board)" maxlength="18" value="' + (SR.get('hmg01name') || '').replace(/"/g, '&quot;') + '"/>' +
+    '<input id="skippername" class="boardinput" placeholder="Skipper\u2019s name (for the skippers\u2019 board)" maxlength="18" value="' + sbEsc(SR.get('hmg01name') || '') + '"/>' +
     '<button class="primary" onclick="board()">Board the knarr</button>' +
     // round 64: the intro's first-morning road-choice hint removed with the fork card (the corridor is parked)
     '<button class="small" onclick="toTitle()">Back</button>' +
@@ -197,11 +197,18 @@ function board() {
   if (el && el.blur) { try { el.blur(); } catch (e) {} }
   HMG.begin(S); save(); render();
 }
-function choose(i) { var _b = snap(); HMG.applyChoice(S, i); save(); render(); actToast(_b); }   // round 56: a choice is never silent \u2014 wounds and losses answer on the toast
+function choose(i) { var _b = snap(); if (HMG.applyChoice(S, i) === false) { render(); toast('That road costs more than you carry.'); return; } save(); render(); actToast(_b); }   // round 56: a choice is never silent \u2014 wounds and losses answer on the toast; an unaffordable road is refused, no day burns
 function mkt(a) { if (a !== 'castoff') keepScroll = true; var _b = snap(); HMG.marketAct(S, a); save(); render(); actToast(_b); }
 function viewDay() {
   var ev = HMG.currentEvent(S);
-  var btns = ev.options.map(function (o, i) { return '<button onclick="choose(' + i + ')">' + o + '</button>'; }).join('');
+  var btns = ev.options.map(function (o, i) {
+    var c = ev.costs && ev.costs[i];
+    if (!c) return '<button onclick="choose(' + i + ')">' + o + '</button>';
+    var price = c.silver ? (c.silver + ' dirham' + (c.silver === 1 ? '' : 's')) : (c.food + ' rations');
+    if (ev.affordable[i]) return '<button onclick="choose(' + i + ')">' + o + ' <span class="mut">\u2014 costs ' + price + '</span></button>';
+    if (ev.desperate) return '<button onclick="choose(' + i + ')">' + o + ' <span class="mut">\u2014 ' + price + ' you do not have; make do without</span></button>';
+    return '<button disabled>' + o + ' <span class="mut">\u2014 ' + (c.silver ? 'purse too light' : 'not enough rations') + ' (' + price + ')</span></button>';
+  }).join('');
   return '<div class="card">' +
     '<div class="scene map' + (SETPIECE[ev.id] ? ' iris' : '') + '">' + (SETPIECE[ev.id] ? sceneSVG(ev.id, S.leg) : mapSVG(S, false)) + '</div>' +   // round 69: the chart is the day scene; set pieces iris into their plates
     '<h2 class="ev-title serif">' + ev.title + '</h2>' +
@@ -237,6 +244,7 @@ function viewHub() {
   var freeH = HMG.HOLD - usedH;
   var taken = S.crew.map(function (c) { return c.name; });
   var hireable = HMG.HIRES.filter(function (n) { return taken.indexOf(n) < 0; });
+  var crewFull = S.crew.filter(function (c) { return !c.dead; }).length >= HMG.MOUTHS - 1;   // ten mouths: hiring replaces the dead, never grows the company
   var anySick = S.crew.some(function (c) { return !c.dead && c.hp < 2; });
   return '<div class="card">' +
     '<div class="mapbar"><button class="small" onclick="toggleMap()">' + (showMap ? 'Hide the chart' : 'Show the chart') + '</button></div>' +
@@ -263,7 +271,7 @@ function viewHub() {
       if (daysOf < 15) return rows + '<p class="hint"><b>' + daysOf + ' days of food for a 15\u201420 day river.</b> The river runs thin over her sandbars after a dry summer, and the Gostinopol rapids above the landing guard the way \u2014 cargo walked round them can cost a captive. Buy fish before you cast off.</p>';
       return rows + '<p class="mut" style="font-size:13px;margin:0 0 10px">Mind the river all the same: sandbars in the dry season, the Gostinopol rapids above the landing, and the Kiev road closing to stragglers not far behind.</p>';
     })() +
-    '<button onclick="hub(\'hire\')" ' + (!hireable.length || S.silver < 5 ? 'disabled' : '') + '>Hire a hand <span class="mut">' + (!hireable.length ? '\u2014 no hands left on the beach' : (S.silver < 5 ? '\u2014 purse too light (5 dirhams)' : '\u2014 5 dirhams \u00b7 ' + hireable[0] + ' waits on the beach')) + '</span></button>' +
+    '<button onclick="hub(\'hire\')" ' + (crewFull || !hireable.length || S.silver < 5 ? 'disabled' : '') + '>Hire a hand <span class="mut">' + (crewFull ? '\u2014 the company is whole (ten mouths)' : (!hireable.length ? '\u2014 no hands left on the beach' : (S.silver < 5 ? '\u2014 purse too light (5 dirhams)' : '\u2014 5 dirhams \u00b7 ' + hireable[0] + ' waits on the beach'))) + '</span></button>' +
     '<button onclick="hub(\'furs\')" ' + (S.silver < HMG.driftPrice(S, 'aldeigjuborg', 2) || freeH < 1 ? 'disabled' : '') + '>Buy a fur bale <span class="mut">' + (S.silver < HMG.driftPrice(S, 'aldeigjuborg', 2) ? '\u2014 purse too light (' + HMG.driftPrice(S, 'aldeigjuborg', 2) + ' dirhams)' : (freeH < 1 ? '\u2014 hold full' : '\u2014 ' + HMG.driftPrice(S, 'aldeigjuborg', 2) + ' dirhams \u00b7 1 unit \u00b7 sells ~5' + HMG.driftNote(S, 'aldeigjuborg'))) + '</span></button>' +
     '<button onclick="hub(\'freight\')" ' + (freeH < 1 ? 'disabled' : '') + '>Take a merchant\u2019s freight bale <span class="mut">' + (freeH < 1 ? '\u2014 hold full' : '\u2014 free \u00b7 1 unit \u00b7 pays 2 dirhams at Holmgard') + '</span></button>' +
     '<button onclick="hub(\'rushfreight\')" ' + (freeH < 1 ? 'disabled' : '') + '>Take Grim\u2019s rush bale <span class="mut">' + (freeH < 1 ? '\u2014 hold full' : '\u2014 free \u00b7 1 unit \u00b7 pays 4 dirhams by ' + HMG.dateStr(HMG.RUSH2) + ', 1 after') + '</span></button>' +   // round 66 (arm D): the rush contract, a reconstructed offer
@@ -327,7 +335,7 @@ function viewEnd() {
     '<p class="mut" style="font-size:13px;margin:0 0 10px">Dirhams \u00d7 100 \u00b7 living crew ' + sc.alive + ' \u00d7 50 \u00b7 days before the convoys \u00d7 25 \u00b7 silver \u00d7 20.</p>' +
     (function () {
       if (!S.scoreSaved) boardSave(S.name);   // every leg\u2019s end scores itself: no forms, no friction
-      return '<p class="hint">Scored on the skippers\u2019 board as <b>' + (S.name || 'The skipper') + '</b> \u2014 ' + (r.dest || 'Aldeigjuborg') + '.</p>';
+      return '<p class="hint">Scored on the skippers\u2019 board as <b>' + sbEsc(S.name || 'The skipper') + '</b> \u2014 ' + sbEsc(r.dest || 'Aldeigjuborg') + '.</p>';   // the name is the player's own typing — escaped, as on both boards
     })() +
     (function () {   // round 50: the landing\u2019s leaderboard, right where the score lands
       var d = window.sbRankData;
@@ -368,6 +376,7 @@ function viewHub3() {
   var daysOf = Math.floor(S.food / m3);
   var taken = S.crew.map(function (c) { return c.name; });
   var hireable = HMG.HIRES.filter(function (n) { return taken.indexOf(n) < 0; });
+  var crewFull = S.crew.filter(function (c) { return !c.dead; }).length >= HMG.MOUTHS - 1;   // ten mouths: hiring replaces the dead, never grows the company
   var sick3 = S.crew.some(function (c) { return !c.dead && c.hp < 2; });   // round 56: the wisewoman's label answers the crew's state
   var names3 = { holmgard: 'Holmgard', gnezdovo: 'Smaleskja \u2014 the smola-tar waystation', kiev: 'Kiev \u2014 the June gathering', cherson: 'Cherson \u2014 the emperor\u2019s gate' };
   var intro3 = {
@@ -404,7 +413,7 @@ function viewHub3() {
     '<p class="hint">' + gateTxt + '</p>' +
     '<button onclick="hub3(\'fish\')" ' + (S.silver < 2 ? 'disabled' : '') + '>Buy smoked fish <span class="mut">' + (S.silver < 2 ? '\u2014 purse too light (2 dirhams)' : '\u2014 2 dirhams \u00b7 +30 rations') + '</span></button>' +
     '<button onclick="hub3(\'caulk\')" ' + (S.silver < 4 ? 'disabled' : '') + '>Caulk and seal the hull <span class="mut">' + (S.silver < 4 ? '\u2014 purse too light (4 dirhams)' : '\u2014 4 dirhams \u00b7 hull +25') + '</span></button>' +
-    '<button onclick="hub3(\'hire\')" ' + (!hireable.length || S.silver < 5 ? 'disabled' : '') + '>Hire a hand <span class="mut">' + (!hireable.length ? '\u2014 no hands left on the bank' : (S.silver < 5 ? '\u2014 purse too light (5 dirhams)' : '\u2014 5 dirhams \u00b7 ' + hireable[0] + ' waits')) + '</span></button>' +
+    '<button onclick="hub3(\'hire\')" ' + (crewFull || !hireable.length || S.silver < 5 ? 'disabled' : '') + '>Hire a hand <span class="mut">' + (crewFull ? '\u2014 the company is whole (ten mouths)' : (!hireable.length ? '\u2014 no hands left on the bank' : (S.silver < 5 ? '\u2014 purse too light (5 dirhams)' : '\u2014 5 dirhams \u00b7 ' + hireable[0] + ' waits'))) + '</span></button>' +
     ((hub === 'holmgard' || hub === 'gnezdovo')
       ? '<button onclick="hub3(\'freight\')" ' + (freeH < 1 ? 'disabled' : '') + '>Take a merchant\u2019s freight bale <span class="mut">' + (freeH < 1 ? '\u2014 hold full' : '\u2014 free \u00b7 1 unit \u00b7 pays 2 dirhams at Kiev') + '</span></button>'
       : '') +
@@ -452,6 +461,7 @@ function viewHubS() {   // round 62: the San road's hub cards \u2014 Krak\u00f3w
   var daysOf = Math.floor(S.food / m3);
   var taken = S.crew.map(function (c) { return c.name; });
   var hireable = HMG.HIRES.filter(function (n) { return taken.indexOf(n) < 0; });
+  var crewFull = S.crew.filter(function (c) { return !c.dead; }).length >= HMG.MOUTHS - 1;   // ten mouths: hiring replaces the dead, never grows the company
   var sick3 = S.crew.some(function (c) { return !c.dead && c.hp < 2; });
   var namesS = { krakow: 'Krak\u00f3w \u2014 the fork of the roads', przemysl: 'Przemy\u015bl \u2014 the San fort', stryi: 'Stryi \u2014 the upper Dniester', echimauti: 'Echim\u0103u\u021bi \u2014 the merchants\u2019 half', deltadni: 'The Dniester mouth \u2014 the fisher haven' };
   var introS = {
@@ -487,7 +497,7 @@ function viewHubS() {   // round 62: the San road's hub cards \u2014 Krak\u00f3w
     '<p class="hint">' + gateTxt + '</p>' +
     '<button onclick="hub3(\'fish\')" ' + (S.silver < 2 ? 'disabled' : '') + '>Buy smoked fish <span class="mut">' + (S.silver < 2 ? '\u2014 purse too light (2 dirhams)' : '\u2014 2 dirhams \u00b7 +30 rations') + '</span></button>' +
     '<button onclick="hub3(\'caulk\')" ' + (S.silver < 4 ? 'disabled' : '') + '>Caulk and seal the hull <span class="mut">' + (S.silver < 4 ? '\u2014 purse too light (4 dirhams)' : '\u2014 4 dirhams \u00b7 hull +25') + '</span></button>' +
-    '<button onclick="hub3(\'hire\')" ' + (!hireable.length || S.silver < 5 ? 'disabled' : '') + '>Hire a hand <span class="mut">' + (!hireable.length ? '\u2014 no hands left on the bank' : (S.silver < 5 ? '\u2014 purse too light (5 dirhams)' : '\u2014 5 dirhams \u00b7 ' + hireable[0] + ' waits')) + '</span></button>' +
+    '<button onclick="hub3(\'hire\')" ' + (crewFull || !hireable.length || S.silver < 5 ? 'disabled' : '') + '>Hire a hand <span class="mut">' + (crewFull ? '\u2014 the company is whole (ten mouths)' : (!hireable.length ? '\u2014 no hands left on the bank' : (S.silver < 5 ? '\u2014 purse too light (5 dirhams)' : '\u2014 5 dirhams \u00b7 ' + hireable[0] + ' waits'))) + '</span></button>' +
     ((hub === 'krakow')
       ? '<button onclick="hub3(\'wcaptive\')" ' + (S.silver < 4 || freeH < 2 ? 'disabled' : '') + '>Take a captive at the hill-fort <span class="mut">' + (S.silver < 4 ? '\u2014 purse too light (4 dirhams)' : (freeH < 2 ? '\u2014 hold full' : '\u2014 4 dirhams \u00b7 2 units \u00b7 the hill-fort\'s trade, a labeled backprojection \u00b7 sells at Praha, Echim\u0103u\u021bi and Miklagard')) + '</span></button>'
       : '') +
@@ -526,6 +536,7 @@ function viewHubT() {   // round 61: the south road's hub cards \u2014 Birka, Jo
   var daysOf = Math.floor(S.food / m3);
   var taken = S.crew.map(function (c) { return c.name; });
   var hireable = HMG.HIRES.filter(function (n) { return taken.indexOf(n) < 0; });
+  var crewFull = S.crew.filter(function (c) { return !c.dead; }).length >= HMG.MOUTHS - 1;   // ten mouths: hiring replaces the dead, never grows the company
   var sick3 = S.crew.some(function (c) { return !c.dead && c.hp < 2; });
   var namesT = { birka: 'Birka \u2014 the fork of the roads', jomsborg: 'Jomsborg \u2014 the camp on the strait', truso: 'Truso \u2014 the amber beach', krakow: 'Krak\u00f3w \u2014 the hill-fort on the Vistula', praha: 'Praha \u2014 the far market' };
   var introT = {
@@ -560,7 +571,7 @@ function viewHubT() {   // round 61: the south road's hub cards \u2014 Birka, Jo
     '<p class="hint">' + gateTxt + '</p>' +
     '<button onclick="hub3(\'fish\')" ' + (S.silver < 2 ? 'disabled' : '') + '>Buy smoked fish <span class="mut">' + (S.silver < 2 ? '\u2014 purse too light (2 dirhams)' : '\u2014 2 dirhams \u00b7 +30 rations') + '</span></button>' +
     '<button onclick="hub3(\'caulk\')" ' + (S.silver < 4 ? 'disabled' : '') + '>Caulk and seal the hull <span class="mut">' + (S.silver < 4 ? '\u2014 purse too light (4 dirhams)' : '\u2014 4 dirhams \u00b7 hull +25') + '</span></button>' +
-    '<button onclick="hub3(\'hire\')" ' + (!hireable.length || S.silver < 5 ? 'disabled' : '') + '>Hire a hand <span class="mut">' + (!hireable.length ? '\u2014 no hands left on the bank' : (S.silver < 5 ? '\u2014 purse too light (5 dirhams)' : '\u2014 5 dirhams \u00b7 ' + hireable[0] + ' waits')) + '</span></button>' +
+    '<button onclick="hub3(\'hire\')" ' + (crewFull || !hireable.length || S.silver < 5 ? 'disabled' : '') + '>Hire a hand <span class="mut">' + (crewFull ? '\u2014 the company is whole (ten mouths)' : (!hireable.length ? '\u2014 no hands left on the bank' : (S.silver < 5 ? '\u2014 purse too light (5 dirhams)' : '\u2014 5 dirhams \u00b7 ' + hireable[0] + ' waits'))) + '</span></button>' +
     ((hub === 'birka')
       ? '<button onclick="hub3(\'tconsign\')" ' + (freeH < 1 ? 'disabled' : '') + '>Take the factor\u2019s consignment bale <span class="mut">' + (freeH < 1 ? '\u2014 hold full' : '\u2014 free \u00b7 1 unit \u00b7 settles at Truso by ' + HMG.dateStr(HMG.TSEASON)) + '</span></button>'
       : '') +
@@ -599,6 +610,7 @@ function viewHubE() {   // round 57: the east road's hub cards \u2014 the fork, 
   var daysOf = Math.floor(S.food / m3);
   var taken = S.crew.map(function (c) { return c.name; });
   var hireable = HMG.HIRES.filter(function (n) { return taken.indexOf(n) < 0; });
+  var crewFull = S.crew.filter(function (c) { return !c.dead; }).length >= HMG.MOUTHS - 1;   // ten mouths: hiring replaces the dead, never grows the company
   var sick3 = S.crew.some(function (c) { return !c.dead && c.hp < 2; });
   var namesE = { aldeigjuborg: 'Aldeigjuborg \u2014 the fork of the roads', timerevo: 'Timerevo \u2014 the timber waypoint', bulgar: 'Bulgar \u2014 the market of the Volga', itil: 'Itil \u2014 the khagan\u2019s city' };
   var introE = {
@@ -632,7 +644,7 @@ function viewHubE() {   // round 57: the east road's hub cards \u2014 the fork, 
     '<p class="hint">' + gateTxt + '</p>' +
     '<button onclick="hub3(\'fish\')" ' + (S.silver < 2 ? 'disabled' : '') + '>Buy smoked fish <span class="mut">' + (S.silver < 2 ? '\u2014 purse too light (2 dirhams)' : '\u2014 2 dirhams \u00b7 +30 rations') + '</span></button>' +
     '<button onclick="hub3(\'caulk\')" ' + (S.silver < 4 ? 'disabled' : '') + '>Caulk and seal the hull <span class="mut">' + (S.silver < 4 ? '\u2014 purse too light (4 dirhams)' : '\u2014 4 dirhams \u00b7 hull +25') + '</span></button>' +
-    '<button onclick="hub3(\'hire\')" ' + (!hireable.length || S.silver < 5 ? 'disabled' : '') + '>Hire a hand <span class="mut">' + (!hireable.length ? '\u2014 no hands left on the bank' : (S.silver < 5 ? '\u2014 purse too light (5 dirhams)' : '\u2014 5 dirhams \u00b7 ' + hireable[0] + ' waits')) + '</span></button>' +
+    '<button onclick="hub3(\'hire\')" ' + (crewFull || !hireable.length || S.silver < 5 ? 'disabled' : '') + '>Hire a hand <span class="mut">' + (crewFull ? '\u2014 the company is whole (ten mouths)' : (!hireable.length ? '\u2014 no hands left on the bank' : (S.silver < 5 ? '\u2014 purse too light (5 dirhams)' : '\u2014 5 dirhams \u00b7 ' + hireable[0] + ' waits'))) + '</span></button>' +
     ((hub === 'aldeigjuborg')
       ? '<button onclick="hub3(\'buyfur\')" ' + (S.silver < 2 || freeH < 1 ? 'disabled' : '') + '>Buy a fur bale <span class="mut">' + (S.silver < 2 ? '\u2014 purse too light (2 dirhams)' : (freeH < 1 ? '\u2014 hold full' : '\u2014 2 dirhams \u00b7 1 unit \u00b7 pays 8 at Baghdad')) + '</span></button>' +
         '<button onclick="hub3(\'buycap\')" ' + (S.silver < 4 || freeH < 2 ? 'disabled' : '') + '>Take a captive <span class="mut">' + (S.silver < 4 ? '\u2014 purse too light (4 dirhams)' : (freeH < 2 ? '\u2014 hold full' : '\u2014 4 dirhams \u00b7 2 units \u00b7 sells at Bulgar, nowhere past')) + '</span></button>' +
