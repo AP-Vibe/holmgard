@@ -16,7 +16,15 @@ function drive(s, maxSteps) {
   while (s.phase !== 'end' && steps++ < (maxSteps || 600)) {
     if (s.phase === 'day') {
       const ev = HMG.currentEvent(s);
-      HMG.applyChoice(s, 0);   // always the first (careful-leaning) option
+      // first (careful-leaning) option, unless it is a paid option the purse
+      // cannot cover — since the fix round those are refused, so fall back
+      // to the first payable option instead of spinning on the card.
+      let pick = 0;
+      if (ev && ev.affordable && !ev.affordable[0] && !ev.desperate) {
+        const alt = ev.affordable.findIndex(a => a);
+        if (alt >= 0) pick = alt;
+      }
+      HMG.applyChoice(s, pick);
     } else if (s.phase === 'market') {
       if (s.food < 60 && s.silver >= 2) HMG.marketAct(s, 'fish');
       HMG.marketAct(s, 'castoff');
