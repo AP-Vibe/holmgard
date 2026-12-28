@@ -85,11 +85,14 @@ Object.keys(HMG.COSTS).forEach(id => {
   const s = state({ silver: 0, food: 100, pending: { id: 'parley' } });
   g.S = s;
   let html = g.viewDay();
+  ok(html.indexOf('daymap') >= 0 && html.indexOf('choose(') === -1, 'Round 5: the day opens on the map, no decision yet');
+  g.dayStage = 'event'; html = g.viewDay();
+  ok(html.indexOf('scene iris ff') >= 0, 'Round 5: the event stage wears its plate');
   ok(/<button disabled>.*purse too light \(5 dirhams\)/.test(html), 'parley cattle button greyed with price when broke');
   s.silver = 9; html = g.viewDay();
   ok(html.indexOf('choose(0)') !== -1 && html.indexOf('costs 5 dirhams') !== -1, 'parley cattle button live and priced when payable');
   const d = state({ silver: 0, food: 0, pending: { id: 'kinsman' } });
-  g.S = d; html = g.viewDay();
+  g.S = d; html = g.viewDay(); g.dayStage = 'event'; html = g.viewDay();
   ok(html.indexOf('disabled') === -1 && html.indexOf('make do without') !== -1, 'desperate card keeps both buttons live, saying why');
 }
 console.log('1. paid options: fails=' + fails);

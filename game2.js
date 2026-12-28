@@ -16,8 +16,9 @@ var ARTKEY = { fair: 'calm', seam: 'calm', w1: 'calm', squall: 'storm', chud: 'v
   // round 62: the San road's own events wear the leg-1 scene art until the art pass (his C9 phasing)
   sanford: 'seals', uzhok: 'fog', wagons: 'chud',
   // round 63: the route-fork briefing off Birka wears the calm-water plate
-  thefork: 'calm' };
+  thefork: 'calm', scales: 'village', nets: 'calm', hearth: 'village', dniester: 'fog' };   // Round 5: the last unmapped events wear plates too
 function sceneImg(key) {
+  if (key && !ART[key]) key = 'village';   // Round 5: a mapped-but-missing plate (chud) falls back to the village, never a blank scene
   if (!key || !ART[key]) return '';
   return '<img class="scene-img" src="' + ART[key] + '" alt=""/>';
 }
@@ -219,8 +220,30 @@ function board() {
 }
 function choose(i) { var _b = snap(); if (HMG.applyChoice(S, i) === false) { render(); toast('That road costs more than you carry.'); return; } save(); render(); actToast(_b); }   // round 56: a choice is never silent \u2014 wounds and losses answer on the toast; an unaffordable road is refused, no day burns
 function mkt(a) { if (a !== 'castoff') keepScroll = true; var _b = snap(); HMG.marketAct(S, a); save(); render(); actToast(_b); }
+// Round 5: the day loop is map -> transition -> event -> decision -> map.
+// The chart is home: the knarr sails to her new water, then the event irises
+// in over its plate (every event wears one now, not only the set pieces).
+// Stage is render-only and never saved; a new day/event resets to the map.
+var dayStage = 'map', dayStageKey = null;
+function dayKeyOf(ev) { return [S.leg, S.sub, S.day, S.progress, ev.id].join(':'); }
+function advanceDayStage(key) {
+  if (!S || S.phase !== 'day' || inTitle || inHelp) return;
+  if (key && key !== dayStageKey) return;
+  if (dayStage !== 'map') return;
+  dayStage = 'event'; render();
+}
 function viewDay() {
   var ev = HMG.currentEvent(S);
+  var key = dayKeyOf(ev);
+  if (key !== dayStageKey) { dayStageKey = key; dayStage = 'map'; }
+  if (dayStage === 'map') {
+    return '<div class="card">' +
+      '<div class="scene map daymap" onclick="advanceDayStage()" role="button" aria-label="Sail on">' + mapSVG(S, false) + '</div>' +
+      '<p class="mut" style="text-align:center;margin:8px 0 2px">Under way \u2014 the knarr makes her water.</p>' +
+      '<button class="primary" onclick="advanceDayStage()">Sail on</button>' +
+      '<button class="small" onclick="toTitle()">Save &amp; to title</button>' +
+      '</div>';
+  }
   var btns = ev.options.map(function (o, i) {
     var c = ev.costs && ev.costs[i];
     if (!c) return '<button onclick="choose(' + i + ')">' + o + '</button>';
@@ -229,8 +252,9 @@ function viewDay() {
     if (ev.desperate) return '<button onclick="choose(' + i + ')">' + o + ' <span class="mut">\u2014 ' + price + ' you do not have; make do without</span></button>';
     return '<button disabled>' + o + ' <span class="mut">\u2014 ' + (c.silver ? 'purse too light' : 'not enough rations') + ' (' + price + ')</span></button>';
   }).join('');
+  var plate = sceneSVG(ev.id, S.leg);
   return '<div class="card">' +
-    '<div class="scene map' + (SETPIECE[ev.id] ? ' iris' : '') + '">' + (SETPIECE[ev.id] ? sceneSVG(ev.id, S.leg) : mapSVG(S, false)) + '</div>' +   // round 69: the chart is the day scene; set pieces iris into their plates
+    '<div class="scene iris ff">' + (plate || mapSVG(S, false)) + '</div>' +   // Round 5: every event irises into its plate
     '<h2 class="ev-title serif">' + ev.title + '</h2>' +
     '<p class="ev-text">' + ev.text + '</p>' +
     btns +
@@ -1166,6 +1190,12 @@ function captureBars(app) {
 }
 function juiceAfterRender(app, barFrom, keep) {
   try {
+    // Round 5: after the knarr's sail beat, iris into the event. Key-guarded:
+    // a stale timer (title, help, next day) never advances the wrong card.
+    if (app.querySelector && app.querySelector('.daymap')) {
+      var _key = dayStageKey;
+      setTimeout(function () { advanceDayStage(_key); }, reducedMotion() ? 350 : 1150);
+    }
     if (reducedMotion() || !app.querySelectorAll) return;
     if (app.classList) {   // a new day/hub/title enters; shopping re-renders (keep) stay still
       app.classList.remove('enter');
