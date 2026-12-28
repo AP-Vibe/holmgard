@@ -24,6 +24,7 @@ function sceneImg(key) {
 }
 function riverImg(id) { return ART2[id] ? '<img class="scene-img" src="' + ART2[id] + '" alt=""/>' : ''; }
 function sceneSVG(id, leg) {
+  if (typeof ART5EV !== 'undefined' && ART5EV[id]) return '<img class="scene-img" alt="" src="' + ART5EV[id] + '">';   // Round 5 vignette plates
   var _img = (leg === 3 && ART3EV[id]) ? ev3Img(id) : (((leg === 2 || leg === 3) && ART2[id]) ? riverImg(id) : sceneImg(ARTKEY[id] || (ART[id] ? id : null)));
   if (_img) return _img;
   var c = COL(id);
@@ -1194,16 +1195,17 @@ function juiceAfterRender(app, barFrom, keep) {
     // a stale timer (title, help, next day) never advances the wrong card.
     if (app.querySelector && app.querySelector('.daymap')) {
       var _key = dayStageKey;
-      setTimeout(function () { advanceDayStage(_key); }, reducedMotion() ? 600 : 3200);   // 2.8s sail + a beat, then the 0.5s transition
+      setTimeout(function () { advanceDayStage(_key); }, 3200);   // 2.8s sail + a beat, then the 0.5s transition — the encounter loop is exempt from reduced-motion flattening (his spec 2026-12-28)
     }
-    if (reducedMotion() || !app.querySelectorAll) return;
-    if (app.classList) {   // a new day/hub/title enters; shopping re-renders (keep) stay still
+    var _rm = reducedMotion();
+    if (!app.querySelectorAll) return;
+    if (!_rm && app.classList) {   // a new day/hub/title enters; shopping re-renders (keep) stay still
       app.classList.remove('enter');
       if (!keep) { void app.offsetWidth; app.classList.add('enter'); setTimeout(function () { if (app.classList) app.classList.remove('enter'); }, 350); }
     }
     var raf = window.requestAnimationFrame || function (f) { f(); };
     var bars = app.querySelectorAll('.bar i, .holdbar i');
-    if (barFrom) for (var i = 0; i < bars.length && i < barFrom.length; i++) {
+    if (!_rm && barFrom) for (var i = 0; i < bars.length && i < barFrom.length; i++) {
       if (barFrom[i] && bars[i].style && barFrom[i] !== bars[i].style.width) {
         (function (el, from, to) { el.style.width = from; raf(function () { el.style.width = to; }); })(bars[i], barFrom[i], bars[i].style.width);
       }
@@ -1211,8 +1213,9 @@ function juiceAfterRender(app, barFrom, keep) {
     var ship = app.querySelector ? app.querySelector('.mapsvg .ship') : null;
     if (ship && ship.getAttribute && ship.getAttribute('data-from')) {
       var toT = ship.style.transform, fromT = ship.getAttribute('data-from');
-      ship.style.transform = fromT;
-      raf(function () { raf(function () { ship.style.transform = toT; }); });
+      ship.style.transition = 'none'; ship.style.transform = fromT; void ship.getBoundingClientRect().width;
+      ship.style.transition = '';
+      raf(function () { raf(function () { ship.style.transform = toT; }); });   // placing without transition: else the final->from leg reverse-shortens the sail to instant
     }
   } catch (e) {}
 }

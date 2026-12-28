@@ -186,7 +186,11 @@
   /* Round 1 UX: honour prefers-reduced-motion — no bob, iris, toast slide or press scale */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-    .mapsvg .shipbob, .scene.iris svg, .scene.iris img, .scene.ff::after, #toastbox div, #app.enter .card, #app.enter .top, .juice-flash { animation: none !important; }
+    /* Round 5: the encounter loop (knarr sail 2.8s, iris/flash 0.5s both ways) is exempt — it is the game's core beat, specified 2026-12-28 */
+    .mapsvg .ship { transition-duration: 2.8s !important; }
+    .scene.iris svg, .scene.iris img { animation: mapiris 0.5s ease-out !important; }
+    .scene.ff::after { animation: ffflash 0.5s ease-out !important; }
+    .mapsvg .shipbob, #toastbox div, #app.enter .card, #app.enter .top, .juice-flash { animation: none !important; }
     button:active { transform: none; }
   }
 </style>

@@ -79,6 +79,9 @@ ok(g.mapSVG({ phase: 'day', leg: 3, sub: 2, progress: 40 }, false).indexOf('Smal
 // 4. view-layer wiring (string checks on the render functions — the engine stays untouched)
 ok(g.viewDay.toString().indexOf('mapSVG(S, false)') >= 0, 'viewDay renders the chart as the day scene');
 ok(g.viewDay.toString().indexOf('scene iris ff') >= 0 && g.viewDay.toString().indexOf('sceneSVG(ev.id, S.leg)') >= 0, 'Round 5: viewDay iris-wraps every event plate, not only set pieces');
+['spell','convoy','boatwright','paperwork','sickcamp','grainhold','recruiter','scales'].forEach(function (id) {
+  [1, 2, 3].forEach(function (leg) { ok(g.sceneSVG(id, leg).indexOf('<img') >= 0, 'Round 5: vignette ' + id + ' wears a plate on leg ' + leg); });
+});
 ok(g.juiceAfterRender.toString().indexOf('3200') >= 0, 'Round 5 pacing: map beat is a 2.8s sail + hold before the event');
 ok(g.viewDay.toString().indexOf('daymap') >= 0 && typeof g.advanceDayStage === 'function', 'Round 5: map stage precedes the event, advance is wired');
 ['viewHub', 'viewHub3', 'viewHubS', 'viewHubT', 'viewHubE'].forEach(v => {
