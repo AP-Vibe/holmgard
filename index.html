@@ -173,7 +173,7 @@
   .scene.iris svg, .scene.iris img { animation: mapiris 0.5s ease-out; }
   /* Round 5: the encounter flash as the event plate irises in */
   .scene.ff { position: relative; overflow: hidden; }
-  .scene.ff::after { content: ''; position: absolute; inset: 0; background: #fff7e0; pointer-events: none; animation: ffflash 0.45s ease-out forwards; }
+  .scene.ff::after { content: ''; position: absolute; inset: 0; background: #fff7e0; opacity: 0; pointer-events: none; animation: ffflash 0.45s ease-out; }   /* Round 5 fix: default invisible — with reduced-motion (animation:none) an opaque overlay hid the plate entirely */
   @keyframes ffflash { from { opacity: 0.85; } to { opacity: 0; } }
   @keyframes mapiris { from { clip-path: circle(0% at 50% 45%); } to { clip-path: circle(130% at 50% 45%); } }
   /* Round 3 juice: card enter on view change, purchase flash on purse/hold.
