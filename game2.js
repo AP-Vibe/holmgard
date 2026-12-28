@@ -238,7 +238,7 @@ function viewDay() {
   if (key !== dayStageKey) { dayStageKey = key; dayStage = 'map'; }
   if (dayStage === 'map') {
     return '<div class="card">' +
-      '<div class="scene map daymap" onclick="advanceDayStage()" role="button" aria-label="Sail on">' + mapSVG(S, false) + '</div>' +
+      '<div class="scene map daymap iris" onclick="advanceDayStage()" role="button" aria-label="Sail on">' + mapSVG(S, false) + '</div>' +
       '<p class="mut" style="text-align:center;margin:8px 0 2px">Under way \u2014 the knarr makes her water.</p>' +
       '<button class="primary" onclick="advanceDayStage()">Sail on</button>' +
       '<button class="small" onclick="toTitle()">Save &amp; to title</button>' +
@@ -1194,7 +1194,7 @@ function juiceAfterRender(app, barFrom, keep) {
     // a stale timer (title, help, next day) never advances the wrong card.
     if (app.querySelector && app.querySelector('.daymap')) {
       var _key = dayStageKey;
-      setTimeout(function () { advanceDayStage(_key); }, reducedMotion() ? 350 : 1150);
+      setTimeout(function () { advanceDayStage(_key); }, reducedMotion() ? 600 : 3200);   // 2.8s sail + a beat, then the 0.5s transition
     }
     if (reducedMotion() || !app.querySelectorAll) return;
     if (app.classList) {   // a new day/hub/title enters; shopping re-renders (keep) stay still
