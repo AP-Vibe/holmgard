@@ -814,7 +814,7 @@ ok(m[1].indexOf('var payc = s.captives * 6') >= 0 && m[1].indexOf("var pbl = dri
 ok(m[1].indexOf('upkeep(s); upkeep(s); upkeep(s);') >= 0, 'the captive sale eats three days — the season\\u2019s clock pressure');
 // the south road untouched
 ok(m[1].indexOf("(s.hub === 'holmgard' || s.hub === 'gnezdovo') && s.road !== 'east' && holdUsed(s) + 1 <= HOLD") >= 0, 'south freight is guarded off the east road (Timerevo loads its own)');
-ok(m[1].indexOf("if (S.road === 'east') return viewHubE();") >= 0, 'the east road keeps its own hub cards');
+ok(m[1].indexOf("if (S.road === 'east') return hubStructure(viewHubE());") >= 0, 'the east road keeps its own hub cards');   // Round 2: pin follows the hubStructure wrap
 ok(m[1].indexOf("a === 'castoffE' && s.road === 'east'") >= 0, 'the east castoff never fires on the south road');
 // UI pins
 ok(m[1].indexOf('The road forks here.') >= 0 && m[1].indexOf('East \u2014 take the Volga road') >= 0 && m[1].indexOf('South \u2014 cast off upriver for Holmgard') >= 0, 'the fork is taught at the lake landing (round 63: moved from the Holmgard card)');

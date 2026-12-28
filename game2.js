@@ -80,9 +80,10 @@ function hullWord(h) {
   if (h >= 30) return 'strained';
   return 'failing';
 }
-function chip(c) {
-  if (c.dead) return '<span class="chip dead">' + c.name + '</span>';
-  return '<span class="chip st' + c.hp + '">' + c.name + '</span>';
+function chip(c) {   // Round 2: state is icon + word, never colour alone
+  if (c.dead) return '<span class="chip dead">\u2715 ' + c.name + ' \u00b7 dead</span>';
+  var st = [['\u2715', 'failing'], ['\u25b2', 'hurt'], ['\u25cf', 'hale']][Math.max(0, Math.min(2, c.hp))];
+  return '<span class="chip st' + c.hp + '">' + st[0] + ' ' + c.name + ' \u00b7 ' + st[1] + '</span>';
 }
 function header() {
   var legName = (S.leg === 3)
@@ -99,7 +100,8 @@ function header() {
       '<span>Hold <b>' + HMG.holdUsed(S) + '/' + HMG.HOLD + '</b> \u00b7 furs <b>' + S.furs + '</b> \u00b7 freight <b>' + (S.freight || 0) + '</b> \u00b7 captives <b>' + S.captives + '</b>' + ((S.greek) ? ' \u00b7 Greek <b>' + S.greek + '</b>' : '') + ((S.amber) ? ' \u00b7 amber <b>' + S.amber + '</b>' : '') + ((S.wax) ? ' \u00b7 wax <b>' + S.wax + '</b>' : '') + ((S.beads) ? ' \u00b7 beads <b>' + S.beads + '</b>' : '') + '</span>'
     : '<span>Provision <b>' + S.silver + '</b> dirhams</span>';   // round 51: the purse shows on every leg
 
-  return '<div class="top">' +
+  return '<div class="minihead" aria-hidden="true">Day <b>' + S.day + '</b> \u00b7 ' + HMG.dateStr(S.day) + ' \u00b7 Purse <b>' + S.silver + '</b> dirhams \u00b7 Rations <b>' + S.food + '</b></div>' +   // Round 2: sticky mini-header (slides in on scroll, see index.html)
+    '<div class="top">' +
     '<div class="dayline">Day ' + S.day + ' \u2014 ' + HMG.dateStr(S.day) + ' 950 \u00b7 ' + legName + '</div>' +
     '<div class="stats">' +
     '<span>Rations <b>' + S.food + '</b></span>' +
@@ -107,7 +109,7 @@ function header() {
     '<span>Hull <b>' + hullWord(S.hull) + '</b></span>' +
     '<span>Spirits <b>' + HMG.moraleLabel(S.morale) + '</b></span>' +
     '</div>' +
-    '<div class="bar"><i style="width:' + S.progress + '%"></i></div>' +
+    '<div class="barrow"><div class="bar" role="progressbar" aria-label="Route progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(S.progress) + '"><i style="width:' + S.progress + '%"></i></div><span class="barpct">route ' + Math.round(S.progress) + '%</span></div>' +   // Round 2: progress % beside the bar
     '<div class="chips">' + S.crew.map(chip).join('') + '</div>' +
     '</div>';
 }
@@ -115,7 +117,7 @@ function viewTitle() {
   var saved = SR.get(KEY);
   var seed = SR.get(KEYS);
   var ps = parseSaga(seed);   // round 66 (T11): the seed carries the build's tag \u2014 an older telling's number is shown, never re-read
-  var b = '<div class="logo serif">HOLMGARD <b>AND BEYOND</b></div>' +
+  var b = '<h1 class="logo serif">HOLMGARD <b>AND BEYOND</b></h1>' +
     '<div class="sub">0.4 \u2014 The Road to Miklagard \u00b7 950</div>' +
     '<div class="card"><p class="hint center">Prototype: the skerry crossing out of Birka to the lake landing at Aldeigjuborg, and at the landing the road forks \u2014 south by the river to Holmgard and the Greek sea to Miklagard, or east on the Volga venture: the Volkhov and the Msta corridor, Timerevo, Bulgar, Itil, and the narrated caravan to Baghdad.</p>';
   // Round 1 UX: Resume is primary+first when a run is saved; a new crossing is demoted
@@ -183,7 +185,7 @@ function resumeGame() {
 }
 function viewIntro() {
   var crew = S.crew.map(function (c) { return c.name + ', ' + c.role; }).join(' \u00b7 ');
-  return '<div class="logo serif">HOLMGARD <b>AND BEYOND</b></div>' +
+  return '<h1 class="logo serif">HOLMGARD <b>AND BEYOND</b></h1>' +
     '<div class="sub">0.4 \u2014 The Road to Miklagard \u00b7 950</div>' +
     '<div class="card contract">' +
     '<h2 class="serif" style="margin-top:0">Birka, the 1st of September, 949</h2>' +
@@ -235,10 +237,60 @@ function viewDay() {
     '<button class="small" onclick="toTitle()">Save &amp; to title</button>' +
     '</div>';
 }
+/* Round 2 (structure): hub grouping + price column. The hub cards are long
+   string concatenations in five view functions; rather than rewriting every
+   button, the rendered card is regrouped here — buttons and actions are
+   byte-identical, only their order (Trade / Crew & ship / Depart, stable
+   within a group), a heading per group, and a right-aligned price pulled out
+   of the sub-line into its own column. No price is invented: a button whose
+   sub-line carries no dirham figure (hold full, already rested, cast off)
+   simply has no price cell. */
+function priceButton(btn) {
+  var m = btn.match(/<span class="mut">([\s\S]*?)<\/span>/);
+  if (!m) return btn;
+  var inner = m[1], price = null, next = inner, mm;
+  if (/^\u2014 free\b/.test(inner)) { price = 'free'; next = inner.replace(/^\u2014 free( \u00b7 )?/, '\u2014 '); }
+  else if ((mm = inner.match(/^\u2014 (\d+) dirhams? \u00b7 /))) { price = mm[1] + (mm[1] === '1' ? ' dirham' : ' dirhams'); next = '\u2014 ' + inner.slice(mm[0].length); }
+  else if ((mm = inner.match(/purse too light \((\d+) dirhams?\)/))) { price = mm[1] + (mm[1] === '1' ? ' dirham' : ' dirhams'); next = inner.replace(' (' + mm[1] + (mm[1] === '1' ? ' dirham' : ' dirhams') + ')', ''); }
+  else if ((mm = inner.match(/ \u00b7 (\d+) dirhams?( each| less)?/))) {   // sell side: gain, marked +
+    price = '+' + mm[1] + (mm[1] === '1' ? ' dirham' : ' dirhams') + (mm[2] === ' each' ? ' each' : '');
+    next = inner.replace(mm[0], ' \u00b7' + (mm[2] === ' less' ? ' less' : ''));
+    next = next.replace(/ \u00b7 \u00b7 /g, ' \u00b7 ').replace(/ \u00b7$/, '');
+  }
+  if (!price) return btn;
+  next = next.replace(/^\u2014\s*$/, '');
+  var out = btn.replace(m[0], next ? '<span class="mut">' + next + '</span>' : '');
+  out = out.replace(/^<button([^>]*)>/, function (tag, attrs) {
+    return '<button' + (attrs.indexOf('class="') >= 0 ? attrs.replace('class="', 'class="priced ') : attrs + ' class="priced"') + '><span class="btnmain">';
+  });
+  return out.replace(/<\/button>$/, '</span><span class="price">' + price + '</span></button>');
+}
+function hubStructure(html) {
+  html = html.replace(/<div class="holdbar"><i style="width:(\d+)%"><\/i><\/div>/,
+    '<div class="holdbar" role="progressbar" aria-label="Hold full" aria-valuemin="0" aria-valuemax="100" aria-valuenow="$1"><i style="width:$1%"></i></div><div class="holdpct">Hold $1% full</div>');   // Round 2: hold % as a number
+  var CREW = { hire: 1, wise: 1, rest: 1, feast: 1, caulk: 1, careen: 1, ibath: 1, jmead: 1 };
+  var DEPART = { castoff: 1, castoff2: 1, castoff3: 1, castoffE: 1, castoffT: 1, castoffS: 1, eastroad: 1, sanroad: 1 };
+  var re = /<button\b[^>]*>[\s\S]*?<\/button>/g, m, items = [];
+  while ((m = re.exec(html))) {
+    var a = m[0].match(/onclick="(?:hub3?|mkt)\('([^']+)'\)"/);
+    var act = a ? a[1] : (/onclick="toTitle\(\)"/.test(m[0]) ? 'toTitle' : null);
+    if (act) items.push({ act: act, btn: m[0], at: m.index, end: m.index + m[0].length });
+  }
+  if (!items.length) return html;
+  var groups = [[], [], []], names = ['Trade', 'Crew &amp; ship', 'Depart'];
+  items.forEach(function (it, i) {
+    var pre = (i === 0) ? '' : html.slice(items[i - 1].end, it.at);   // e.g. the fork hint rides with Depart
+    var g = (DEPART[it.act] || it.act === 'toTitle') ? 2 : (CREW[it.act] ? 1 : 0);
+    groups[g].push(pre + priceButton(it.btn));
+  });
+  var out = html.slice(0, items[0].at);
+  groups.forEach(function (g, i) { if (g.length) out += '<h3 class="hubgroup">' + names[i] + '</h3>' + g.join(''); });
+  return out + html.slice(items[items.length - 1].end);
+}
 function viewMarket() {
   var anySick = S.crew.some(function (c) { return !c.dead && c.hp < 2; });
   var done = '';
-  return '<div class="card">' +
+  return hubStructure('<div class="card">' +
     '<div class="scene">' + villageSVG('market') + '</div>' +
     '<h2 class="ev-title serif">A Chud fishing village</h2>' +
     '<p class="ev-text">Drying racks, dogfish smoke, a sheltered bay. They will trade \u2014 the season does not wait.</p>' +
@@ -248,7 +300,7 @@ function viewMarket() {
     '<button onclick="mkt(\'rest\')" ' + (S.flags.rested ? 'disabled' : '') + '>Rest the crew a day ' + (S.flags.rested ? '<span class="mut">\u2014 already rested</span>' : '<span class="mut">\u2014 everyone eats \u00b7 no sailing \u00b7 +spirits</span>') + '</button>' +
     '<button class="primary" onclick="mkt(\'castoff\')">Cast off</button>' +
     '<button class="small" onclick="toTitle()">Save &amp; to title</button>' +
-    '</div>';
+    '</div>');
 }
 function toHub() {
   HMG.enterHub(S);
@@ -264,7 +316,7 @@ function viewHub() {
   var hireable = HMG.HIRES.filter(function (n) { return taken.indexOf(n) < 0; });
   var crewFull = S.crew.filter(function (c) { return !c.dead; }).length >= HMG.MOUTHS - 1;   // ten mouths: hiring replaces the dead, never grows the company
   var anySick = S.crew.some(function (c) { return !c.dead && c.hp < 2; });
-  return '<div class="card">' +
+  return hubStructure('<div class="card">' +
     '<div class="mapbar"><button class="small" onclick="toggleMap()">' + (showMap ? 'Hide the chart' : 'Show the chart') + '</button></div>' +
     (showMap ? '<div class="scene map">' + mapSVG(S, false) + '</div>' : '') +
     '<div class="scene">' + villageSVG('market') + '</div>' +
@@ -303,7 +355,7 @@ function viewHub() {
     '<button class="primary" onclick="hub(\'castoff2\')">South \u2014 cast off upriver for Holmgard</button>' +
     '<button class="primary" onclick="hub(\'eastroad\')">East \u2014 take the Volga road <span class="mut">\u2014 the Volkhov and the Msta corridor, Timerevo, Bulgar, Itil, and the narrated caravan to Baghdad</span></button>' +
     '<button class="small" onclick="toTitle()">Save &amp; to title</button>' +
-    '</div>';
+    '</div>');
 }
 function viewEnd() {
   var r = S.result;
@@ -334,7 +386,7 @@ function viewEnd() {
   var lost = r.crew.filter(function (c) { return c.dead; }).map(function (c) { return c.name; });
   if (lost.length) crew += '<div class="row"><span>Lost</span><span>' + lost.join(', ') + '</span></div>';
   return '<div class="card">' +
-    '<div class="scene">' + scn + '</div>' +
+    '<div class="scene' + ((scn.match(/<img/g) || []).length > 1 ? ' duo' : '') + '">' + scn + '</div>' +   // Round 2: fixed-aspect box, except the two-plate Baghdad ending
     '<h2 class="ev-title serif">' + r.title + '</h2>' +
     '<p class="ev-text">' + r.text + '</p>' +
     '<div class="tally">' +
@@ -382,9 +434,9 @@ function viewEnd() {
     '</div>';
 }
 function viewHub3() {
-  if (S.road === 'east') return viewHubE();   // round 57: the east road keeps its own hub cards
-  if (S.road === 'truso') return viewHubT();   // round 61: the south road keeps its own hub cards
-  if (S.road === 'san') return viewHubS();   // round 62: the San road keeps its own hub cards
+  if (S.road === 'east') return hubStructure(viewHubE());   // round 57: the east road keeps its own hub cards
+  if (S.road === 'truso') return hubStructure(viewHubT());   // round 61: the south road keeps its own hub cards
+  if (S.road === 'san') return hubStructure(viewHubS());   // round 62: the San road keeps its own hub cards
   var hub = S.hub || 'holmgard';
   if (S.leg === 3 && (S.sub === 2 || S.sub === 3 || S.sub === 4) && !S.flags['sc3' + S.sub]) farArrival();   // round 53, his call: every arrival scores and boards, once per landing
   var usedH = HMG.holdUsed(S);
@@ -410,7 +462,7 @@ function viewHub3() {
   if (hub === 'cherson') gateTxt = 'The summons holds while the summer light lasts \u2014 about ' + Math.max(0, HMG.SEACLOSE - S.day) + ' days of season left. Past that, the sea closes.';
   var ETA3 = { holmgard: 20, gnezdovo: 15, kiev: 20, cherson: 18 };   // round 53, his ask: measured sims (not pushed hard, one closing sentence)
   gateTxt += ' The water ahead \u2014 average distance ' + ETA3[hub] + ' days.';
-  return '<div class="card">' +
+  return hubStructure('<div class="card">' +
     '<div class="mapbar"><button class="small" onclick="toggleMap()">' + (showMap ? 'Hide the chart' : 'Show the chart') + '</button></div>' +
     (showMap ? '<div class="scene map">' + mapSVG(S, false) + '</div>' : '') +
     '<div class="scene">' + hub3Img(hub) + '</div>' +
@@ -468,7 +520,7 @@ function viewHub3() {
     '<button onclick="hub3(\'feast\')" ' + (S.flags.feasted || S.silver < 2 ? 'disabled' : '') + '>Throw a feast for the crew <span class="mut">' + (S.flags.feasted ? '\u2014 already feasted' : (S.silver < 2 ? '\u2014 purse too light (2 dirhams)' : '\u2014 2 dirhams \u00b7 spirits +2')) + '</span></button>' +
     '<button class="primary" onclick="hub3(\'castoff3\')">' + cast3 + '</button>' +
     '<button class="small" onclick="toTitle()">Save &amp; to title</button>' +
-    '</div>';
+    '</div>');
 }
 function viewHubS() {   // round 62: the San road's hub cards \u2014 Krak\u00f3w (the fork), Przemy\u015bl, Stryi, Echim\u0103u\u021bi, the Dniester mouth
   var hub = S.hub || 'krakow';
@@ -951,6 +1003,11 @@ if (typeof document !== 'undefined' && document.addEventListener) {
   document.addEventListener('keydown', function () { lastModality = 'keyboard'; }, true);
   document.addEventListener('pointerdown', function () { lastModality = 'pointer'; }, true);
   document.addEventListener('touchstart', function () { lastModality = 'pointer'; }, true);
+}
+if (typeof window !== 'undefined' && window.addEventListener && typeof document !== 'undefined' && document.body) {
+  window.addEventListener('scroll', function () {   // Round 2: mini-header slides in once the top card scrolls away
+    document.body.classList.toggle('scrolled', (window.scrollY || 0) > 190);
+  }, { passive: true });
 }
 function captureFocus(app) {
   try {
