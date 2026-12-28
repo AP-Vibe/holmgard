@@ -195,14 +195,14 @@ sUI = HMG.newRun(eUp); sUI.phase = 'hub3'; sUI.leg = 4; sUI.road = 'east'; sUI.h
 html = g.viewHub3();
 ok(html.indexOf(HMG.driftPrice(sUI, 'bulgar', 4) + ' dirhams each') !== -1, 'east card bulgar label drifted');
 sUI.hub = 'timerevo'; html = g.viewHub3();
-ok(html.indexOf('\u2014 ' + HMG.driftPrice(sUI, 'timerevo', 2) + ' dirhams \u00b7 +15 rations') !== -1, 'east card honey label drifted');
+ok(html.indexOf('price">' + HMG.driftPrice(sUI, 'timerevo', 2) + ' dirhams</span>') !== -1 && html.indexOf('\u2014 +15 rations') !== -1, 'east card honey label drifted');   // Round 2: price lives in the price column now
 sUI.hub = 'itil'; html = g.viewHub3();
-ok(html.indexOf('\u2014 ' + HMG.driftPrice(sUI, 'itil', 2) + ' dirhams \u00b7 +30 rations') !== -1, 'east card itil label drifted');
+ok(html.indexOf('price">' + HMG.driftPrice(sUI, 'itil', 2) + ' dirhams</span>') !== -1 && html.indexOf('\u2014 +30 rations') !== -1, 'east card itil label drifted');   // Round 2: price column
 // Aldeigjuborg leg-2 card
 const aUp = findSeed('aldeigjuborg', 1) || 777;
 sUI = HMG.newRun(aUp); sUI.phase = 'hub'; sUI.leg = 2; sUI.silver = 30; g.S = sUI;
 html = g.viewHub();
-ok(html.indexOf('\u2014 ' + HMG.driftPrice(sUI, 'aldeigjuborg', 2) + ' dirhams \u00b7 1 unit') !== -1, 'leg-2 furs buy label drifted');
+ok(html.indexOf('price">' + HMG.driftPrice(sUI, 'aldeigjuborg', 2) + ' dirhams</span>') !== -1 && html.indexOf('\u2014 1 unit') !== -1, 'leg-2 furs buy label drifted');   // Round 2: price column
 console.log('E. UI agreement: fails=' + fails);
 
 // ---------- F. the ledger rides the ending card ----------
