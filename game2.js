@@ -1,6 +1,6 @@
 function hub3Img(hub) {
   if (hub === 'holmgard') return villageSVG('holmgard');   // the hub the river already has
-  if (hub === 'aldeigjuborg') return villageSVG('market');   // round 63: the east road's lake-landing fork card wears the market scene
+  // Round 3 art pass: Aldeigjuborg and Birka wear their own ART3 plates (were the village fallback)
   return (ART3[hub]) ? '<img class="scene-img" src="' + ART3[hub] + '" alt=""/>' : villageSVG('market');
 }
 function ev3Img(id) { return (ART3EV[id]) ? '<img class="scene-img" src="' + ART3EV[id] + '" alt=""/>' : ''; }
@@ -319,7 +319,7 @@ function viewHub() {
   return hubStructure('<div class="card">' +
     '<div class="mapbar"><button class="small" onclick="toggleMap()">' + (showMap ? 'Hide the chart' : 'Show the chart') + '</button></div>' +
     (showMap ? '<div class="scene map">' + mapSVG(S, false) + '</div>' : '') +
-    '<div class="scene">' + villageSVG('market') + '</div>' +
+    '<div class="scene">' + hub3Img('aldeigjuborg') + '</div>' +   // Round 3: the fork hub's own plate
     '<h2 class="ev-title serif">The landing at Aldeigjuborg</h2>' +
     '<p class="ev-text">Leif\u2019s weighing-house stands behind the beach. The settlement silver is in your purse; the river road south is open. What you load now, you carry to Holmgard.</p>' +
     '<div class="tally" style="margin:0 0 12px">' +
@@ -776,6 +776,25 @@ function actToast(b) {
   else if (nw < b.w && nd === b.x) t.push('the hurt seen to');
   if (S.morale !== b.m) t.push('spirits ' + ((S.morale - b.m > 0) ? '+' : '') + (S.morale - b.m));
   if (t.length) toast(t.join(' \u00b7 '));
+  // Round 3 juice: the purse/hold answer the tap where the eye already is, not only on the toast
+  if (S.silver !== b.s) flashStat(/^(Purse|Provision)/);
+  if (S.furs !== b.f || S.captives !== b.c || (S.freight || 0) !== b.g || (S.greek || 0) !== b.k || (S.amber || 0) !== b.am || (S.wax || 0) !== b.wx || (S.beads || 0) !== b.bd) { flashStat(/^Hold/); flashEl('.holdbar'); }
+}
+function reducedMotion() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+function flashEl(sel) {
+  try {
+    if (reducedMotion() || !document.querySelector) return;
+    var el = document.querySelector(sel); if (!el || !el.classList) return;
+    el.classList.remove('juice-flash'); void el.offsetWidth; el.classList.add('juice-flash');
+  } catch (e) {}
+}
+function flashStat(re) {
+  try {
+    if (reducedMotion() || !document.querySelectorAll) return;
+    var spans = document.querySelectorAll('.stats span');
+    for (var i = 0; i < spans.length; i++) if (re.test(spans[i].textContent || '')) { spans[i].classList.remove('juice-flash'); void spans[i].offsetWidth; spans[i].classList.add('juice-flash'); }
+    if (/Purse|Provision/.test(re.source)) flashEl('.minihead');
+  } catch (e) {}
 }
 function hub3(a) { if (a !== 'castoff3' && a !== 'castoffE' && a !== 'castoffT' && a !== 'castoffS') keepScroll = true; var _b = snap(); HMG.hub3Act(S, a); save(); render(); actToast(_b); }
 // test jumps (round 39, his ask): land mid-road with a full company, an average purse, and the average day for that stage
@@ -985,7 +1004,14 @@ function mapSVG(s, routeOnly, destLabel) {
   });
   var cn = MAPN[chain[shipIdx]];
   h += '<circle class="ring" cx="' + cn.x + '" cy="' + cn.y + '" r="3"/>';
-  h += '<g class="ship" style="transform:translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px) rotate(' + ang + 'deg)"><g class="shipbob">' +
+  // Round 3 juice: the knarr actually sails. Markup carries the FINAL transform (harnesses and
+  // no-JS-motion readers see the true position); data-from records where she last lay so render()
+  // can FLIP her across after the innerHTML swap recreates the node. Long jumps (test jumps,
+  // endings, a fresh saga) teleport by design: only a short hop on the same road animates.
+  var shipFrom = '';
+  if (!routeOnly && lastShip && lastShip.road === st.road && Math.hypot(sx - lastShip.x, sy - lastShip.y) > 0.05 && Math.hypot(sx - lastShip.x, sy - lastShip.y) <= 15) shipFrom = ' data-from="translate(' + lastShip.x.toFixed(1) + 'px,' + lastShip.y.toFixed(1) + 'px) rotate(' + ang + 'deg)"';
+  if (!routeOnly) lastShip = { road: st.road, x: sx, y: sy };
+  h += '<g class="ship" style="transform:translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px) rotate(' + ang + 'deg)"' + shipFrom + '><g class="shipbob">' +
     '<image href="' + MAPSHIP + '" x="-3.25" y="-3.3" width="6.5" height="5.96" transform="' + mir + '"/></g></g>';   // round 71: the knarr mirrored, not spun — keel down, bow to the road
   h += '<g transform="translate(5,5)"><circle r="3" fill="none" stroke="#4a3b28" stroke-width="0.4"/><path d="M0,-2.6 L0.8,0.8 L0,0.2 L-0.8,0.8 Z" fill="#a06a1f"/><text class="nlabel" x="0" y="-3.8" style="font-size:2.6px">N</text></g>';
   h += '<g transform="translate(6,58)"><line x1="0" y1="0" x2="12" y2="0" stroke="#4a3b28" stroke-width="0.5"/><line x1="0" y1="-0.8" x2="0" y2="0.8" stroke="#4a3b28" stroke-width="0.4"/><line x1="12" y1="-0.8" x2="12" y2="0.8" stroke="#4a3b28" stroke-width="0.4"/><text class="nlabel" x="6" y="3" style="font-size:2.4px">\u2248 10 days</text></g>';
@@ -994,6 +1020,7 @@ function mapSVG(s, routeOnly, destLabel) {
   return h;
 }
 var showMap = false;
+var lastShip = null;   // Round 3 juice: where the knarr last lay on the chart (render-only, never saved)
 function toggleMap() { showMap = !showMap; render(); }   // round 69: the hub chart toggle
 
 // Round 1 UX: focus survives the innerHTML swap for keyboard play. Modality is tracked so
@@ -1033,10 +1060,43 @@ function restoreFocus(app, cap) {
   } catch (e) {}
 }
 
+// Round 3 juice helpers. Every step is guarded: headless harnesses (DOM stubs) and
+// prefers-reduced-motion both get the final state instantly, exactly as before.
+function captureBars(app) {
+  try {
+    if (!app.querySelectorAll) return null;
+    var els = app.querySelectorAll('.bar i, .holdbar i'), out = [];
+    for (var i = 0; i < els.length; i++) out.push(els[i].style && els[i].style.width);
+    return out;
+  } catch (e) { return null; }
+}
+function juiceAfterRender(app, barFrom, keep) {
+  try {
+    if (reducedMotion() || !app.querySelectorAll) return;
+    if (app.classList) {   // a new day/hub/title enters; shopping re-renders (keep) stay still
+      app.classList.remove('enter');
+      if (!keep) { void app.offsetWidth; app.classList.add('enter'); setTimeout(function () { if (app.classList) app.classList.remove('enter'); }, 350); }
+    }
+    var raf = window.requestAnimationFrame || function (f) { f(); };
+    var bars = app.querySelectorAll('.bar i, .holdbar i');
+    if (barFrom) for (var i = 0; i < bars.length && i < barFrom.length; i++) {
+      if (barFrom[i] && bars[i].style && barFrom[i] !== bars[i].style.width) {
+        (function (el, from, to) { el.style.width = from; raf(function () { el.style.width = to; }); })(bars[i], barFrom[i], bars[i].style.width);
+      }
+    }
+    var ship = app.querySelector ? app.querySelector('.mapsvg .ship') : null;
+    if (ship && ship.getAttribute && ship.getAttribute('data-from')) {
+      var toT = ship.style.transform, fromT = ship.getAttribute('data-from');
+      ship.style.transform = fromT;
+      raf(function () { raf(function () { ship.style.transform = toT; }); });
+    }
+  } catch (e) {}
+}
 function render() {
   if (S && S.phase === 'end' && !S.flags.test && !S.flags.journeyDone) { S.flags.journeyDone = true; SR.set('hmg01done', '1'); }   // round 66 (T11): one completed journey unlocks the saga-of-old paste box
   var app = document.getElementById('app');
   var focusCap = captureFocus(app);   // Round 1 UX: remember the keyboard-focused control before the swap
+  var barFrom = captureBars(app);   // Round 3 juice: bar widths before the swap, so they can transition to the new ones
   if (S && S.phase !== 'hub' && S.phase !== 'hub3') showMap = false;   // round 69: the chart toggle lives on the hub cards only
   if (inHelp) { app.innerHTML = viewHelp(); restoreFocus(app, focusCap); return; }
   var keep = keepScroll; keepScroll = false;
@@ -1052,6 +1112,7 @@ function render() {
   else { inTitle = true; h = viewTitle(); }
   app.innerHTML = h;
   if (!keep) window.scrollTo(0, 0);   // Round 1 UX: no more blur-on-every-render; keyboard focus is restored below
+  juiceAfterRender(app, barFrom, keep);   // Round 3 juice: card enter (view changes only), bars + ship FLIP
   restoreFocus(app, focusCap);
 }
 if (SR.get(KEY)) loadSlot();   // boot: restore the skippers' board from the save slot
