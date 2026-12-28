@@ -2,7 +2,7 @@
 // fresh copies from the network when there is one. Only same-origin GETs are touched:
 // the shared skippers' board (Supabase) and anything else cross-origin sails past
 // untouched, so the board is never served stale and its errors are never cached.
-var CACHE = 'holmgard-0.13';   // PWA hardening: full app-shell precache + same-origin-only fetch (was 0.12, round 72)
+var CACHE = 'holmgard-0.14';   // Round 1 UX shell changes (was 0.13, PWA hardening)
 var SHELL = [
   './',
   './index.html',

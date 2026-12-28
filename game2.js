@@ -118,18 +118,21 @@ function viewTitle() {
   var b = '<div class="logo serif">HOLMGARD <b>AND BEYOND</b></div>' +
     '<div class="sub">0.4 \u2014 The Road to Miklagard \u00b7 950</div>' +
     '<div class="card"><p class="hint center">Prototype: the skerry crossing out of Birka to the lake landing at Aldeigjuborg, and at the landing the road forks \u2014 south by the river to Holmgard and the Greek sea to Miklagard, or east on the Volga venture: the Volkhov and the Msta corridor, Timerevo, Bulgar, Itil, and the narrated caravan to Baghdad.</p>';
-  b += '<button class="primary" onclick="newGame()">A new crossing</button>';
+  // Round 1 UX: Resume is primary+first when a run is saved; a new crossing is demoted
+  // and needs a second tap before it abandons the saved run (no confirm with no save).
+  newArmed = false;
+  var st0 = saved ? loadSlot() : null;
+  var hasResume = !!(st0 && st0.phase && st0.phase !== 'end');
+  if (hasResume) b += '<button class="primary" onclick="resumeGame()">Resume the crossing \u2014 Day ' + st0.day + '</button>';
+  b += '<button' + (hasResume ? '' : ' class="primary"') + ' onclick="newCrossing(this)">A new crossing' +
+    (hasResume ? ' <span class="mut">\u2014 abandons the Day ' + st0.day + ' crossing</span>' : '') + '</button>';
   b += '<button class="small" onclick="showHelp(\'title\')">How to play</button>';
   if (ps && ps.tag === SAGATAG) b += '<button onclick="newGame(' + ps.sd + ')">Retry the same fate \u2014 Saga \u2116 ' + ps.sd + '</button>';
   else if (seed) b += '<p class="mut" style="font-size:13px;margin:6px 0 0">Saga \u2116 ' + (/^\d{1,10}$/.test(String(seed).trim()) ? seed : '?') + ' belongs to an older telling \u2014 it will not be read again.</p>';
   if (SR.get('hmg01done')) b +=   // round 66 (T11): after one completed journey, the saga of old can be heard by number
     '<div style="margin-top:10px"><p class="hint center" style="margin:0 0 6px">Hear the saga of old \u2014 paste a number, walk its road again:</p>' +
-    '<div style="display:flex;gap:6px"><input id="sagain" placeholder="Saga \u2116" style="flex:1;padding:8px;border:1px solid #3a4149;background:#14181d;color:#e8e0d0;border-radius:6px" />' +
-    '<button class="small" onclick="sagaGo()">Hear it</button></div></div>';
-  if (saved) {
-    var st = loadSlot();
-    if (st && st.phase && st.phase !== 'end') b += '<button onclick="resumeGame()">Resume the crossing \u2014 Day ' + st.day + '</button>';
-  }
+    '<div style="display:flex;gap:6px;align-items:stretch"><input id="sagain" class="sagainput" placeholder="Saga \u2116" />' +
+    '<button class="small pill" onclick="sagaGo()">Hear it</button></div></div>';
   b += '</div>';
   b += '<details style="margin-top:12px"><summary class="mut" style="font-size:13px">Test jumps \u2014 start mid-road (not scored on the skippers\u2019 board)</summary>' +
     '<p class="mut" style="font-size:13px;margin:8px 0">Each jump lands you in the hub before that stage with a full company, an average purse, and the day an average run reaches it.</p>' +
@@ -155,6 +158,21 @@ function viewTitle() {
     '</details>';
   // round 63, his call: the global skippers' board is hidden from the title for now \u2014 only the exact leg's board rides, at each leg's end
   return b;
+}
+var newArmed = false;   // Round 1 UX: first tap on "A new crossing" arms it, second tap starts (only when a save would be lost)
+function newCrossing(btn) {
+  var st = SR.get(KEY) ? loadSlot() : null;
+  if (!st || !st.phase || st.phase === 'end' || newArmed) { newArmed = false; newGame(); return; }
+  newArmed = true;
+  if (btn) {
+    btn.className = 'primary';
+    btn.innerHTML = 'Tap again to abandon Day ' + st.day + ' and start anew';
+    setTimeout(function () {   // disarm if the second tap never comes; restore the label if it is still on screen
+      if (!newArmed) return;
+      newArmed = false;
+      if (btn.isConnected) { btn.className = ''; btn.innerHTML = 'A new crossing <span class="mut">\u2014 abandons the Day ' + st.day + ' crossing</span>'; }
+    }, 5000);
+  }
 }
 function resumeGame() {
   var st = SR.get(KEY) ? loadSlot() : null;
@@ -679,12 +697,14 @@ var toastT = null;
 function toast(msg) {
   if (!document.createElement || !document.body) return;   // headless verify harness: silently skip
   var box = document.getElementById('toastbox');
-  if (!box) { box = document.createElement('div'); box.id = 'toastbox'; document.body.appendChild(box); }
+  if (!box) { box = document.createElement('div'); box.id = 'toastbox'; if (box.setAttribute) { box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite'); } document.body.appendChild(box); }
   box.innerHTML = '<div>' + msg + '</div>';
   if (toastT) clearTimeout(toastT);
-  toastT = setTimeout(function () { box.innerHTML = ''; }, 2400);
+  // Round 1 UX: longer deltas stay up longer (2.4s floor for a short note, ~45ms/char, 6s cap)
+  var ms = Math.min(6000, Math.max(2400, 1600 + String(msg).length * 45));
+  toastT = setTimeout(function () { box.innerHTML = ''; }, ms);
 }
-function snap() { return { s: S.silver, d: S.food, h: S.hull, f: S.furs, c: S.captives, g: S.freight || 0, m: S.morale, k: S.greek || 0, wx: S.wax || 0, bd: S.beads || 0, w: S.crew.filter(function (c) { return !c.dead && c.hp < 2; }).length, x: S.crew.filter(function (c) { return c.dead; }).length }; }   // round 56: the crew's hurt counts in the felt-answer snapshot (round 65: wax and beads ride the snapshot)
+function snap() { return { s: S.silver, d: S.food, h: S.hull, f: S.furs, c: S.captives, g: S.freight || 0, m: S.morale, k: S.greek || 0, am: S.amber || 0, wx: S.wax || 0, bd: S.beads || 0, w: S.crew.filter(function (c) { return !c.dead && c.hp < 2; }).length, x: S.crew.filter(function (c) { return c.dead; }).length }; }   // round 56: the crew's hurt counts in the felt-answer snapshot (round 65: wax and beads ride the snapshot)
 function actToast(b) {
   var t = [];
   if (S.silver !== b.s) t.push(((S.silver - b.s > 0) ? '+' : '') + (S.silver - b.s) + ' dirhams');
@@ -694,6 +714,7 @@ function actToast(b) {
   if (S.captives !== b.c) t.push(((S.captives - b.c > 0) ? '+' : '') + (S.captives - b.c) + (S.captives - b.c === 1 ? ' captive' : ' captives'));
   if ((S.freight || 0) !== b.g) t.push((((S.freight || 0) - b.g > 0) ? '+' : '') + ((S.freight || 0) - b.g) + ' freight');
   if ((S.greek || 0) !== b.k) t.push((((S.greek || 0) - b.k > 0) ? '+' : '') + (S.greek || 0) - b.k + ((S.greek || 0) - b.k === 1 ? ' Greek bale' : ' Greek bales'));
+  if ((S.amber || 0) !== b.am) t.push((((S.amber || 0) - b.am > 0) ? '+' : '') + ((S.amber || 0) - b.am) + (((S.amber || 0) - b.am === 1 || (S.amber || 0) - b.am === -1) ? ' amber bale' : ' amber bales'));   // Round 1 UX: amber rides the snapshot (buying amber used to toast only the cost)
   if ((S.wax || 0) !== b.wx) t.push((((S.wax || 0) - b.wx > 0) ? '+' : '') + ((S.wax || 0) - b.wx) + ' wax');
   if ((S.beads || 0) !== b.bd) t.push((((S.beads || 0) - b.bd > 0) ? '+' : '') + ((S.beads || 0) - b.bd) + ' beads');
   var nd = S.crew.filter(function (c) { return c.dead; }).length;
@@ -923,11 +944,44 @@ function mapSVG(s, routeOnly, destLabel) {
 var showMap = false;
 function toggleMap() { showMap = !showMap; render(); }   // round 69: the hub chart toggle
 
+// Round 1 UX: focus survives the innerHTML swap for keyboard play. Modality is tracked so
+// touch/mouse taps never get focus stolen back, and initial load (focus on <body>) is untouched.
+var lastModality = '';
+if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('keydown', function () { lastModality = 'keyboard'; }, true);
+  document.addEventListener('pointerdown', function () { lastModality = 'pointer'; }, true);
+  document.addEventListener('touchstart', function () { lastModality = 'pointer'; }, true);
+}
+function captureFocus(app) {
+  try {
+    var ae = document.activeElement;
+    if (!ae || ae === document.body || !app.contains || !app.contains(ae)) return null;
+    if (lastModality === 'pointer') return null;
+    if (lastModality !== 'keyboard' && ae.matches && !ae.matches(':focus-visible')) return null;
+    return { id: ae.id || '', tag: ae.tagName || '',
+      onclick: (ae.getAttribute && ae.getAttribute('onclick')) || '',
+      text: (ae.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80) };
+  } catch (e) { return null; }
+}
+function restoreFocus(app, cap) {
+  if (!cap || !app.querySelectorAll) return;
+  try {
+    var els = app.querySelectorAll('button, input, summary, a[href], [tabindex]');
+    var pick = null, i, el;
+    for (i = 0; i < els.length && !pick; i++) { el = els[i]; if (cap.id && el.id === cap.id) pick = el; }
+    for (i = 0; i < els.length && !pick; i++) { el = els[i]; if (cap.onclick && el.getAttribute && el.getAttribute('onclick') === cap.onclick) pick = el; }
+    for (i = 0; i < els.length && !pick; i++) { el = els[i]; if (el.tagName === cap.tag && (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80) === cap.text) pick = el; }
+    if (!pick) pick = app.querySelector('button.primary') || els[0] || null;   // the control is gone (cast off, day turned): land on the main action, not <body>
+    if (pick && pick.focus) { try { pick.focus({ preventScroll: true }); } catch (e2) { pick.focus(); } }
+  } catch (e) {}
+}
+
 function render() {
   if (S && S.phase === 'end' && !S.flags.test && !S.flags.journeyDone) { S.flags.journeyDone = true; SR.set('hmg01done', '1'); }   // round 66 (T11): one completed journey unlocks the saga-of-old paste box
   var app = document.getElementById('app');
+  var focusCap = captureFocus(app);   // Round 1 UX: remember the keyboard-focused control before the swap
   if (S && S.phase !== 'hub' && S.phase !== 'hub3') showMap = false;   // round 69: the chart toggle lives on the hub cards only
-  if (inHelp) { app.innerHTML = viewHelp(); return; }
+  if (inHelp) { app.innerHTML = viewHelp(); restoreFocus(app, focusCap); return; }
   var keep = keepScroll; keepScroll = false;
   var h;
   if (inTitle) h = viewTitle();
@@ -940,11 +994,8 @@ function render() {
   else if (S.phase === 'end') h = header() + viewEnd();
   else { inTitle = true; h = viewTitle(); }
   app.innerHTML = h;
-  if (!keep) {
-    var ae = document.activeElement;
-    if (ae && ae.blur) { try { ae.blur(); } catch (e) {} }
-    window.scrollTo(0, 0);
-  }
+  if (!keep) window.scrollTo(0, 0);   // Round 1 UX: no more blur-on-every-render; keyboard focus is restored below
+  restoreFocus(app, focusCap);
 }
 if (SR.get(KEY)) loadSlot();   // boot: restore the skippers' board from the save slot
 if (typeof navigator !== 'undefined' && navigator.serviceWorker) { try { navigator.serviceWorker.register('./sw.js'); } catch (e) {} }   // offline cache after first load
