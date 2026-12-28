@@ -41,9 +41,10 @@ for (const road of ['south', 'east', 'truso', 'san']) {
   ok(svg.indexOf('class="edge') >= 0, road + ': edges drawn');
   ok(svg.indexOf('\u2248') >= 0 && / d<\/text>/.test(svg), road + ': approx-day pills');
   ok(svg.indexOf('marks') < 0, road + ': no marks anywhere');
+  const full = g.mapSVG({ road: road, phase: 'end', leg: 3, sub: 1, progress: 100 }, true);
   chains[road].forEach(id => {
     const label = LABELS[id] || (id.charAt(0).toUpperCase() + id.slice(1));
-    ok(svg.indexOf(label) >= 0, road + ': node label ' + label);
+    ok(full.indexOf(label) >= 0, road + ': node label ' + label + ' (full chart; cropped charts omit off-frame labels, Round 4)');
   });
 }
 ok(g.mapSVG({ phase: 'day', leg: 3, sub: 2, progress: 40 }, false).indexOf('Smaleskja') >= 0, 'saga name Smaleskja on the south chart');
@@ -146,16 +147,66 @@ Date.now = realNow;
   ok(typeof g.MAPTREEP === 'string' && g.MAPTREEP.indexOf('data:image/png;base64,') === 0, 'round 72: the taiga pine sprite');
   ok(typeof g.MAPTREEB === 'string' && g.MAPTREEB.indexOf('data:image/png;base64,') === 0, 'round 72: the broadleaf sprite');
   ok(svg.indexOf('feTurbulence') < 0, 'round 72: no filter parchment left');
-  ok((svg.match(/edge ghost/g) || []).length === 13, 'round 72: east + truso + san ghost edges on the south chart');
+  ok((svg.match(/edge ghost/g) || []).length === 9, 'round 4: only the dormant truso + san roads ghost on leg 1 — the east road is still open');
   ok(svg.indexOf('scale(-1,1)') >= 0, 'round 72: the knarr mirrored eastward, keel down');
   ok(svg.indexOf('rotate(180deg)') < 0, 'round 72: no keel-up spin');
   ok(g.MAPN.miklagard.x === 40.2 && g.MAPN.miklagard.y === 43.6, 'round 72: Miklagard at the real-projected place');
   ok(g.MAPN.birka.x === 13.9 && g.MAPN.birka.y === 7.7, 'round 72: Birka on Björkö');
   ok(g.MAPN.baghdad.x === 75.7 && g.MAPN.baghdad.y === 58.4, 'round 72: Baghdad round the Caspian\u2019s shoulder');
-  ok(svg.indexOf('x="37.7" y="42.8"') >= 0, 'round 72: Miklagard\u2019s name placed by the solver');
+  ok(g.mapSVG({ phase: 'end', leg: 3, sub: 4, progress: 100 }, true, 'Miklagard').indexOf('x="37.7" y="42.8"') >= 0, 'round 72: Miklagard\u2019s name placed by the solver (full chart; cropped charts omit off-frame labels, Round 4)');
   ok(svg.indexOf('text-anchor="start"') >= 0 && svg.indexOf('text-anchor="end"') >= 0, 'round 72: labels ride their solved anchors');
   const wg = g.mapSVG({ road: 'truso', phase: 'day', leg: 3, sub: 4, progress: 50 }, false);
   ok(wg.indexOf('rotate(0deg)') >= 0 && wg.indexOf('scale(1,1)') >= 0, 'round 72: the westward hop mirrors the knarr, keel down');
 }
+
+// 9. Round 4 (review): fork honesty + the cropped daily chart
+{
+  const edgeCls = (svg, x1, y1, x2, y2) => {
+    const m = svg.match(new RegExp('class="(edge[^"]*)" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"'));
+    return m ? m[1] : null;
+  };
+  // leg 1: the Ladoga fork is ahead — south and east carry equal ink, neither ghosted, title names the fork
+  const leg1 = g.mapSVG({ phase: 'day', leg: 1, progress: 30 }, false);
+  ok(edgeCls(leg1, 47.2, 8.7, 45.4, 9.6) === 'edge', 'round 4 leg1: Aldeigjuborg to Holmgard open ink, not coloured as chosen');
+  ok(edgeCls(leg1, 47.2, 8.7, 65.2, 11.4) === 'edge', 'round 4 leg1: Aldeigjuborg to Timerevo (east) equally open');
+  ok(edgeCls(leg1, 13.9, 7.7, 47.2, 8.7) === 'edge cur', 'round 4 leg1: the skerry road rides amber');
+  ok(leg1.indexOf('The fork of the roads') >= 0, 'round 4 leg1: title names the fork, not the south road');
+  // the Aldeigjuborg hub: decision point — travelled water solid, both branches open, nothing amber
+  const hub = g.mapSVG({ phase: 'hub', leg: 1, progress: 100 }, false);
+  ok(edgeCls(hub, 13.9, 7.7, 47.2, 8.7) === 'edge done', 'round 4 hub: Birka to Aldeigjuborg solid (travelled)');
+  ok(edgeCls(hub, 47.2, 8.7, 45.4, 9.6) === 'edge' && edgeCls(hub, 47.2, 8.7, 65.2, 11.4) === 'edge', 'round 4 hub: both branches equal ink');
+  ok(hub.indexOf('edge cur') < 0, 'round 4 hub: no amber leg before the choice');
+  // leg 2: cast off south — the east road ghosts only now
+  const leg2 = g.mapSVG({ phase: 'day', leg: 2, progress: 40 }, false);
+  ok(edgeCls(leg2, 47.2, 8.7, 65.2, 11.4) === 'edge ghost', 'round 4 leg2: east road ghosted after the fork is passed');
+  ok(edgeCls(leg2, 47.2, 8.7, 45.4, 9.6) === 'edge cur', 'round 4 leg2: the Holmgard leg rides amber');
+  // east chosen at the landing: the south road ghosts, the Volga leg rides amber
+  const east = g.mapSVG({ road: 'east', phase: 'hub3', leg: 3, sub: 1, hub: 'aldeigjuborg', progress: 0 }, false);
+  ok(edgeCls(east, 47.2, 8.7, 45.4, 9.6) === 'edge ghost', 'round 4 east: Holmgard track ghosted once east is chosen');
+  ok(edgeCls(east, 47.2, 8.7, 65.2, 11.4) === 'edge cur', 'round 4 east: the Timerevo leg rides amber');
+  // cropped daily chart: leg 2 window holds the fork cluster at readable scale; ending keeps the full world
+  const vb = leg2.match(/viewBox="([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)"/);
+  ok(!!vb && parseFloat(vb[3]) === 40, 'round 4: daily chart crops to a 40-unit window');
+  ok(leg2.indexOf('--ms:0.4') >= 0, 'round 4: ink and type counter-scale inside the crop');
+  const vx = parseFloat(vb[1]), vy = parseFloat(vb[2]), vw = parseFloat(vb[3]), vh = parseFloat(vb[4]);
+  ok(45.4 >= vx && 47.2 <= vx + vw && 8.7 >= vy && 9.6 <= vy + vh, 'round 4: Aldeigjuborg and Holmgard both inside the leg-2 crop');
+  const endFull = g.mapSVG({ phase: 'end', leg: 1, progress: 100 }, true, 'Aldeigjuborg');
+  ok(endFull.indexOf('viewBox="0 0 100 62"') >= 0, 'round 4: ending chart keeps the full world');
+  ok((endFull.match(/edge done/g) || []).length === 1, 'round 4: an Aldeigjuborg ending solids only the travelled leg');
+  // labels of in-frame towns never clip at the crop edge: Timerevo flips to the
+  // west side of its town on the hub chart instead of running off the right edge
+  ok(/text-anchor="end">Timerevo<\/text>/.test(hub), 'round 4 hub: Timerevo label flipped inside the crop');
+  const ald = leg1.match(/<text class="nlabel" x="([\d.]+)" y="[\d.]+" text-anchor="middle">Aldeigjuborg<\/text>/);
+  ok(!!ald && parseFloat(ald[1]) < 47.2, 'round 4 leg1: Aldeigjuborg label clamped off the right edge');
+  ok(leg1.indexOf('>Praha</text>') < 0 && hub.indexOf('The Dniester mouth</text>') < 0, 'round 4: off-crop town labels are omitted, not clipped fragments');
+  ok((leg1.match(/class="epill"/g) || []).length === 2, 'round 4 leg1: only in-crop hops carry day pills');
+  ok((hub.match(/class="epill"/g) || []).length === 3, 'round 4 hub: only in-crop hops carry day pills');
+  // the dormant Krakow fork (test jumps): San open at the hub, ghost once the Praha road is taken
+  const krk = g.mapSVG({ road: 'truso', phase: 'hub3', leg: 3, sub: 4, hub: 'krakow', progress: 0 }, false);
+  ok(edgeCls(krk, 19.4, 26, 25.9, 26.6) === 'edge', 'round 4 krakow hub: San road open at the fork');
+  const pra = g.mapSVG({ road: 'truso', phase: 'day', leg: 3, sub: 4, progress: 30 }, false);
+  ok(edgeCls(pra, 19.4, 26, 25.9, 26.6) === 'edge ghost', 'round 4 praha road: San ghosted once past the fork');
+}
+
 console.log(fails === 0 ? 'MAP ALL PASS' : 'MAP FAILURES: ' + fails);
 process.exit(fails === 0 ? 0 : 1);

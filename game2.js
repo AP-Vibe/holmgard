@@ -833,7 +833,7 @@ function jumpTest(kind) {
 var MAPN = {
   birka: { x: 13.9, y: 7.7, lx: 18.9, ly: 6.9, la: 'start', label: 'Birka' },
   aldeigjuborg: { x: 47.2, y: 8.7, lx: 47.2, ly: 5.3, label: 'Aldeigjuborg' },
-  holmgard: { x: 45.4, y: 9.6, lx: 42.9, ly: 10.6, la: 'end', label: 'Holmgard' },
+  holmgard: { x: 45.4, y: 9.6, lx: 41.9, ly: 11.2, la: 'end', label: 'Holmgard' },   // Round 4: label clear of the knarr at the fork hub,
   gnezdovo: { x: 47.2, y: 16.9, lx: 49.7, ly: 16.1, la: 'start', label: 'Smaleskja' },
   kiev: { x: 43.7, y: 25.3, lx: 46.2, ly: 24.5, la: 'start', label: 'Kiev' },
   cherson: { x: 50.5, y: 36.6, lx: 53, ly: 35.8, la: 'start', label: 'Cherson' },
@@ -944,78 +944,172 @@ function mapState(s) {
   }
   return { road: road, chain: chain, idx: idx, frac: frac };
 }
-function mapSVG(s, routeOnly, destLabel) {
-  var st = mapState(s);
-  var chain = st.chain, R = MAPR[st.road];
-  var shipIdx = st.idx, shipFrac = st.frac;
+// Round 4 (review): fork honesty. The chart used to default a blank s.road to
+// 'south', inking the whole river road to Miklagard and ghosting the east road
+// from day 1 — pre-deciding the Aldeigjuborg fork while it was still open.
+// mapPlan derives what is travelled, what is current, and which roads are
+// still open from leg/road/sub/phase alone (render-only, no save change):
+// open branches carry equal dashed ink, only travelled water goes solid, the
+// current leg rides amber, and a road ghosts only once its fork is passed.
+function mapEdges(rd) { var c = MAPR[rd].chain, out = []; for (var i = 0; i < c.length - 1; i++) out.push(c[i] + '>' + c[i + 1]); return out; }
+function mapPlan(s, routeOnly, destLabel) {
+  var road = s.road || null, leg = s.leg || 1, sub = s.sub || 1, phase = s.phase || 'day';
+  var done = {}, open = {}, cur = null, shipNode = null, title = null, fork = false;
+  function markDone(rd, from, to) { var e = mapEdges(rd); for (var i = from; i < to && i < e.length; i++) done[e[i]] = 1; }
   if (routeOnly) {
-    shipIdx = chain.length - 1; shipFrac = 0;
+    var taken = road || 'south'; open[taken] = 1; title = MAPR[taken].title;
+    var chain = MAPR[taken].chain, di = chain.length - 1;
     if (destLabel) {
       var want = String(destLabel).toLowerCase().replace(/[^a-z]/g, '');
-      for (var i = 0; i < chain.length; i++) if (MAPN[chain[i]].label.toLowerCase().replace(/[^a-z]/g, '') === want) { shipIdx = i; break; }
-      if (/dniester/.test(String(destLabel).toLowerCase()) && chain.indexOf('deltadni') >= 0) shipIdx = chain.indexOf('deltadni');
+      for (var i = 0; i < chain.length; i++) if (MAPN[chain[i]].label.toLowerCase().replace(/[^a-z]/g, '') === want) { di = i; break; }
+      if (/dniester/.test(String(destLabel).toLowerCase()) && chain.indexOf('deltadni') >= 0) di = chain.indexOf('deltadni');
     }
+    if (taken === 'east') done['birka>aldeigjuborg'] = 1;
+    if (taken === 'san') markDone('truso', 0, 3);
+    markDone(taken, 0, di);   // only the water actually travelled goes solid — the road beyond the landing ghosts
+    shipNode = chain[di];
+    return { done: done, open: open, cur: null, shipNode: shipNode, title: title, fork: false, frac: 0, roadKey: taken };
   }
-  var a = MAPN[chain[shipIdx]];
-  var b = MAPN[chain[Math.min(chain.length - 1, shipIdx + 1)]];
-  var sx = a.x + (b.x - a.x) * shipFrac, sy = a.y + (b.y - a.y) * shipFrac;
-  var ang = Math.round(Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI);
+  if (phase === 'hub') {   // the Aldeigjuborg landing: south and east both still open, neither inked over the other
+    done['birka>aldeigjuborg'] = 1; open.south = 1; open.east = 1; shipNode = 'aldeigjuborg'; fork = true;
+  } else if (road === 'east') {
+    open.east = 1; done['birka>aldeigjuborg'] = 1;
+    var ei = Math.max(0, Math.min(3, sub - 1)); markDone('east', 0, ei);
+    cur = mapEdges('east')[ei]; shipNode = MAPR.east.chain[ei];
+  } else if (road === 'truso') {
+    open.truso = 1;
+    var ti = Math.max(0, Math.min(3, sub - 1)); markDone('truso', 0, ti);
+    cur = mapEdges('truso')[ti]; shipNode = MAPR.truso.chain[ti];
+    if (sub <= 3 || (phase === 'hub3' && s.hub === 'krakow')) open.san = 1;   // the Krakow fork, until the Praha road is taken
+    if (phase === 'hub3' && s.hub === 'krakow') fork = true;
+  } else if (road === 'san') {
+    open.san = 1; markDone('truso', 0, 3);
+    var si = Math.max(0, Math.min(4, sub - 1)); markDone('san', 0, si);
+    cur = mapEdges('san')[si]; shipNode = MAPR.san.chain[si];
+  } else if (leg === 1) {   // the skerry road, the Ladoga fork still ahead: south and east equal
+    open.south = 1; open.east = 1; fork = true; shipNode = 'birka';
+    if (phase !== 'intro') cur = 'birka>aldeigjuborg';
+  } else if (leg === 2) {   // cast off upriver: the east road is behind her now
+    open.south = 1; done['birka>aldeigjuborg'] = 1;
+    cur = 'aldeigjuborg>holmgard'; shipNode = 'aldeigjuborg';
+  } else {   // leg 3, the river road south
+    open.south = 1;
+    var idx = Math.max(2, Math.min(5, sub + 1)); markDone('south', 0, idx);
+    cur = mapEdges('south')[idx]; shipNode = MAPR.south.chain[idx];
+  }
+  if (!title) title = fork ? 'The fork of the roads' : MAPR[road || 'south'].title;
+  var frac = (phase === 'hub' || phase === 'hub3' || phase === 'intro') ? 0 : Math.max(0, Math.min(100, s.progress || 0)) / 100;
+  return { done: done, open: open, cur: cur, shipNode: shipNode, title: title, fork: fork, frac: frac, roadKey: Object.keys(open).sort().join('+') };
+}
+function mapSVG(s, routeOnly, destLabel) {
+  var plan = mapPlan(s, routeOnly, destLabel);
+  var a = MAPN[plan.shipNode], sx = a.x, sy = a.y, ang = 0, curA = null, curB = null;
+  if (plan.cur) {
+    var p = plan.cur.split('>'); curA = MAPN[p[0]]; curB = MAPN[p[1]];
+    sx = curA.x + (curB.x - curA.x) * plan.frac; sy = curA.y + (curB.y - curA.y) * plan.frac;
+    ang = Math.round(Math.atan2(curB.y - curA.y, curB.x - curA.x) * 180 / Math.PI);
+  }
   var mir = 'scale(-1,1)';
   if (Math.cos(ang * Math.PI / 180) < 0) { ang += ang > 0 ? -180 : 180; mir = 'scale(1,1)'; }   // round 72: real roads run west too — the knarr mirrors instead of spinning keel-up
-  var h = '<svg class="mapsvg" viewBox="0 0 100 62" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + R.title + '">';
+  // Round 4 (review): the daily chart crops to the waters around the knarr and
+  // the next hub instead of the whole Birka-to-Baghdad world — at phone width
+  // Aldeigjuborg and Holmgard sat ~8px apart on the full chart, the fork
+  // cluster illegible. Hubs crop wider (the decision view, both branches in
+  // frame); the ending card keeps the full-world portrait. Type, ink and
+  // glyphs counter-scale by k so they hold their phone size inside the crop.
+  var vx = 0, vy = 0, vw = 100, vh = 62;
+  if (!routeOnly) {
+    var fx = sx, fy = sy;
+    if (curA && curB) { fx = (curA.x + curB.x) / 2; fy = (curA.y + curB.y) / 2; }
+    vw = (s.phase === 'hub' || s.phase === 'hub3') ? 52 : 40;
+    if (curA && curB) vw = Math.max(vw, Math.abs(curB.x - curA.x) + 12, Math.abs(curB.y - curA.y) / 0.62 + 10);
+    vw = Math.min(100, vw); vh = vw * 0.62;
+    vx = Math.max(0, Math.min(100 - vw, fx - vw / 2));
+    vy = Math.max(0, Math.min(62 - vh, fy - vh / 2));
+  }
+  var k = vw / 100;
+  function n2(v) { return Math.round(v * 100) / 100; }
+  var h = '<svg class="mapsvg" viewBox="' + n2(vx) + ' ' + n2(vy) + ' ' + n2(vw) + ' ' + n2(vh) + '" style="--ms:' + k + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + plan.title + '">';
   h += '<image href="' + MAPPLATE + '" x="0" y="0" width="100" height="62" preserveAspectRatio="none"/>';   // round 70: the honey-vellum plate is the ground
   h += GEO;   // round 72: the inked world — real coastlines, lakes and rivers
-  h += '<defs><image id="treeP" href="' + MAPTREEP + '" width="1.6" height="1.2"/><image id="treeB" href="' + MAPTREEB + '" width="1.7" height="1.4"/></defs>';
+  h += '<defs><image id="treeP" href="' + MAPTREEP + '" width="' + n2(1.6 * k) + '" height="' + n2(1.2 * k) + '"/><image id="treeB" href="' + MAPTREEB + '" width="' + n2(1.7 * k) + '" height="' + n2(1.4 * k) + '"/></defs>';
   h += TREETAG;   // round 72: painted trees on the forest lands
-  h += '<rect x="1" y="1" width="98" height="60" fill="none" stroke="#4a3b28" stroke-width="0.8"/>';
-  h += '<rect x="2.2" y="2.2" width="95.6" height="57.6" fill="none" stroke="#4a3b28" stroke-width="0.3"/>';
-  for (var rd in MAPR) {   // round 71: the roads not ridden stay on the chart, faint
-    if (rd === st.road) continue;
-    var gc = MAPR[rd].chain;
-    for (var ge = 0; ge < gc.length - 1; ge++) {
-      var q1 = MAPN[gc[ge]], q2 = MAPN[gc[ge + 1]];
-      h += '<line class="edge ghost" x1="' + q1.x + '" y1="' + q1.y + '" x2="' + q2.x + '" y2="' + q2.y + '"/>';
+  h += '<rect x="' + n2(vx + k) + '" y="' + n2(vy + k) + '" width="' + n2(vw - 2 * k) + '" height="' + n2(vh - 2 * k) + '" fill="none" stroke="#4a3b28" stroke-width="' + n2(0.8 * k) + '"/>';
+  h += '<rect x="' + n2(vx + 2.2 * k) + '" y="' + n2(vy + 2.2 * k) + '" width="' + n2(vw - 4.4 * k) + '" height="' + n2(vh - 4.4 * k) + '" fill="none" stroke="#4a3b28" stroke-width="' + n2(0.3 * k) + '"/>';
+  // edges in ink order: ghost roads first, then open branches, travelled, current
+  var edgeList = [];
+  for (var rd in MAPR) {
+    var es = mapEdges(rd);
+    for (var e = 0; e < es.length; e++) {
+      var key = es[e], cls = plan.done[key] ? 'done' : (key === plan.cur ? 'cur' : (plan.open[rd] ? '' : 'ghost'));
+      edgeList.push({ key: key, rd: rd, cls: cls });
     }
-    gc.forEach(function (id) {
-      var n2 = MAPN[id];
-      h += '<g class="town ghost"><path d="M' + (n2.x - 1.7) + ',' + (n2.y + 1.1) + ' h3.4 v-2 l-1.7,-1.5 l-1.7,1.5 z"/></g>';
-      h += '<text class="nlabel ghost" x="' + n2.lx + '" y="' + n2.ly + '"' + (n2.la ? ' text-anchor="' + n2.la + '"' : '') + '>' + n2.label + '</text>';
+  }
+  ['ghost', '', 'done', 'cur'].forEach(function (pass) {
+    edgeList.forEach(function (ed) {
+      if (ed.cls !== pass) return;
+      var q = ed.key.split('>'), n1 = MAPN[q[0]], n2p = MAPN[q[1]];
+      var cls = 'edge' + (ed.cls ? ' ' + ed.cls : '') + (ed.key === 'itil>baghdad' && ed.cls !== 'ghost' ? ' land' : '');
+      h += '<line class="' + cls + '" x1="' + n1.x + '" y1="' + n1.y + '" x2="' + n2p.x + '" y2="' + n2p.y + '"/>';
     });
-  }
-  for (var e = 0; e < chain.length - 1; e++) {
-    var n1 = MAPN[chain[e]], n2 = MAPN[chain[e + 1]];
-    var cls = 'edge';
-    if (routeOnly || e < st.idx) cls += ' done';
-    else if (e === st.idx) cls += ' cur';
-    if (chain[e] === 'itil' && chain[e + 1] === 'baghdad') cls += ' land';
-    h += '<line class="' + cls + '" x1="' + n1.x + '" y1="' + n1.y + '" x2="' + n2.x + '" y2="' + n2.y + '"/>';
-    var d = MAPD[chain[e] + '>' + chain[e + 1]];
-    if (d && Math.hypot(n2.x - n1.x, n2.y - n1.y) >= 9) {   // round 72: pills ride the long hops — the short ones read clean without them
-      var mx = (n1.x + n2.x) / 2, my = (n1.y + n2.y) / 2 - 3.3;
-      var po = PILLOFF[chain[e] + '>' + chain[e + 1]];
-      if (po) { mx += po[0]; my += po[1]; }   // round 72: the solver's slide, clear of names and marks
-      h += '<g class="epill" transform="translate(' + mx.toFixed(1) + ',' + my.toFixed(1) + ')"><rect x="-4.6" y="-2.1" width="9.2" height="4.2" rx="2.1"/><text y="1.05">\u2248' + d + ' d</text></g>';
-    }
-  }
-  chain.forEach(function (id) {
-    var n = MAPN[id];
-    h += '<g class="town"><path d="M' + (n.x - 1.7) + ',' + (n.y + 1.1) + ' h3.4 v-2 l-1.7,-1.5 l-1.7,1.5 z"/></g>';
-    h += '<text class="nlabel" x="' + n.lx + '" y="' + n.ly + '"' + (n.la ? ' text-anchor="' + n.la + '"' : '') + '>' + n.label + '</text>';   // round 72: the solver's placement — clear of pills, marks and each other
   });
-  var cn = MAPN[chain[shipIdx]];
-  h += '<circle class="ring" cx="' + cn.x + '" cy="' + cn.y + '" r="3"/>';
+  // day pills ride the open and current hops — the decision-relevant water
+  edgeList.forEach(function (ed) {
+    if (ed.cls === 'ghost' || ed.cls === 'done') return;
+    var q = ed.key.split('>'), n1 = MAPN[q[0]], n2p = MAPN[q[1]];
+    var d = MAPD[ed.key];
+    if (d && Math.hypot(n2p.x - n1.x, n2p.y - n1.y) >= 9) {   // round 72: pills ride the long hops — the short ones read clean without them
+      var mx = (n1.x + n2p.x) / 2, my = (n1.y + n2p.y) / 2 - 3.3;
+      var po = PILLOFF[ed.key];
+      if (po) { mx += po[0]; my += po[1]; }   // round 72: the solver's slide, clear of names and marks
+      if (mx < vx + 5 * k || mx > vx + vw - 5 * k || my < vy + 2.6 * k || my > vy + vh - 2.6 * k) return;   // Round 4: off-crop hops carry no pill fragment
+      h += '<g class="epill" transform="translate(' + mx.toFixed(1) + ',' + my.toFixed(1) + ') scale(' + k + ')"><rect x="-4.6" y="-2.1" width="9.2" height="4.2" rx="2.1"/><text y="1.05">\u2248' + d + ' d</text></g>';
+    }
+  });
+  // towns once each: full ink if any open road or travelled water touches them
+  var townOpen = {};
+  for (var rd2 in MAPR) if (plan.open[rd2]) MAPR[rd2].chain.forEach(function (id) { townOpen[id] = 1; });
+  Object.keys(plan.done).forEach(function (key) { key.split('>').forEach(function (id) { townOpen[id] = 1; }); });
+  if (plan.cur) plan.cur.split('>').forEach(function (id) { townOpen[id] = 1; });
+  townOpen[plan.shipNode] = 1;
+  [false, true].forEach(function (wantOpen) {
+    Object.keys(MAPN).forEach(function (id) {
+      if (!!townOpen[id] !== wantOpen) return;
+      var n = MAPN[id], gcls = wantOpen ? '' : ' ghost';
+      h += '<g class="town' + gcls + '" transform="translate(' + n.x + ',' + n.y + ') scale(' + k + ')"><path d="M-1.7,1.1 h3.4 v-2 l-1.7,-1.5 l-1.7,1.5 z"/></g>';
+      // Round 4: a label whose town is in frame must not clip at the crop edge —
+      // flip its anchor to the other side of the town, or clamp it inside.
+      var lx = n.lx, ly = n.ly, la = n.la || 'middle';
+      var lw = n.label.length * (wantOpen ? 4.1 : 3.4) * k * 0.55;
+      var inFrame = n.x >= vx - 2 && n.x <= vx + vw + 2 && n.y >= vy - 2 && n.y <= vy + vh + 2;
+      // a label anchored outside the crop is not drawn at all — no clipped
+      // fragments of off-chart towns (Praha/Truso/Dniester) at the frame edge
+      if (n.lx < vx || n.lx > vx + vw || n.ly < vy || n.ly > vy + vh) return;
+      if (inFrame) {
+      if (la === 'start' && lx + lw > vx + vw - 0.5 * k && n.x - 2.5 * k - lw >= vx) { la = 'end'; lx = n.x - 2.5 * k; }
+      else if (la === 'end' && lx - lw < vx + 0.5 * k && n.x + 2.5 * k + lw <= vx + vw) { la = 'start'; lx = n.x + 2.5 * k; }
+      if (la === 'start') lx = Math.min(lx, vx + vw - lw - 0.5 * k);
+      else if (la === 'end') lx = Math.max(lx, vx + lw + 0.5 * k);
+      else lx = Math.max(vx + lw / 2 + 0.5 * k, Math.min(vx + vw - lw / 2 - 0.5 * k, lx));
+      ly = Math.max(vy + 3.4 * k, Math.min(vy + vh - 1.6 * k, ly));
+      }
+      h += '<text class="nlabel' + gcls + '" x="' + n2(lx) + '" y="' + n2(ly) + '" text-anchor="' + la + '">' + n.label + '</text>';
+    });
+  });
+  h += '<circle class="ring" cx="' + a.x + '" cy="' + a.y + '" r="' + n2(3 * k) + '"/>';
   // Round 3 juice: the knarr actually sails. Markup carries the FINAL transform (harnesses and
   // no-JS-motion readers see the true position); data-from records where she last lay so render()
   // can FLIP her across after the innerHTML swap recreates the node. Long jumps (test jumps,
   // endings, a fresh saga) teleport by design: only a short hop on the same road animates.
   var shipFrom = '';
-  if (!routeOnly && lastShip && lastShip.road === st.road && Math.hypot(sx - lastShip.x, sy - lastShip.y) > 0.05 && Math.hypot(sx - lastShip.x, sy - lastShip.y) <= 15) shipFrom = ' data-from="translate(' + lastShip.x.toFixed(1) + 'px,' + lastShip.y.toFixed(1) + 'px) rotate(' + ang + 'deg)"';
-  if (!routeOnly) lastShip = { road: st.road, x: sx, y: sy };
+  if (!routeOnly && lastShip && lastShip.road === plan.roadKey && Math.hypot(sx - lastShip.x, sy - lastShip.y) > 0.05 && Math.hypot(sx - lastShip.x, sy - lastShip.y) <= 15) shipFrom = ' data-from="translate(' + lastShip.x.toFixed(1) + 'px,' + lastShip.y.toFixed(1) + 'px) rotate(' + ang + 'deg)"';
+  if (!routeOnly) lastShip = { road: plan.roadKey, x: sx, y: sy };
   h += '<g class="ship" style="transform:translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px) rotate(' + ang + 'deg)"' + shipFrom + '><g class="shipbob">' +
-    '<image href="' + MAPSHIP + '" x="-3.25" y="-3.3" width="6.5" height="5.96" transform="' + mir + '"/></g></g>';   // round 71: the knarr mirrored, not spun — keel down, bow to the road
-  h += '<g transform="translate(5,5)"><circle r="3" fill="none" stroke="#4a3b28" stroke-width="0.4"/><path d="M0,-2.6 L0.8,0.8 L0,0.2 L-0.8,0.8 Z" fill="#a06a1f"/><text class="nlabel" x="0" y="-3.8" style="font-size:2.6px">N</text></g>';
-  h += '<g transform="translate(6,58)"><line x1="0" y1="0" x2="12" y2="0" stroke="#4a3b28" stroke-width="0.5"/><line x1="0" y1="-0.8" x2="0" y2="0.8" stroke="#4a3b28" stroke-width="0.4"/><line x1="12" y1="-0.8" x2="12" y2="0.8" stroke="#4a3b28" stroke-width="0.4"/><text class="nlabel" x="6" y="3" style="font-size:2.4px">\u2248 10 days</text></g>';
-  h += '<g transform="translate(80,5.4)"><rect x="-18" y="-2.6" width="36" height="5.2" rx="1.4" fill="#dcc48d" stroke="#4a3b28" stroke-width="0.4"/><text class="nlabel" x="0" y="1.2" style="font-size:3px">' + R.title + '</text></g>';
+    '<image href="' + MAPSHIP + '" x="' + n2(-3.25 * k) + '" y="' + n2(-3.3 * k) + '" width="' + n2(6.5 * k) + '" height="' + n2(5.96 * k) + '" transform="' + mir + '"/></g></g>';   // round 71: the knarr mirrored, not spun — keel down, bow to the road
+  h += '<g transform="translate(' + n2(vx + 5 * k) + ',' + n2(vy + 7.5 * k) + ') scale(' + k + ')"><circle r="3" fill="none" stroke="#4a3b28" stroke-width="0.4"/><path d="M0,-2.6 L0.8,0.8 L0,0.2 L-0.8,0.8 Z" fill="#a06a1f"/><text class="nlabel" x="0" y="-3.8" style="font-size:2.6px;stroke-width:1.1px">N</text></g>';
+  var barLen = routeOnly ? 12 : 6, barIn = barLen / k;
+  h += '<g transform="translate(' + n2(vx + 6 * k) + ',' + n2(vy + vh - 5.5 * k) + ') scale(' + k + ')"><line x1="0" y1="0" x2="' + n2(barIn) + '" y2="0" stroke="#4a3b28" stroke-width="0.5"/><line x1="0" y1="-0.8" x2="0" y2="0.8" stroke="#4a3b28" stroke-width="0.4"/><line x1="' + n2(barIn) + '" y1="-0.8" x2="' + n2(barIn) + '" y2="0.8" stroke="#4a3b28" stroke-width="0.4"/><text class="nlabel" x="' + n2(barIn / 2) + '" y="3" style="font-size:2.4px;stroke-width:1.1px">\u2248 ' + (routeOnly ? 10 : 5) + ' days</text></g>';
+  h += '<g transform="translate(' + n2(vx + vw - 20 * k) + ',' + n2(vy + 5.4 * k) + ') scale(' + k + ')"><rect x="-18" y="-2.6" width="36" height="5.2" rx="1.4" fill="#dcc48d" stroke="#4a3b28" stroke-width="0.4"/><text class="nlabel" x="0" y="1.2" style="font-size:3px;stroke-width:1.1px">' + plan.title + '</text></g>';
   h += '</svg>';
   return h;
 }
