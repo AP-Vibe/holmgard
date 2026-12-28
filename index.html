@@ -10,16 +10,17 @@
 <title>Holmgard and beyond — 0.4 The Road to Miklagard</title>
 <style>
   :root {
+    color-scheme: dark;
     --bg: #10161d;
     --card: #1b2530;
     --card2: #22303c;
     --line: #3a4a5c;
     --ink: #d8d2c4;
-    --mut: #8b96a3;
+    --mut: #939fab;   /* Round 1 UX: sub-lines 4.49:1 -> 5.00:1 on --card2 */
     --amber: #d9a24a;
     --good: #7ba88a;
     --warn: #c98f4a;
-    --bad: #b56a5a;
+    --bad: #c47a68;   /* Round 1 UX: st0 chip 3.82:1 -> 4.68:1 on --card */
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
@@ -44,23 +45,43 @@
     background: var(--card2); color: var(--ink); border: 1px solid var(--line);
     border-radius: 10px; padding: 0 12px; font-size: 16px;  /* 16px: iOS Safari auto-zooms any input below this and never zooms back out */
   }
+  input.sagainput {
+    flex: 1; min-width: 0; min-height: 46px; box-sizing: border-box;
+    background: #14181d; color: #e8e0d0; border: 1px solid var(--line);
+    border-radius: 10px; padding: 0 12px; font-size: 16px;  /* 16px/46px: same iOS auto-zoom guard as .boardinput */
+  }
   button {
     display: block; width: 100%; min-height: 52px; margin-bottom: 10px;
     background: var(--card2); color: var(--ink);
     border: 1px solid var(--line); border-radius: 10px;
     padding: 12px 14px; font-size: 15px; text-align: left;
     cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none;
-    transition: background .15s;
+    transition: background .15s, border-color .15s, transform .15s;
   }
   button:active { background: #2b3a48; transform: scale(.97); filter: brightness(1.25); }   /* round 42: felt press so every tap answers */
-  button:disabled { opacity: .38; }
-  #toastbox { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 60; pointer-events: none; }
-  #toastbox div { background: #23303d; color: var(--ink); border: 1px solid var(--line); border-radius: 999px;
-    padding: 8px 18px; font-size: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.4); animation: toastin .18s ease-out; }
+  /* Round 1 UX: disabled by colour, not opacity — the reason sub-line stays >=4.5:1
+     (main #aeb8c2 on #18212b = 8.08:1, .mut #939fab on #18212b = 6.03:1; was 2.58/1.80 under opacity:.38).
+     Dashed border + not-allowed cursor carry the state without relying on colour alone. */
+  button:disabled { background: #18212b; color: #aeb8c2; border-color: #2c3846; border-style: dashed; cursor: not-allowed; }
+  button:disabled span.mut { color: #939fab; }
+  button:disabled:active { background: #18212b; transform: none; filter: none; }
+  /* Round 1 UX: toast wraps inside the viewport (390px phone -> max 366px) instead of clipping */
+  #toastbox { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 60; pointer-events: none;
+    width: max-content; max-width: min(366px, calc(100vw - 24px)); }
+  #toastbox div { background: #23303d; color: var(--ink); border: 1px solid var(--line); border-radius: 18px;
+    padding: 8px 18px; font-size: 14px; line-height: 1.35; text-align: center; white-space: normal; overflow-wrap: break-word;
+    box-shadow: 0 4px 14px rgba(0,0,0,.4); animation: toastin .18s ease-out; }
   @keyframes toastin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   button.primary { background: #3a2f1c; border-color: var(--amber); color: #f1e4c8; }
   button.primary:active { background: #4a3c24; }
-  button.small { min-height: 0; padding: 8px 12px; font-size: 13px; color: var(--mut); background: transparent; border-color: var(--line); }
+  /* Round 1 UX: 44px tap floor. Width stays 100% for the full-width usages
+     (How to play, Back, Save & to title, test jumps, far-shore board pull);
+     the chart toggle (.mapbar) and the saga "Hear it" (.pill) shrink to pills. */
+  button.small { min-height: 44px; padding: 10px 14px; font-size: 13px; color: var(--mut); background: transparent; border-color: var(--line); }
+  button.small.pill { width: auto; flex: none; margin-bottom: 0; border-radius: 999px; }
+  .mapbar button.small { width: auto; margin-bottom: 0; border-radius: 999px; }
+  summary { min-height: 44px; padding: 14px 2px; cursor: pointer; }   /* Round 1 UX: summary tap height 17-19px -> >=44px */
+  button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
   .top { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; }
   .dayline { color: var(--amber); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
   .stats { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--mut); font-size: 13px; }
@@ -74,7 +95,7 @@
   .chip.st0 { border-color: var(--bad); color: var(--bad); }
   .chip.dead { border-color: #4a4f57; color: #59606a; text-decoration: line-through; }
   .hint { color: var(--mut); font-size: 13px; margin: 2px 0 10px; }
-  .footer { color: #5c6673; font-size: 11.5px; text-align: center; margin-top: 16px; line-height: 1.5; }
+  .footer { color: #7d8894;   /* Round 1 UX: 3.12:1 -> 5.04:1 on --bg */ font-size: 11.5px; text-align: center; margin-top: 16px; line-height: 1.5; }
   .footer summary { cursor: pointer; user-select: none; }
   .footer p { margin: 8px 0 0; }
   .tally { margin: 12px 0 4px; }
@@ -119,6 +140,12 @@
   @keyframes mapbob { 50% { transform: translateY(0.6px); } }
   .scene.iris svg, .scene.iris img { animation: mapiris 0.5s ease-out; }
   @keyframes mapiris { from { clip-path: circle(0% at 50% 45%); } to { clip-path: circle(130% at 50% 45%); } }
+  /* Round 1 UX: honour prefers-reduced-motion — no bob, iris, toast slide or press scale */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    .mapsvg .shipbob, .scene.iris svg, .scene.iris img, #toastbox div { animation: none !important; }
+    button:active { transform: none; }
+  }
 </style>
 </head>
 <body>

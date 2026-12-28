@@ -250,7 +250,7 @@ ok(m1c.indexOf('Oct') < 0 && m1c.indexOf('Sept ') < 0, 'no autumn dates remain i
 // round 33: screen recentering after boarding (his report: after entering the name and boarding the knarr, the view drifted off-center)
 ok(m[1].indexOf('app.innerHTML = h;') >= 0, 'render builds the new screen fully before touching scroll');
 ok(m[1].indexOf('window.scrollTo(0, 0);') > m[1].indexOf('app.innerHTML = h;') && m[1].indexOf('window.scrollTo(0, 0);') < m[1].indexOf('if (SR.get(KEY)) loadSlot();'), 'window scroll now happens AFTER the new content is in place (no recenter fight)');
-ok(m[1].indexOf('var ae = document.activeElement;') >= 0 && m[1].indexOf('ae.blur') >= 0, 'the focused input is blurred before recentering');
+ok(m[1].indexOf('function captureFocus(') >= 0 && m[1].indexOf('restoreFocus(app, focusCap)') >= 0 && m[1].indexOf('ae.blur') < 0, 'Round 1 UX: keyboard focus is captured/restored across render, never blurred away (supersedes the round-33 blur pin; board() still blurs the name input, pinned below)');
 ok(/function board\(\) \{[\s\S]*?el\.blur/m.test(m[1]), 'boarding blurs the name input so the closing keyboard does not drag the view');
 
 // round 34: iOS input zoom (his report: typing the skipper name zooms the screen in and sideways, and it STAYS that way)
