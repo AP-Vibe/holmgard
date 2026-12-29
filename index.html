@@ -194,35 +194,39 @@
     button:active { transform: none; }
   }
 
-  /* Round 6 (2026-12-29): silver filigree — Andrzej chose silver from seven
-     material versions. Blackened ground, silver knotwork frames, brooch-bright
-     primary actions; amber demoted to warnings/costs. Full-bleed stage. */
-  :root { --bg:#0e1114; --card:#171c22; --card2:#20262d; --line:#5d6874; --ink:#e6ebf0; --mut:#a7b2bd; }
+  /* Round 6 (2026-12-29): carved wood — silver filigree chosen from seven
+     material versions, then rejected in practice on Andrzej's phone
+     ("doesn't look so good"); carved wood is his switch. Dark oak planks,
+     interlace border, amber inlay primary. Full-bleed stage kept. */
+  :root { --bg:#171008; --card:#2c1f12; --card2:#3d2b1a; --line:#8a5f2e; --ink:#f3e6c8; --mut:#c9ab7d; }
   #wrap { padding: 0 0 30px; }
-  .card { background: linear-gradient(#20262d,#151a20); border: 2px solid #aab6c2; outline: 1px solid #454f5a; outline-offset: -7px;
-    border-radius: 0; border-left: none; border-right: none; padding: 18px 16px 16px; }
-  .scene { margin: -18px -16px 14px; border-radius: 0; border-bottom: 2px solid #aab6c2; background: #0e1114; }
-  .top { background: #12161b; border: none; border-bottom: 2px solid #8f9aa6; border-radius: 0; padding: 10px 16px; margin-bottom: 0; }
-  .dayline { color: #c9d1d9; letter-spacing: 2.5px; }
-  .stats b { color: #fff; }
-  .bar, .holdbar { background: #2b333d; } .bar i, .holdbar i { background: linear-gradient(90deg,#8f9aa6,#d7dee6); }
-  button { background: linear-gradient(#2b333d,#1d242d); border: 1px solid #8f9aa6; color: #eef2f6; border-radius: 8px; font-family: Georgia, "Times New Roman", serif; }
-  button:active { background: #39434f; }
-  button.primary { background: linear-gradient(#d7dee6,#9fb0c0); border-color: #e8eef4; color: #141a20; font-weight: 600; }
-  button.primary:active { background: linear-gradient(#c3cedb,#8a9cae); }
-  button.primary span.mut { color: #33404e; }
-  button:disabled { background: #14181d; color: #8b96a2; border-color: #3d4652; }
-  button.small { color: var(--mut); border-color: #454f5a; background: transparent; }
-  button .price { color: var(--amber); }
-  .chip { border-color: #5d6874; color: #dbe2ea; background: rgba(170,182,194,.07); }
-  .logo { color: #e8eef4; letter-spacing: 6px; } .logo b { color: #aab6c2; }
-  .sub { color: #8f9aa6; }
+  .card { background: repeating-linear-gradient(0deg,#4a3220 0 34px,#42301e 34px 36px);
+    border: 3px solid #2e1f10; outline: 2px solid #8a5f2e; outline-offset: -9px;
+    border-radius: 0; border-left: none; border-right: none; padding: 20px 18px 16px; }
+  .scene { margin: -20px -18px 14px; border-radius: 0; border-bottom: 3px solid #2e1f10; background: #171008; }
+  .top { background: repeating-linear-gradient(90deg,#4a3220 0 46px,#42301e 46px 48px);
+    border: none; border-bottom: 3px solid #2e1f10; border-radius: 0; padding: 10px 16px; margin-bottom: 0; }
+  .dayline { color: #e8a83e; letter-spacing: 2.5px; }
+  .stats { color: #e6d3ae; } .stats b { color: #fff3da; }
+  .bar, .holdbar { background: #2e1f10; } .bar i, .holdbar i { background: linear-gradient(90deg,#c98f2e,#e8a83e); }
+  button { background: linear-gradient(#6b4a2a,#54381e); border: 1px solid #2e1f10; color: #f7ead0;
+    border-radius: 8px; font-family: Georgia, "Times New Roman", serif; box-shadow: inset 0 1px 0 #9a7038; }
+  button:active { background: #7a5530; }
+  button.primary { background: linear-gradient(#e0aa4e,#c98f2e); border-color: #8a5f1e; color: #241a08; font-weight: 600; }
+  button.primary:active { background: linear-gradient(#d29c3e,#b97f27); }
+  button.primary span.mut { color: #4a3510; }
+  button:disabled { background: #33261a; color: #b39a72; border-color: #4a3823; box-shadow: none; }
+  button.small { color: var(--mut); border-color: #6b4a2a; background: transparent; box-shadow: none; }
+  button .price { color: #f0b84e; }
+  .chip { border-color: #8a5f2e; color: #f3e6c8; background: rgba(232,168,62,.08); }
+  .logo { color: #f7ead0; letter-spacing: 6px; } .logo b { color: #e8a83e; }
+  .sub { color: #c9ab7d; }
   h1, h2, .ev-title { letter-spacing: .4px; }
-  h3.hubgroup { color: #c9d1d9; border-bottom: 1px solid #454f5a; padding-bottom: 5px; }
-  .minihead { background: rgba(18,22,27,.97); border-color: #8f9aa6; color: #a7b2bd; } .minihead b { color: #fff; }
-  #toastbox div { background: #1d242d; border-color: #aab6c2; color: #eef2f6; }
-  .terms { border-left-color: #aab6c2; }
-  button:focus-visible, summary:focus-visible, input:focus-visible { outline-color: #d7dee6; }
+  h3.hubgroup { color: #e8a83e; border-bottom: 1px solid #8a5f2e; padding-bottom: 5px; }
+  .minihead { background: rgba(44,31,18,.97); border-color: #8a5f2e; color: #e6d3ae; } .minihead b { color: #fff3da; }
+  #toastbox div { background: #3d2b1a; border-color: #8a5f2e; color: #f7ead0; }
+  .terms { border-left-color: #8a5f2e; }
+  button:focus-visible, summary:focus-visible, input:focus-visible { outline-color: #e8a83e; }
 </style>
 </head>
 <body>
