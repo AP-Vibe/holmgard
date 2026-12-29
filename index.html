@@ -193,6 +193,36 @@
     .mapsvg .shipbob, #toastbox div, #app.enter .card, #app.enter .top, .juice-flash { animation: none !important; }
     button:active { transform: none; }
   }
+
+  /* Round 6 (2026-12-29): silver filigree — Andrzej chose silver from seven
+     material versions. Blackened ground, silver knotwork frames, brooch-bright
+     primary actions; amber demoted to warnings/costs. Full-bleed stage. */
+  :root { --bg:#0e1114; --card:#171c22; --card2:#20262d; --line:#5d6874; --ink:#e6ebf0; --mut:#a7b2bd; }
+  #wrap { padding: 0 0 30px; }
+  .card { background: linear-gradient(#20262d,#151a20); border: 2px solid #aab6c2; outline: 1px solid #454f5a; outline-offset: -7px;
+    border-radius: 0; border-left: none; border-right: none; padding: 18px 16px 16px; }
+  .scene { margin: -18px -16px 14px; border-radius: 0; border-bottom: 2px solid #aab6c2; background: #0e1114; }
+  .top { background: #12161b; border: none; border-bottom: 2px solid #8f9aa6; border-radius: 0; padding: 10px 16px; margin-bottom: 0; }
+  .dayline { color: #c9d1d9; letter-spacing: 2.5px; }
+  .stats b { color: #fff; }
+  .bar, .holdbar { background: #2b333d; } .bar i, .holdbar i { background: linear-gradient(90deg,#8f9aa6,#d7dee6); }
+  button { background: linear-gradient(#2b333d,#1d242d); border: 1px solid #8f9aa6; color: #eef2f6; border-radius: 8px; font-family: Georgia, "Times New Roman", serif; }
+  button:active { background: #39434f; }
+  button.primary { background: linear-gradient(#d7dee6,#9fb0c0); border-color: #e8eef4; color: #141a20; font-weight: 600; }
+  button.primary:active { background: linear-gradient(#c3cedb,#8a9cae); }
+  button.primary span.mut { color: #33404e; }
+  button:disabled { background: #14181d; color: #8b96a2; border-color: #3d4652; }
+  button.small { color: var(--mut); border-color: #454f5a; background: transparent; }
+  button .price { color: var(--amber); }
+  .chip { border-color: #5d6874; color: #dbe2ea; background: rgba(170,182,194,.07); }
+  .logo { color: #e8eef4; letter-spacing: 6px; } .logo b { color: #aab6c2; }
+  .sub { color: #8f9aa6; }
+  h1, h2, .ev-title { letter-spacing: .4px; }
+  h3.hubgroup { color: #c9d1d9; border-bottom: 1px solid #454f5a; padding-bottom: 5px; }
+  .minihead { background: rgba(18,22,27,.97); border-color: #8f9aa6; color: #a7b2bd; } .minihead b { color: #fff; }
+  #toastbox div { background: #1d242d; border-color: #aab6c2; color: #eef2f6; }
+  .terms { border-left-color: #aab6c2; }
+  button:focus-visible, summary:focus-visible, input:focus-visible { outline-color: #d7dee6; }
 </style>
 </head>
 <body>
