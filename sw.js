@@ -2,7 +2,7 @@
 // fresh copies from the network when there is one. Only same-origin GETs are touched:
 // the shared skippers' board (Supabase) and anything else cross-origin sails past
 // untouched, so the board is never served stale and its errors are never cached.
-var CACHE = 'holmgard-0.21';   // Round 5: map -> transition -> event loop (was 0.17, Round 4 map)
+var CACHE = 'holmgard-0.22';   // Round 5: map -> transition -> event loop (was 0.17, Round 4 map)
 var SHELL = [
   './',
   './index.html',
