@@ -167,10 +167,14 @@
   .mapsvg .edge.ghost { stroke: #4a3b28; stroke-width: calc(0.4px * var(--ms, 1)); stroke-dasharray: calc(1.2px * var(--ms, 1)) calc(1.6px * var(--ms, 1)); opacity: 0.2; }   /* Round 2: ghost roads fade further */   /* round 71: the roads not ridden */
   .mapsvg .town.ghost { opacity: 0.36; }   /* Round 2: ghost towns fade (labels do not) */
   .mapsvg .ring { fill: none; stroke: #c07f1e; stroke-width: calc(0.7px * var(--ms, 1)); }
-  .mapsvg .ship { transition: transform 0.7s ease; }
+  .mapsvg .ship { transition: transform 2.8s ease-in-out; }   /* Round 5 pacing: the knarr sails 2.8s between events (his 2-5s), tap Sail on to skip */
   .mapsvg .shipbob { animation: mapbob 2.6s ease-in-out infinite; }
   @keyframes mapbob { 50% { transform: translateY(0.6px); } }
   .scene.iris svg, .scene.iris img { animation: mapiris 0.5s ease-out; }
+  /* Round 5: the encounter flash as the event plate irises in */
+  .scene.ff { position: relative; overflow: hidden; }
+  .scene.ff::after { content: ''; position: absolute; inset: 0; background: #fff7e0; opacity: 0; pointer-events: none; animation: ffflash 0.5s ease-out; }   /* Round 5 fix: default invisible — with reduced-motion (animation:none) an opaque overlay hid the plate entirely */
+  @keyframes ffflash { from { opacity: 0.85; } to { opacity: 0; } }
   @keyframes mapiris { from { clip-path: circle(0% at 50% 45%); } to { clip-path: circle(130% at 50% 45%); } }
   /* Round 3 juice: card enter on view change, purchase flash on purse/hold.
      The reduced-motion block below flattens all of it, and game2.js checks the
@@ -182,7 +186,11 @@
   /* Round 1 UX: honour prefers-reduced-motion — no bob, iris, toast slide or press scale */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-    .mapsvg .shipbob, .scene.iris svg, .scene.iris img, #toastbox div, #app.enter .card, #app.enter .top, .juice-flash { animation: none !important; }
+    /* Round 5: the encounter loop (knarr sail 2.8s, iris/flash 0.5s both ways) is exempt — it is the game's core beat, specified 2026-12-28 */
+    .mapsvg .ship { transition-duration: 2.8s !important; }
+    .scene.iris svg, .scene.iris img { animation: mapiris 0.5s ease-out !important; }
+    .scene.ff::after { animation: ffflash 0.5s ease-out !important; }
+    .mapsvg .shipbob, #toastbox div, #app.enter .card, #app.enter .top, .juice-flash { animation: none !important; }
     button:active { transform: none; }
   }
 </style>
