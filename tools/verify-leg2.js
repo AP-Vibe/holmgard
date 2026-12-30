@@ -242,7 +242,7 @@ ok(g.HMG.dateStr(1) === 'Apr 10' && g.HMG.dateStr(32) === 'May 11' && g.HMG.date
 ok(m[1].indexOf('The season slips away') >= 0 && m[1].indexOf('The convoys are gone') >= 0 && m[1].indexOf('The landing has emptied') >= 0, 'late/fail endings recast to the convoy clock');
 ok(m[1].indexOf('leave the landing about the 11th of May') >= 0 && m[1].indexOf('The convoy window') >= 0, 'intro and help state the convoy window, not the freeze');
 ok(m[1].indexOf('even the spring flood ran thin') >= 0, 'low-water event reframed to a thin spring melt (May calendar)');
-const m1c = m[1].replace(/"data:image\/(webp|jpeg|png);base64,[^"]*"/g, 'B64');   // r41: strips webp too; base64 blobs can contain any trigram: check CODE, not art
+const m1c = m[1].replace(/"data:image\/(webp|jpeg|png);base64,[^"]*"/g, 'B64').replace(/'data:image\/(webp|jpeg|png);base64,[^']*'/g, 'B64').replace(/'[A-Za-z0-9+/=]{200,}'/g, 'B64');   // r41 + Round 7: strips webp too, single-quoted blobs and continuation chunks (MAPPLATE); base64 can contain any trigram: check CODE, not art
 ok(m1c.indexOf('Oct') < 0 && m1c.indexOf('Sept ') < 0, 'no autumn dates remain in the game script');
 
 
