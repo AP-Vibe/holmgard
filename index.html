@@ -193,6 +193,41 @@
     .mapsvg .shipbob, #toastbox div, #app.enter .card, #app.enter .top, .juice-flash { animation: none !important; }
     button:active { transform: none; }
   }
+
+  /* Round 6 (2026-12-29): carved wood — silver filigree chosen from seven
+     material versions, then rejected in practice on Andrzej's phone
+     ("doesn't look so good"); carved wood is his switch. Dark oak planks,
+     interlace border, amber inlay primary. Full-bleed stage kept. */
+  :root { --bg:#171008; --card:#2c1f12; --card2:#3d2b1a; --line:#8a5f2e; --ink:#f3e6c8; --mut:#c9ab7d; }
+  #wrap { padding: 0 0 30px; }
+  .card { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2748%27%20height%3D%2716%27%20viewBox%3D%270%200%2048%2016%27%3E%3Crect%20width%3D%2748%27%20height%3D%2716%27%20fill%3D%27%232e1f10%27%2F%3E%3Cpath%20d%3D%27M0%2012%20Q12%200%2024%2012%20T48%2012%27%20fill%3D%27none%27%20stroke%3D%27%23c98f2e%27%20stroke-width%3D%274%27%2F%3E%3Cpath%20d%3D%27M0%204%20Q12%2016%2024%204%20T48%204%27%20fill%3D%27none%27%20stroke%3D%27%238a5f2e%27%20stroke-width%3D%274%27%2F%3E%3Cpath%20d%3D%27M0%2012%20Q12%200%2024%2012%20T48%2012%27%20fill%3D%27none%27%20stroke%3D%27%23e8a83e%27%20stroke-width%3D%271.4%27%2F%3E%3C%2Fsvg%3E") repeat-x top left / 48px 16px, url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2748%27%20height%3D%2716%27%20viewBox%3D%270%200%2048%2016%27%3E%3Crect%20width%3D%2748%27%20height%3D%2716%27%20fill%3D%27%232e1f10%27%2F%3E%3Cpath%20d%3D%27M0%2012%20Q12%200%2024%2012%20T48%2012%27%20fill%3D%27none%27%20stroke%3D%27%23c98f2e%27%20stroke-width%3D%274%27%2F%3E%3Cpath%20d%3D%27M0%204%20Q12%2016%2024%204%20T48%204%27%20fill%3D%27none%27%20stroke%3D%27%238a5f2e%27%20stroke-width%3D%274%27%2F%3E%3Cpath%20d%3D%27M0%2012%20Q12%200%2024%2012%20T48%2012%27%20fill%3D%27none%27%20stroke%3D%27%23e8a83e%27%20stroke-width%3D%271.4%27%2F%3E%3C%2Fsvg%3E") repeat-x bottom left / 48px 16px, repeating-linear-gradient(0deg,#4a3220 0 34px,#42301e 34px 36px);
+    border: 3px solid #2e1f10; outline: 2px solid #8a5f2e; outline-offset: -9px;
+    border-radius: 0; border-left: none; border-right: none; padding: 26px 18px 24px; }
+  .scene { margin: -10px -18px 14px; border-radius: 0; border-bottom: 3px solid #2e1f10; background: #171008; }
+  .top { background: repeating-linear-gradient(90deg,#4a3220 0 46px,#42301e 46px 48px);
+    border: none; border-bottom: 3px solid #2e1f10; border-radius: 0; padding: 10px 16px; margin-bottom: 0; }
+  .dayline { color: #e8a83e; letter-spacing: 2.5px; }
+  .stats { color: #e6d3ae; } .stats b { color: #fff3da; }
+  .bar, .holdbar { background: #2e1f10; } .bar i, .holdbar i { background: linear-gradient(90deg,#c98f2e,#e8a83e); }
+  button { background: linear-gradient(#6b4a2a,#54381e); border: 1px solid #2e1f10; color: #f7ead0;
+    border-radius: 8px; font-family: Georgia, "Times New Roman", serif; box-shadow: inset 0 1px 0 #9a7038; }
+  button:active { background: #7a5530; }
+  button.primary { background: linear-gradient(#e0aa4e,#c98f2e); border-color: #8a5f1e; color: #241a08; font-weight: 600; }
+  button.primary:active { background: linear-gradient(#d29c3e,#b97f27); }
+  button.primary span.mut { color: #4a3510; }
+  button:disabled { background: #33261a; color: #b39a72; border-color: #4a3823; box-shadow: none; }
+  button.small { color: var(--mut); border-color: #6b4a2a; background: transparent; box-shadow: none; }
+  button .price { color: #f0b84e; }
+  .chip { border-color: #8a5f2e; color: #f3e6c8; background: rgba(232,168,62,.08); }
+  .logo { color: #f7ead0; letter-spacing: 6px; } .logo b { color: #e8a83e; }
+  .sub { color: #c9ab7d; }
+  h1, h2, .ev-title { letter-spacing: .4px; }
+  h3.hubgroup { color: #e8a83e; border-bottom: 1px solid #8a5f2e; padding-bottom: 5px; }
+  .minihead { background: rgba(44,31,18,.97); border-color: #8a5f2e; color: #e6d3ae; } .minihead b { color: #fff3da; }
+  #toastbox div { background: #3d2b1a; border-color: #8a5f2e; color: #f7ead0; }
+  .terms { border-left-color: #8a5f2e; }
+  button:focus-visible, summary:focus-visible, input:focus-visible { outline-color: #e8a83e; }
+  .footer { color: #c9ab7d; }
 </style>
 </head>
 <body>
