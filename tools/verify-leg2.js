@@ -234,7 +234,7 @@ ok(md.indexOf('ART2.riftwreck = "data:image/webp;base64,') >= 0 && md.indexOf('f
 ok(m[1].indexOf('script.google.com') < 0, 'no Apps Script URL anywhere (the dead GAS deployment is gone)');
 ok(['cloudHtml','cloudPush','cloudPull','cloudUrl','CLOUDDEFAULT'].every(function (x) { return m[1].indexOf(x) < 0; }), 'no GAS cloud-board code remains in the game');
 ok(m[1].indexOf("var BOARDAPI = 'https://") >= 0, 'BOARDAPI filled: round 49 landed the shared-board endpoint (was an empty stub in round 48)');
-ok(code.indexOf('data:image/webp;base64,') > 0 && code.split('data:image/webp;base64,').length - 1 === 63, 'the 63 webp scenes (56 through Round 3 + 7 Round 5 vignette plates)');
+ok(code.indexOf('data:image/webp;base64,') > 0 && code.split('data:image/webp;base64,').length - 1 === 64, 'the 64 webp scenes (63 + uzhok jpeg->webp, figures batch 5)');
 
 
 // round 30: the spring clock (his call: run starts early April from Birka; zero winters; convoy framing)
@@ -629,7 +629,7 @@ ok(m[1].indexOf('rapids1: \'seals\'') >= 0 && m[1].indexOf('parley: \'chud\'') >
 // round 47 / art diet: all art re-encoded to 480px webp q62, 821KB -> 589KB, no jpeg blobs left
 const artFormats = (code.match(/data:image\/[a-z]+/g) || []).map(x => x.slice(11));
 ok(artFormats.length > 0 && artFormats.every(f => f === 'webp' || f === 'jpeg' || f === 'png'), 'embedded art is webp scenes plus jpeg/png chart plates only (' + artFormats.length + ' images; the round-47 no-jpeg pin predates the rounds 69-72 chart art)');
-ok(code.split('data:image/webp;base64,').length - 1 === 63, 'all 63 embedded scenes are webp (Round 3 re-renders + Birka/Aldeigjuborg + Round 5 vignette plates)');   // counted in raw code: src carries a decoded copy
+ok(code.split('data:image/webp;base64,').length - 1 === 64, 'all 64 embedded scenes are webp (Round 3 re-renders + Birka/Aldeigjuborg + Round 5 vignette plates)');   // counted in raw code: src carries a decoded copy
 const sz = ['index.html', 'game1.js', 'art-a.js', 'art-b.js', 'game2.js'].reduce((a, f) => a + fs.statSync(path.join(ROOT, f)).size, 0);
 ok(sz < 2850000 && sz > 400000, 'shipped bundle ' + sz + ' bytes: a bloat guard, not the round-58 1MB diet cap (chart art rounds 69-72 took it past 2MB; Round 5 vignette plates took it past 2.6MB, guard raised deliberately 2026-12-28)');
 
