@@ -150,23 +150,23 @@
   .mapbar { display: flex; justify-content: flex-end; margin: 0 0 8px; }
   .mapsvg { display: block; width: 100%; height: auto; }
   .mapsvg text { font-family: Georgia, 'Times New Roman', serif; }
-  .mapsvg .river { stroke: #71806f; stroke-width: 1.1; fill: none; opacity: 0.5; }
-  .mapsvg .edge { stroke: #4a3b28; stroke-width: calc(0.55px * var(--ms, 1)); stroke-dasharray: calc(1.6px * var(--ms, 1)) calc(1.3px * var(--ms, 1)); }   /* Round 4: ink counter-scales inside the cropped chart (--ms = crop width / 100) */
+  .mapsvg .river { stroke: #6f7d6c; stroke-width: 1.1; fill: none; opacity: 0.5; }
+  .mapsvg .edge { stroke: #4a3220; stroke-width: calc(0.55px * var(--ms, 1)); stroke-dasharray: calc(1.6px * var(--ms, 1)) calc(1.3px * var(--ms, 1)); }   /* Round 4: ink counter-scales inside the cropped chart (--ms = crop width / 100) */
   .mapsvg .edge.done { stroke-dasharray: none; stroke-width: calc(0.85px * var(--ms, 1)); }
-  .mapsvg .edge.cur { stroke: #a06a1f; stroke-width: calc(0.75px * var(--ms, 1)); }
-  .mapsvg .edge.land { stroke: #6b4e2e; }
-  .mapsvg .town path { fill: #54432f; }   /* Round 2 ink-wash: softened town glyphs (was solid #3a2f24) */
-  .mapsvg .nlabel { font-size: calc(4.1px * var(--ms, 1)); fill: #3a2f24; text-anchor: middle; font-weight: 600; paint-order: stroke; stroke: #ead9b8; stroke-width: calc(1.1px * var(--ms, 1)); }   /* round 71: bigger, haloed — readable on any ground */
+  .mapsvg .edge.cur { stroke: #b97a1e; stroke-width: calc(0.75px * var(--ms, 1)); }
+  .mapsvg .edge.land { stroke: #654a2b; }
+  .mapsvg .town path { fill: #4f3d29; }   /* Round 2 ink-wash: softened town glyphs (was solid #3a2f24) */
+  .mapsvg .nlabel { font-size: calc(4.1px * var(--ms, 1)); fill: #3d2b1a; text-anchor: middle; font-weight: 600; paint-order: stroke; stroke: #e9d8b4; stroke-width: calc(1.1px * var(--ms, 1)); }   /* round 71: bigger, haloed — readable on any ground */
   .mapsvg .nlabel.ghost { font-size: calc(3.4px * var(--ms, 1)); opacity: 0.68; }   /* Round 2: ghost labels stay at least as readable as before */   /* round 71: the towns off the saga's road */
-  .mapsvg .epill rect { fill: #c9af7c; stroke: #4a3b28; stroke-width: 0.3; }
-  .mapsvg .epill text { font-size: 3px; fill: #3a2f24; text-anchor: middle; }   /* round 71: the day pills keep pace with the bigger names */
-  .mapsvg .geo-sea, .mapsvg .geo-lake { fill: #7c8577; fill-opacity: 0.42; stroke: #5f6a5c;   /* Round 2 ink-wash: desaturated from atlas-blue #5d89b0 */ stroke-width: calc(0.25px * var(--ms, 1)); stroke-linejoin: round; }   /* round 72: the waters lie blue over the parchment */
-  .mapsvg .geo-isle { fill: #dcc79b; fill-opacity: 0.9; stroke: #4a3b28; stroke-width: calc(0.25px * var(--ms, 1)); stroke-linejoin: round; }   /* round 72: the islands ride out of the sea */
-  .mapsvg .geo-river { stroke: #7c8577; stroke-width: calc(0.35px * var(--ms, 1)); fill: none; opacity: 0.55; stroke-linecap: round; stroke-linejoin: round; }   /* round 72: the rivers of the world */
-  .mapsvg .geo-tree { opacity: 0.72; }   /* Round 2: trees recede into the wash */   /* round 72: painted trees on the forest lands */
-  .mapsvg .edge.ghost { stroke: #4a3b28; stroke-width: calc(0.4px * var(--ms, 1)); stroke-dasharray: calc(1.2px * var(--ms, 1)) calc(1.6px * var(--ms, 1)); opacity: 0.2; }   /* Round 2: ghost roads fade further */   /* round 71: the roads not ridden */
+  .mapsvg .epill rect { fill: #d9c096; stroke: #4a3220; stroke-width: 0.3; }
+  .mapsvg .epill text { font-size: 3px; fill: #3d2b1a; text-anchor: middle; }   /* round 71: the day pills keep pace with the bigger names */
+  .mapsvg .geo-sea, .mapsvg .geo-lake { fill: #6f7d6c; fill-opacity: 0.48; stroke: #55634f;   /* Chart pass: sea/river in plate grey-sage, ink in carved-wood brown, amber current leg */ stroke-width: calc(0.25px * var(--ms, 1)); stroke-linejoin: round; }   /* round 72: the waters lie blue over the parchment */
+  .mapsvg .geo-isle { fill: #d8c096; fill-opacity: 0.9; stroke: #4a3220; stroke-width: calc(0.25px * var(--ms, 1)); stroke-linejoin: round; }   /* round 72: the islands ride out of the sea */
+  .mapsvg .geo-river { stroke: #6f7d6c; stroke-width: calc(0.35px * var(--ms, 1)); fill: none; opacity: 0.55; stroke-linecap: round; stroke-linejoin: round; }   /* round 72: the rivers of the world */
+  .mapsvg .geo-tree { opacity: 0.66; }   /* Round 2: trees recede into the wash */   /* round 72: painted trees on the forest lands */
+  .mapsvg .edge.ghost { stroke: #4a3220; stroke-width: calc(0.4px * var(--ms, 1)); stroke-dasharray: calc(1.2px * var(--ms, 1)) calc(1.6px * var(--ms, 1)); opacity: 0.2; }   /* Round 2: ghost roads fade further */   /* round 71: the roads not ridden */
   .mapsvg .town.ghost { opacity: 0.36; }   /* Round 2: ghost towns fade (labels do not) */
-  .mapsvg .ring { fill: none; stroke: #c07f1e; stroke-width: calc(0.7px * var(--ms, 1)); }
+  .mapsvg .ring { fill: none; stroke: #c98f2e; stroke-width: calc(0.7px * var(--ms, 1)); }
   .mapsvg .ship { transition: transform 2.8s ease-in-out; }   /* Round 5 pacing: the knarr sails 2.8s between events (his 2-5s), tap Sail on to skip */
   .mapsvg .shipbob { animation: mapbob 2.6s ease-in-out infinite; }
   @keyframes mapbob { 50% { transform: translateY(0.6px); } }

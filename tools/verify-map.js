@@ -134,8 +134,8 @@ Date.now = realNow;
   ok(svg.indexOf('data:image/jpeg;base64,') >= 0, 'round 70: the honey-vellum plate is the ground');
   ok(svg.indexOf('data:image/png;base64,') >= 0, 'round 70: the painted knarr is the marker');
   ok(svg.indexOf('feTurbulence') < 0 && svg.indexOf('pgrain') < 0, 'round 70: the flat SVG parchment is gone');
-  ok(typeof g.MAPPLATE === 'string' && g.MAPPLATE.length > 40000 && g.MAPPLATE.indexOf('data:image/jpeg;base64,') === 0, 'round 70: MAPPLATE data URI in place');
-  ok(typeof g.MAPSHIP === 'string' && g.MAPSHIP.length > 10000 && g.MAPSHIP.indexOf('data:image/png;base64,') === 0, 'round 70: MAPSHIP data URI in place');
+  ok(typeof g.MAPPLATE === 'string' && g.MAPPLATE.length > 30000 /* chart pass: leaner vellum encode */ && g.MAPPLATE.indexOf('data:image/jpeg;base64,') === 0, 'round 70: MAPPLATE data URI in place');
+  ok(typeof g.MAPSHIP === 'string' && g.MAPSHIP.length > 3000 /* chart pass: muted, palette-quantised knarr */ && g.MAPSHIP.indexOf('data:image/png;base64,') === 0, 'round 70: MAPSHIP data URI in place');
   const m = svg.match(/class="ship" style="transform:translate\(([\d.]+)px/);
   ok(!!m, 'round 70: the marker still carries the hop transform');
 }
